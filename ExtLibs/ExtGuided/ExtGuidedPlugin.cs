@@ -65,7 +65,7 @@ using MissionPlanner.Utilities;
                             alt = float.Parse(loc[2], CultureInfo.InvariantCulture),
                             lat = double.Parse(loc[0], CultureInfo.InvariantCulture),
                             lng = double.Parse(loc[1], CultureInfo.InvariantCulture),
-                        }
+                        }, retries: 0
                     );
 
                     //File.Delete(file);

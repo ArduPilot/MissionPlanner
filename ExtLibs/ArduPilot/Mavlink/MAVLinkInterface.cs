@@ -4522,20 +4522,84 @@ Mission Planner waits for 2 valid heartbeat packets before connecting
         }
 
         [Obsolete]
-        public void setGuidedModeWP(Locationwp gotohere, bool setguidedmode = true)
+        public void setGuidedModeWP(Locationwp gotohere, bool setguidedmode = true, int retries = 1)
         {
-            setGuidedModeWP(MAV.sysid, MAV.compid, gotohere, setguidedmode);
+            setGuidedModeWP(MAV.sysid, MAV.compid, gotohere, setguidedmode, retries);
         }
 
-        public void setGuidedModeWP(uint sysid, byte compid, Locationwp gotohere, bool setguidedmode = true)
+        /// <param name="retries">resends of the command while waiting for the ack.  A caller
+        /// which sends a fresh target on its own schedule, such as a follow loop, passes 0:
+        /// a resend only holds the link while the target it carries goes stale.</param>
+        public void setGuidedModeWP(uint sysid, byte compid, Locationwp gotohere, bool setguidedmode = true,
+            int retries = 1)
         {
             if (gotohere.alt == 0 || gotohere.lat == 0 || gotohere.lng == 0)
                 return;
 
+            gotohere.id = (ushort) MAV_CMD.WAYPOINT;
+
+            if (!useLegacyGuidedPath(sysid, compid) &&
+                !MAVlist[sysid, compid].UnsupportedCommands.ContainsKey(MAV_CMD.DO_REPOSITION))
+            {
+                byte flags = 0;
+                if (setguidedmode)
+                {
+                    flags |= (byte) MAV_DO_REPOSITION_FLAGS.CHANGE_MODE;
+                }
+
+                MAV_RESULT? result = null;
+                try
+                {
+                    result = doCommandIntResult(sysid, compid, MAV_CMD.DO_REPOSITION,
+                        -1,                         // param1 - groundspeed (default)
+                        flags,                      // param2 - flags
+                        0,                          // param3 - loiter radius (Planes)
+                        float.NaN,                  // param4 - yaw (NaN: keep current yaw behaviour)
+                        (int) (gotohere.lat * 1e7), // param5 - latitude
+                        (int) (gotohere.lng * 1e7), // param6 - longitude
+                        gotohere.alt,               // param7 - altitude
+                        true,                       // require ack
+                        null,                       // callback
+                        (MAV_FRAME) gotohere.frame, // frame
+                        // often sent from the UI thread or a position-update loop;
+                        // a lost ack must not stall either for long
+                        retries: retries, timeoutms: 1000);
+                }
+                catch (Exception ex)
+                {
+                    // no ack - fall back to the legacy method
+                    log.Error(ex);
+                }
+
+                if (result == MAV_RESULT.ACCEPTED)
+                {
+                    // the legacy paths below record the target in setWP/setPositionTargetGlobalInt.
+                    // command says the cached coordinates are degE7: readers scale by it.
+                    MAVlist[sysid, compid].GuidedMode.command = (ushort) MAV_CMD.WAYPOINT;
+                    MAVlist[sysid, compid].GuidedMode.x = (int) (gotohere.lat * 1e7);
+                    MAVlist[sysid, compid].GuidedMode.y = (int) (gotohere.lng * 1e7);
+                    MAVlist[sysid, compid].GuidedMode.z = gotohere.alt;
+
+                    // the frame this altitude was sent in, so a reader which takes both from
+                    // the cache - "Fly to Here" - cannot pair it with an older frame
+                    MAVlist[sysid, compid].GuidedMode.frame = gotohere.frame;
+                    return;
+                }
+
+                if (result == MAV_RESULT.UNSUPPORTED)
+                {
+                    MAVlist[sysid, compid].UnsupportedCommands[MAV_CMD.DO_REPOSITION] = true;
+                }
+                else if (result != null && result != MAV_RESULT.COMMAND_LONG_ONLY)
+                {
+                    // the vehicle refused this target (e.g. outside the fence); don't bypass that
+                    log.ErrorFormat("setGuidedModeWP {0}:{1} DO_REPOSITION failed: {2}", sysid, compid, result);
+                    throw new Exception("Guided Mode Failed: " + result);
+                }
+            }
+
             try
             {
-                gotohere.id = (ushort) MAV_CMD.WAYPOINT;
-
                 if (setguidedmode)
                 {
                     // fix for followme change
@@ -5938,6 +6002,20 @@ Mission Planner waits for 2 valid heartbeat packets before connecting
                 MAVlist[targetSystem, targetComponent].GuidedMode = (Locationwp) setpos;
 
                 //Console.WriteLine("SET_POSITION_TARGET_GLOBAL_INT x {0} y {1} z {2} frame {3}", setpos.lat_int/1e7, setpos.lon_int/1e7, setpos.alt, setpos.coordinate_frame);
+            }
+            else if (buffer.msgid == (byte) MAVLINK_MSG_ID.COMMAND_INT)
+            {
+                // guided targets sent by this or another gcs, and the same on tlog playback
+                var cmd = buffer.ToStructure<mavlink_command_int_t>();
+
+                if (cmd.command == (ushort) MAV_CMD.DO_REPOSITION)
+                {
+                    MAVlist[targetSystem, targetComponent].GuidedMode.command = (ushort) MAV_CMD.WAYPOINT;
+                    MAVlist[targetSystem, targetComponent].GuidedMode.x = cmd.x;
+                    MAVlist[targetSystem, targetComponent].GuidedMode.y = cmd.y;
+                    MAVlist[targetSystem, targetComponent].GuidedMode.z = cmd.z;
+                    MAVlist[targetSystem, targetComponent].GuidedMode.frame = cmd.frame;
+                }
             }
             else if (buffer.msgid == (byte) MAVLINK_MSG_ID.RALLY_POINT)
             {
