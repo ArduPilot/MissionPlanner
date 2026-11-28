@@ -344,6 +344,5 @@ namespace MissionPlanner.OpsGCS.WebUI
             if (msg != null)
                 _parent.BeginInvoke((Action)(() => Post(msg)));
         }
-        }
     }
 }
