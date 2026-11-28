@@ -252,11 +252,9 @@ namespace MissionPlanner.OpsGCS.WebUI
             {
                 try
                 {
-                    if (!p.IsInitialized)
-                    {
-                        p.IsInitialized = true;
-                        p.OnInitialized();
-                    }
+                    // IsInitialized has an internal setter; our dictionary makes this once per provider, and
+                    // the providers that do work here (Bing, Google) guard against a second call themselves
+                    p.OnInitialized();
                 }
                 catch (Exception ex)
                 {
