@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Reflection;
 using GMap.NET;
 using GMap.NET.MapProviders;
@@ -18,7 +21,7 @@ namespace MissionPlanner.OpsGCS.WebUI
             new Dictionary<string, Func<GMapProvider>>(StringComparer.OrdinalIgnoreCase)
             {
                 // "mp" (Mission Planner's current provider) is resolved by the caller
-                ["osm"] = () => GMapProviders.OpenStreetMap,
+                ["osm"] = () => OsmProvider.Instance,
                 ["topo"] = () => OpenTopoMapProvider.Instance,
                 ["esri-topo"] = () => GMapProviders.ArcGIS_World_Topo_Map,
                 ["esri-img"] = () => EsriWorldImageryProvider.Instance,
@@ -84,16 +87,83 @@ namespace MissionPlanner.OpsGCS.WebUI
             get { return MercatorProjection.Instance; }
         }
 
+        /// <summary>
+        /// OSM-family servers require a User-Agent that names the application and block faked browser ones
+        /// (Mission Planner sends a Chrome string), so these providers identify themselves honestly.
+        /// </summary>
+        public const string HonestUserAgent = "OpsGCS/1.0 (ArduPilot Mission Planner fork; +https://github.com/Simobill/MissionPlanner-Simskin)";
+
+        // own client: a hard timeout, so a slow server fails fast instead of holding threads for 100 s
+        private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+
         public override PureImage GetTileImage(GPoint pos, int zoom)
         {
-            if (Referer != null)
-                RefererUrl = Referer;
             var url = Template
                 .Replace("{s}", "abc"[(int)((pos.X + pos.Y) % 3)].ToString())
                 .Replace("{z}", zoom.ToString(CultureInfo.InvariantCulture))
                 .Replace("{x}", pos.X.ToString(CultureInfo.InvariantCulture))
                 .Replace("{y}", pos.Y.ToString(CultureInfo.InvariantCulture));
-            return GetTileImageUsingHttp(url);
+            using (var req = new HttpRequestMessage(HttpMethod.Get, url))
+            {
+                req.Headers.TryAddWithoutValidation("User-Agent", HonestUserAgent);
+                req.Headers.TryAddWithoutValidation("Accept", "image/png,image/jpeg,image/*");
+                if (Referer != null)
+                    req.Headers.Referrer = new Uri(Referer);
+                using (var resp = Http.SendAsync(req).ConfigureAwait(false).GetAwaiter().GetResult())
+                {
+                    if (!resp.IsSuccessStatusCode)
+                        throw new WebException("HTTP " + (int)resp.StatusCode + " " + resp.ReasonPhrase + " from " + new Uri(url).Host);
+                    var bytes = resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false).GetAwaiter().GetResult();
+                    if (bytes.Length == 0)
+                        return null;
+                    var data = new MemoryStream(bytes);
+                    var img = TileImageProxy.FromStream(data);
+                    if (img == null)
+                        throw new WebException("not an image from " + new Uri(url).Host);
+                    img.Data = data;
+                    img.Data.Position = 0;
+                    return img;
+                }
+            }
+        }
+    }
+
+    /// <summary>OpenStreetMap standard tiles (light use only, per the OSMF tile usage policy).</summary>
+    public sealed class OsmProvider : OpsXyzProvider
+    {
+        public static readonly OsmProvider Instance;
+
+        private readonly Guid _id = new Guid("2f4d8a61-5c3e-4b7a-9e10-6d2c8b1f0a33");
+
+        static OsmProvider()
+        {
+            Instance = new OsmProvider();
+            Register(Instance);
+        }
+
+        private OsmProvider()
+        {
+            MaxZoom = 19;
+        }
+
+        public override Guid Id
+        {
+            get { return _id; }
+        }
+
+        public override string Name
+        {
+            get { return "OpsGCS_OpenStreetMap"; }
+        }
+
+        protected override string Template
+        {
+            get { return "https://tile.openstreetmap.org/{z}/{x}/{y}.png"; }
+        }
+
+        protected override string Referer
+        {
+            get { return "https://www.openstreetmap.org/"; }
         }
     }
 

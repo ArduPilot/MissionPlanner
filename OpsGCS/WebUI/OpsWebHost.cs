@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.IO;
+using System.Threading;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -198,24 +200,9 @@ namespace MissionPlanner.OpsGCS.WebUI
 
             var deferral = e.GetDeferral();
             var provider = Basemaps.Resolve(src, _provider != null ? _provider() : null);
-            Task.Run(() =>
+            FetchTileAsync(provider, src, z, x, y).ContinueWith(t =>
             {
-                byte[] data = null;
-                try
-                {
-                    if (provider != null)
-                    {
-                        Exception err;
-                        var img = GMaps.Instance.GetImageFrom(provider, new GPoint(x, y), z, out err);
-                        if (img != null && img.Data != null)
-                            data = img.Data.ToArray();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    log.Debug("OpsGCS tile", ex);
-                }
-
+                var data = t.Status == TaskStatus.RanToCompletion ? t.Result : null;
                 _parent.BeginInvoke((Action)(() =>
                 {
                     try
@@ -224,7 +211,7 @@ namespace MissionPlanner.OpsGCS.WebUI
                         e.Response = data != null
                             ? env.CreateWebResourceResponse(new MemoryStream(data), 200, "OK",
                                 "Content-Type: " + TileUrl.SniffImageType(data) + "\r\nCache-Control: max-age=86400")
-                            : env.CreateWebResourceResponse(null, 404, "Not Found", "");
+                            : env.CreateWebResourceResponse(null, 404, "Not Found", "Cache-Control: no-store");
                     }
                     catch (Exception ex)
                     {
@@ -236,6 +223,127 @@ namespace MissionPlanner.OpsGCS.WebUI
                     }
                 }));
             });
+        }
+
+        private const int TileTimeoutMs = 12000;
+        private const int TilesInFlightPerSource = 6;
+
+        // per basemap, so a slow server never holds up another basemap
+        private static readonly ConcurrentDictionary<string, SemaphoreSlim> TileSlots = new ConcurrentDictionary<string, SemaphoreSlim>();
+        private static readonly ConcurrentDictionary<int, Task> ProviderInit = new ConcurrentDictionary<int, Task>();
+        private readonly ConcurrentDictionary<string, TileHealth> _tileHealth = new ConcurrentDictionary<string, TileHealth>();
+
+        private class TileHealth
+        {
+            public int Ok, Failed;
+            public long LastReportTicks;
+            public bool Failing;
+        }
+
+        /// <summary>
+        /// GMap providers such as Bing and Google fetch their tile version or session key in OnInitialized,
+        /// which Mission Planner only runs for the provider shown on its own map. Run it once, off the UI thread.
+        /// </summary>
+        private static Task EnsureInitialized(GMapProvider p)
+        {
+            if (p.IsInitialized)
+                return Task.FromResult(0);
+            return ProviderInit.GetOrAdd(p.DbId, _ => Task.Run(() =>
+            {
+                try
+                {
+                    if (!p.IsInitialized)
+                    {
+                        p.IsInitialized = true;
+                        p.OnInitialized();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    log.Info("OpsGCS tile provider init " + p.Name + ": " + ex.Message);
+                }
+            }));
+        }
+
+        /// <summary>
+        /// At most a few fetches per basemap at a time, so blocking provider calls cannot starve the thread
+        /// pool, and a hard timeout so a slow server fails visibly instead of leaving the map blank.
+        /// </summary>
+        private async Task<byte[]> FetchTileAsync(GMapProvider provider, string src, int z, int x, int y)
+        {
+            if (provider == null)
+                return null;
+            await EnsureInitialized(provider).ConfigureAwait(false);
+            var slots = TileSlots.GetOrAdd(src, _ => new SemaphoreSlim(TilesInFlightPerSource));
+            if (!await slots.WaitAsync(TileTimeoutMs).ConfigureAwait(false))
+            {
+                ReportTile(src, "server too slow: tiles queued for more than 12 s");
+                return null;
+            }
+
+            var work = Task.Run(() =>
+            {
+                try
+                {
+                    Exception err;
+                    var img = GMaps.Instance.GetImageFrom(provider, new GPoint(x, y), z, out err);
+                    if (img != null && img.Data != null)
+                        return Tuple.Create(img.Data.ToArray(), (string)null);
+                    return Tuple.Create((byte[])null, err != null ? (err.InnerException ?? err).Message : "no tile returned");
+                }
+                catch (Exception ex)
+                {
+                    return Tuple.Create((byte[])null, (ex.InnerException ?? ex).Message);
+                }
+                finally
+                {
+                    slots.Release(); // only when the fetch really ends
+                }
+            });
+
+            var done = await Task.WhenAny(work, Task.Delay(TileTimeoutMs)).ConfigureAwait(false);
+            var r = done == work ? work.Result : Tuple.Create((byte[])null, "no answer within 12 s");
+            ReportTile(src, r.Item2);
+            return r.Item1;
+        }
+
+        /// <summary>Tells the page when a basemap starts or stops failing (at most every 10 s per basemap).</summary>
+        private void ReportTile(string src, string error)
+        {
+            var h = _tileHealth.GetOrAdd(src, _ => new TileHealth());
+            JObject msg = null;
+            lock (h)
+            {
+                var now = DateTime.UtcNow.Ticks;
+                if (error == null)
+                {
+                    h.Ok++;
+                    if (h.Failing)
+                    {
+                        h.Failing = false;
+                        msg = new JObject { ["type"] = "tileStatus", ["src"] = src, ["ok"] = true };
+                    }
+                }
+                else
+                {
+                    h.Failed++;
+                    if (!h.Failing || now - h.LastReportTicks > TimeSpan.TicksPerSecond * 10)
+                    {
+                        h.Failing = true;
+                        h.LastReportTicks = now;
+                        msg = new JObject
+                        {
+                            ["type"] = "tileStatus", ["src"] = src, ["ok"] = false, ["error"] = error,
+                            ["failed"] = h.Failed, ["loaded"] = h.Ok
+                        };
+                        log.Info("OpsGCS tiles " + src + ": " + error);
+                    }
+                }
+            }
+
+            if (msg != null)
+                _parent.BeginInvoke((Action)(() => Post(msg)));
+        }
         }
     }
 }

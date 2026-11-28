@@ -38,6 +38,7 @@
   function setBasemap(id) {
     var b = basemap(id);
     baseId = b.id;
+    S.baseErr = null;
     store('opsgcs.basemap', b.id);
     if (baseLayer) { map.removeLayer(baseLayer); baseLayer = null; }
     if (bridge) {
@@ -72,12 +73,12 @@
   setFollow(true);
 
   var toastTimer = null;
-  function toast(text) {
+  function toast(text, ms) {
     var t = $('maptoast');
     t.textContent = text;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+    toastTimer = setTimeout(function () { t.hidden = true; }, ms || 2600);
   }
 
   /** Fits vehicles, the mission, then any overlay; false when there is nothing on the map. */
@@ -321,7 +322,8 @@
   });
   function st() { return S.st || { layers: {} }; }
   function renderLayerSummary() {
-    $('layers-sum').textContent = [basemap(baseId).label].concat(S.layerOn || []).join(' · ');
+    $('layers-sum').textContent = [basemap(baseId).label + (S.baseErr ? ' (not loading)' : '')].concat(S.layerOn || []).join(' · ');
+    $('layers-sum').classList.toggle('lv-caution', !!S.baseErr);
   }
 
   function renderLayers(s) {
@@ -636,6 +638,15 @@
     onState: function (f) { stateHooks.push(f); }, onScreen: function (f) { screenHooks.push(f); },
     confirmHold: confirmHold, profileSvg: profileSvg, planFit: null
   };
+
+  // the host reports when the selected basemap's server fails, so a blank map always has a reason
+  Ops.on('tileStatus', function (m) {
+    if (m.src !== baseId) return;
+    S.baseErr = m.ok ? null : m.error;
+    renderLayerSummary();
+    if (!m.ok) toast(basemap(m.src).label + ' is not loading (' + m.error + '). Cached areas still show; pick another basemap in MAP LAYERS.', 7000);
+    else toast(basemap(m.src).label + ' is loading again.');
+  });
 
   function boot() {
     if (bridge) {
