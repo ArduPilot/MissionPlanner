@@ -240,6 +240,7 @@ namespace MissionPlanner
                     }
                 }
                 group.Layout.ResumeLayout(false);
+                group.Layout.CellPaint += (sender, args) => PaintDescriptionDivider(group, args);
                 group.Layout.SizeChanged += (sender, args) => FitToolRows(group);
                 group.Layout.DpiChangedAfterParent += (sender, args) =>
                 {
@@ -247,6 +248,23 @@ namespace MissionPlanner
                     FitToolRows(group);
                 };
             }
+        }
+
+        private void PaintDescriptionDivider(ToolGroup group, TableLayoutCellPaintEventArgs args)
+        {
+            if (args.Column != 1 || !(group.Layout.GetControlFromPosition(0, args.Row) is MyButton) ||
+                !(group.Layout.GetControlFromPosition(1, args.Row) is Label description) ||
+                !description.Visible || description == group.Rows.LastOrDefault(row => row.Description.Visible).Description)
+                return;
+
+            var color = SystemInformation.HighContrast ? ForeColor : Color.FromArgb(
+                (BackColor.R * 5 + ForeColor.R) / 6,
+                (BackColor.G * 5 + ForeColor.G) / 6,
+                (BackColor.B * 5 + ForeColor.B) / 6);
+            var cell = args.CellBounds;
+            using (var brush = new SolidBrush(color))
+                args.Graphics.FillRectangle(brush, cell.Left + description.Margin.Left, cell.Bottom - 1,
+                    cell.Width - description.Margin.Horizontal, 1);
         }
 
         private Label AddToolHeading(TableLayoutPanel layout, string title, bool isGroup)
@@ -383,6 +401,7 @@ namespace MissionPlanner
                 foreach (var row in group.Rows)
                     row.Button.Visible = row.Description.Visible = matches.Contains(row.Tool);
                 group.Layout.ResumeLayout(true);
+                group.Layout.Invalidate();
             }
             toolIndex.ResumeLayout(true);
             toolScroll.Visible = matches.Count > 0;
