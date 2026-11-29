@@ -436,10 +436,6 @@
       var txt = (d / 1000).toFixed(1) + ' km along: ' + (p.los === 2 ? 'line of sight, ' + Math.round(p.losM) + ' m spare' :
         p.los === 1 ? 'Fresnel zone cut by ' + Math.round(-p.losM) + ' m' : 'no line of sight, terrain ' + Math.round(-p.losM) + ' m above the line');
       ray.bindTooltip(txt, { sticky: true, className: 'ptip' + (p.los === 2 ? '' : ' bad') });
-      if (p.los !== 2 && p.losAt) {
-        L.marker(p.losAt, { pane: 'losPane', interactive: false, keyboard: false,
-          icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="losx' + (p.los === 1 ? ' fres' : '') + '"></div>' }) }).addTo(lyrLos);
-      }
     });
   }
 
@@ -1084,6 +1080,22 @@
   }
   Ops.planFit = fit;
   Ops.planAddMode = function () { return !!P.addMode; };
+  /** Adds a waypoint or a target (DO_SET_ROI on the ground) after the selected item; used by the coordinate cursor. */
+  Ops.planAddPoint = function (lat, lon, kind) {
+    if (!P.home) {
+      var v = Ops.active();
+      if (v && v.home) P.home = { lat: v.home.lat, lon: v.home.lon, alt: v.home.alt != null ? v.home.alt : null };
+    }
+    if (!P.home) {
+      addAt({ lat: lat, lng: lon });
+      return 'No home yet: this point is now Home. Pin the next point to add a waypoint.';
+    }
+    var it = newItem(kind === 'target' ? 201 : 16, lat, lon);
+    if (kind === 'target') { it.frame = 10; it.alt = 0; }
+    insertAfterSel(it);
+    return (kind === 'target' ? 'Target (ROI) added as item ' : 'Waypoint added as item ') + (P.sel + 1) +
+      (Ops.screen() === 'PLAN' ? '.' : ' of the PLAN draft.');
+  };
   Ops.planHome = function () { return P.home ? { lat: P.home.lat, lon: P.home.lon } : null; };
 
   var lastKey = null;

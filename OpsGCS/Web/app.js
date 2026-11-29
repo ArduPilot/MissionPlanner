@@ -835,6 +835,7 @@
     $('coordbox').classList.toggle('pinned', p);
     $('cb-title').textContent = p ? 'PINNED POINT' : 'CURSOR';
     $('cb-unpin').hidden = !p;
+    $('cb-acts').hidden = !p;
     $('cb-hint').textContent = p ? 'Click the map to move the pin · Esc to unpin · click a line to copy' : 'Click the map to pin · click a line to copy';
     if (p) { xyShow(XY.pin); xyCross(map.latLngToContainerPoint(XY.pin)); }
   }
@@ -850,6 +851,12 @@
   }
   $('xy').onclick = function () { setXY(!XY.on); };
   $('cb-unpin').onclick = function () { XY.pin = null; xyPinRender(); xyCross(null); };
+  function xyAdd(kind) {
+    if (!XY.pin || !Ops.planAddPoint) return;
+    toast(Ops.planAddPoint(XY.pin.lat, XY.pin.lng, kind), 4000);
+  }
+  $('cb-wp').onclick = function () { xyAdd('wp'); };
+  $('cb-tgt').onclick = function () { xyAdd('target'); };
   map.on('mousemove', function (e) {
     if (!XY.on) return;
     $('mapwrap').classList.toggle('xy-add', xyAdding());

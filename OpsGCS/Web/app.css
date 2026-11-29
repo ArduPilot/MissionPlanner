@@ -139,6 +139,9 @@ button,select{font:inherit;color:inherit}
 .cb-row .v2{grid-column:2;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--soft);white-space:nowrap}
 .cb-row.copied .v{color:var(--accent)}
 .cb-hint{margin-top:4px;font-size:11px;color:var(--muted)}
+.cb-acts{display:flex;gap:6px;margin-top:8px}
+.cb-acts[hidden]{display:none}
+.cb-acts .pbtn{flex:1;height:30px;padding:0 8px}
 .legend{position:absolute;left:62px;bottom:12px;z-index:500;display:flex;gap:14px;padding:6px 10px;background:#0B1017E6;font-size:12px;color:var(--soft)}
 .legend .sw{display:inline-block;width:12px;height:8px;margin-right:5px;vertical-align:middle}
 .sw.route{background:var(--accent);height:3px}.sw.home{background:var(--ok);border-radius:50%;width:8px}
@@ -397,8 +400,6 @@ button,select{font:inherit;color:inherit}
 .key-fres{background:#E5484D73}
 .p-list .losdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E5484D;margin-left:6px;vertical-align:1px}
 .p-list .losdot.fres{background:none;border:1.5px solid #E5484D;width:5px;height:5px}
-.losx{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 2px #0B1017}
-.losx.fres{background:#0B1017;border:2px solid #E5484D;box-sizing:border-box}
 
 /* ---------------------------------------------------------------- mission library (PLAN) */
 .mpanel{position:fixed;z-index:1500;width:460px;max-height:calc(100vh - 130px);display:flex;flex-direction:column;background:var(--deep);border:1px solid var(--border);box-shadow:0 12px 32px #000a}
