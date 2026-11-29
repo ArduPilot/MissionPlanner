@@ -103,6 +103,18 @@
         </div>
         <button class="toggle" id="t-wx"><span class="track"><span class="knob"></span></span>
           <span><b>Weather</b><br><small>Wind barbs · precipitation</small></span></button>
+        <div class="plan-only losbox">
+          <button class="toggle" id="t-los"><span class="track"><span class="knob"></span></span>
+            <span><b>Line of sight to home</b><br><small id="los-status">Rays from the GCS antenna to the route</small></span></button>
+          <div class="losgrid">
+            <label class="full">RAYS<select id="los-every">
+              <option value="wp">At each waypoint</option><option value="0.5">Every 0.5 km</option><option value="1">Every 1 km</option>
+              <option value="2">Every 2 km</option><option value="5">Every 5 km</option></select></label>
+            <label>MAST m<input id="los-mast" class="mono" inputmode="decimal" autocomplete="off"></label>
+            <label>RADIO MHz<input id="los-mhz" class="mono" inputmode="decimal" autocomplete="off"></label>
+            <label class="full chkrow"><input type="checkbox" id="los-fres"> Keep 60 % of the Fresnel zone clear</label>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -180,6 +192,8 @@
     <span><i class="key key-plan"></i>Planned</span>
     <span><i class="key key-terr"></i>Terrain</span>
     <span class="lv-caution"><i class="key key-low"></i>Clearance below <b id="p-minclr">60</b> m</span>
+    <span class="lv-los"><i class="key key-nolos"></i>No LOS to home</span>
+    <span class="lv-los"><i class="key key-fres"></i>Fresnel obstructed</span>
     <span class="grow"></span>
     <b id="p-prof-status" class="muted"></b>
   </div>

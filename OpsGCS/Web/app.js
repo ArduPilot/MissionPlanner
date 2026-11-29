@@ -742,6 +742,14 @@
       if (i && p.amsl - p.terrain < low && inChecked(p.d) && inChecked(prof[i - 1].d))
         g += '<rect x="' + x(prof[i - 1].d) + '" y="' + T + '" width="' + Math.max(2, x(p.d) - x(prof[i - 1].d)) + '" height="' + (B - T) + '" fill="#E8B32E" fill-opacity=".16"/>';
     });
+    // no line of sight to home: red tint over the stretch and a solid red strip on the ground line;
+    // Fresnel-only obstruction: a lighter strip
+    if (o.los) prof.forEach(function (p, i) {
+      if (!i || p.los == null || p.los === 2) return;
+      var x0 = x(prof[i - 1].d), w = Math.max(2, x(p.d) - x0);
+      if (p.los === 0) g += '<rect x="' + x0 + '" y="' + T + '" width="' + w + '" height="' + (B - T) + '" fill="#E5484D" fill-opacity=".14"/>';
+      g += '<rect x="' + x0 + '" y="' + (B - 6) + '" width="' + w + '" height="6" fill="#E5484D" fill-opacity="' + (p.los === 0 ? '.95' : '.45') + '"/>';
+    });
     g += '<polyline points="' + prof.map(function (p) { return x(p.d).toFixed(1) + ',' + y(p.amsl).toFixed(1); }).join(' ') + '" fill="none" stroke="#E0A832" stroke-width="2.5"/>';
     (o.marks || []).forEach(function (w) {
       if (o.skipHome !== false && w.seq === 0 && o.marks.length && !o.showHome) return;

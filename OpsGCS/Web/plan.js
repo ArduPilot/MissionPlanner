@@ -41,8 +41,10 @@
     name: 'Untitled mission', items: [], home: null, sel: -1, homeSel: false,
     rev: 0, prof: null, profRev: -1, reqId: 0, reqRev: {}, timer: null,
     baseline: null, baselineFrom: '', busy: null, addMode: false, undo: [], loadedOnce: false,
-    defaults: { minClearance: 60, defaultAlt: 120, defaultFrame: 'REL' }
+    defaults: { minClearance: 60, defaultAlt: 120, defaultFrame: 'REL' },
+    los: { on: true, every: '1', mast: 2, mhz: 900, fresnel: true }
   };
+  try { var ls = JSON.parse(Ops.store('opsgcs.plan.los') || 'null'); if (ls) for (var lk in ls) P.los[lk] = ls[lk]; } catch (e) { /* defaults */ }
 
   function sig() {
     var r = function (n) { return Math.round((n || 0) * 1e6) / 1e6; };
@@ -93,7 +95,7 @@
       if (!P.home) { P.prof = null; P.profRev = P.rev; render(); return; }
       var id = ++P.reqId;
       P.reqRev[id] = P.rev;
-      send({ type: 'planProfile', id: id, home: P.home, items: P.items });
+      send({ type: 'planProfile', id: id, home: P.home, items: P.items, los: { mast: +P.los.mast || 0, mhz: +P.los.mhz || 0, fresnel: !!P.los.fresnel } });
     }, 220);
   }
   var retry = { rev: -1, n: 0, timer: null };
@@ -101,6 +103,7 @@
     if (m.id !== P.reqId) return; // an older request
     P.prof = m;
     P.profRev = P.reqRev[m.id];
+    P.profN = (P.profN || 0) + 1;
     if (m.minClearance) P.defaults.minClearance = m.minClearance;
     // SRTM tiles download on first use: ask again until terrain is complete (up to about 30 s)
     if ((m.pending || m.terrainMissing > 0) && P.profRev === P.rev) {
@@ -300,6 +303,7 @@
         });
         if (!lowLegs.length && lowest != null) add('ok', 'Terrain clearance ≥ ' + minC + ' m on cruise legs (lowest ' + Math.round(lowest) + ' m)');
         if (prof.terrainMissing > 0) add('caution', 'No terrain data for part of the route: clearance there is not checked');
+        losChecks(prof, add);
         if (prof.totalM) add('ok', 'Route ' + Ops.fmtDist(prof.totalM));
       }
     }
@@ -325,6 +329,94 @@
     [from, to].forEach(function (i) { if (i >= 0 && cmdOf(P.items[i].cmd).alt) P.items[i].alt = Math.round((P.items[i].alt + by) * 10) / 10; });
     P.sel = to;
     changed();
+  }
+
+  // ---------------------------------------------------------------- line of sight to home
+  /** Stretches of the route where the GCS antenna cannot see the aircraft (state 0) or the Fresnel zone is cut (1). */
+  function losStretches(prof, state) {
+    var out = [], cur = null, pts = prof.profile || [];
+    pts.forEach(function (p, i) {
+      var bad = p.los != null && (state === 0 ? p.los === 0 : p.los <= 1);
+      if (bad && !cur) cur = { d0: i ? pts[i - 1].d : p.d, d1: p.d, i0: Math.max(0, i - 1), i1: i };
+      else if (bad) { cur.d1 = p.d; cur.i1 = i; }
+      else if (cur) { out.push(cur); cur = null; }
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function itemsAround(prof, d0, d1) {
+    var a = null, b = null;
+    (prof.wpMarks || []).forEach(function (w) { if (w.d <= d0 + 1) a = w; if (b == null && w.d >= d1 - 1) b = w; });
+    return (a ? (a.seq ? 'item ' + a.seq : 'home') : 'start') + ' and ' + (b ? 'item ' + b.seq : 'the end');
+  }
+  function losChecks(prof, add) {
+    var pts = prof.profile || [];
+    if (!pts.length || pts[0].los == null) return; // no terrain at home yet, or not computed
+    var total = pts[pts.length - 1].d || 1;
+    var blocked = losStretches(prof, 0), weak = losStretches(prof, 1);
+    var sum = function (l) { return l.reduce(function (s, x) { return s + (x.d1 - x.d0); }, 0); };
+    var ant = prof.losAntenna || {}, what = 'antenna ' + ant.mast + ' m' + (ant.mhz ? ', ' + ant.mhz + ' MHz' : '');
+    if (blocked.length) {
+      var longest = blocked.slice().sort(function (a, b) { return (b.d1 - b.d0) - (a.d1 - a.d0); })[0];
+      add('caution', 'No line of sight to home for ' + Ops.fmtDist(sum(blocked)) + ' (' + Math.round(sum(blocked) / total * 100) + ' % of the route, ' + blocked.length +
+        (blocked.length === 1 ? ' stretch' : ' stretches') + '); longest between ' + itemsAround(prof, longest.d0, longest.d1) + '.', {
+        fix: { label: 'Show on map', fn: function () { showStretch(longest); } }
+      });
+    }
+    var weakOnly = sum(weak) - sum(blocked);
+    if (P.los.fresnel && weakOnly > 1) add('caution', 'Fresnel zone obstructed for a further ' + Ops.fmtDist(weakOnly) + ': the link may fade there.');
+    if (!blocked.length && weakOnly <= 1) add('ok', 'Line of sight to home along the whole route (' + what + ')');
+  }
+  function showStretch(s) {
+    var pts = (P.prof.profile || []).slice(s.i0, s.i1 + 1).map(function (p) { return [p.lat, p.lon]; });
+    if (P.home) pts.push([P.home.lat, P.home.lon]);
+    if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 15 });
+    if (!P.los.on) { P.los.on = true; saveLos(); }
+    render();
+  }
+  function saveLos() { Ops.store('opsgcs.plan.los', JSON.stringify(P.los)); }
+
+  // map: red under the route where the aircraft is hidden from home; rays from home to the route
+  map.createPane('losPane').style.zIndex = 390;
+  var lyrLos = L.layerGroup();
+  var losSig = '';
+  function renderLos() {
+    var prof = P.prof && P.profRev === P.rev ? P.prof : null;
+    var s = JSON.stringify([P.los, prof ? P.profN : -1, Ops.screen(), P.home]);
+    if (s === losSig) return;
+    losSig = s;
+    lyrLos.clearLayers();
+    if (!prof || !P.home || !P.los.on || Ops.screen() !== 'PLAN') return;
+    var pts = prof.profile || [];
+    if (!pts.length || pts[0].los == null) return;
+    // the route stretches without line of sight
+    [0, 1].forEach(function (state) {
+      losStretches(prof, state).forEach(function (st) {
+        var line = pts.slice(st.i0, st.i1 + 1).map(function (p) { return [p.lat, p.lon]; });
+        L.polyline(line, { pane: 'losPane', color: '#E5484D', weight: state === 0 ? 9 : 6, opacity: state === 0 ? .6 : .35, interactive: false }).addTo(lyrLos);
+      });
+    });
+    // rays: at waypoints, or every N km along the route
+    var at = [];
+    if (P.los.every === 'wp') (prof.wpMarks || []).forEach(function (w) { if (w.seq) at.push(w.d); });
+    else { var step = (+P.los.every || 1) * 1000, total = pts[pts.length - 1].d; for (var d = step; d < total; d += step) at.push(d); at.push(total); }
+    var j = 0;
+    at.forEach(function (d) {
+      while (j < pts.length - 1 && Math.abs(pts[j + 1].d - d) <= Math.abs(pts[j].d - d)) j++;
+      var p = pts[j];
+      if (p.los == null) return;
+      var col = p.los === 2 ? '#3FB96E' : '#E5484D';
+      var ray = L.polyline([[P.home.lat, P.home.lon], [p.lat, p.lon]], {
+        pane: 'losPane', color: col, weight: p.los === 0 ? 2 : 1.5, opacity: p.los === 2 ? .55 : .9, dashArray: p.los === 2 ? null : '6 5'
+      }).addTo(lyrLos);
+      var txt = (d / 1000).toFixed(1) + ' km along: ' + (p.los === 2 ? 'line of sight, ' + Math.round(p.losM) + ' m spare' :
+        p.los === 1 ? 'Fresnel zone cut by ' + Math.round(-p.losM) + ' m' : 'no line of sight, terrain ' + Math.round(-p.losM) + ' m above the line');
+      ray.bindTooltip(txt, { sticky: true, className: 'ptip' + (p.los === 2 ? '' : ' bad') });
+      if (p.los !== 2 && p.losAt) {
+        L.marker(p.losAt, { pane: 'losPane', interactive: false, keyboard: false,
+          icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="losx' + (p.los === 1 ? ' fres' : '') + '"></div>' }) }).addTo(lyrLos);
+      }
+    });
   }
 
   /** Raises every low leg in one undo step, then lets the next profile confirm it. */
@@ -356,6 +448,8 @@
     renderChecks(c);
     renderEditor();
     renderMap(c);
+    renderLos();
+    renderLosControls();
     renderProfile(c);
     renderStatus();
     renderButtons(c);
@@ -406,6 +500,16 @@
     }
   }
 
+  function losDot(seq) {
+    var prof = P.prof && P.profRev === P.rev ? P.prof : null;
+    if (!prof) return '';
+    var w = (prof.wpMarks || []).filter(function (x) { return x.seq === seq; })[0], pts = prof.profile || [];
+    if (!w || !pts.length) return '';
+    var best = pts[0];
+    pts.forEach(function (p) { if (Math.abs(p.d - w.d) < Math.abs(best.d - w.d)) best = p; });
+    if (best.los == null || best.los === 2) return '';
+    return '<span class="losdot' + (best.los === 1 ? ' fres' : '') + '" title="' + (best.los === 0 ? 'No line of sight to home here' : 'Fresnel zone obstructed here') + '"></span>';
+  }
   function renderList(c) {
     var bad = badSeqs(c), errs = {};
     c.list.forEach(function (x) { if (x.hard && x.seq) errs[x.seq] = 1; });
@@ -416,7 +520,7 @@
       var cm = cmdOf(it.cmd), len = legLen(i);
       if (len) total += len;
       rows.push('<button class="p-row' + (i === P.sel && !P.homeSel ? ' sel' : '') + (bad[i + 1] ? ' bad' : '') + (errs[i + 1] ? ' err' : '') + '" data-i="' + i + '">' +
-        '<span class="seq">' + (i + 1) + '</span><span class="cmd">' + esc(label(it)) + '</span>' +
+        '<span class="seq">' + (i + 1) + losDot(i + 1) + '</span><span class="cmd">' + esc(label(it)) + '</span>' +
         '<span class="alt">' + (cm.alt ? Math.round(it.alt) + '<span class="fr">' + (FRAME_SHORT[it.frame] || it.frame) + '</span>' : '<span class="dim">—</span>') + '</span>' +
         '<span>' + (len ? (len / 1000).toFixed(2) : '<span class="dim">—</span>') + '</span></button>');
     });
@@ -463,6 +567,33 @@
     $('p-locknote').textContent = note;
   }
   $('p-override').onchange = function () { render(); };
+
+  function renderLosControls() {
+    $('t-los').classList.toggle('on', !!P.los.on);
+    $('t-los').parentNode.classList.toggle('on', !!P.los.on);
+    var prof = P.prof && P.profRev === P.rev ? P.prof : null, pts = prof ? prof.profile || [] : [];
+    var nb = pts.filter(function (p) { return p.los === 0; }).length;
+    $('los-status').textContent = !P.home ? 'Set home first' : !pts.length || pts[0].los == null ? 'Waiting for terrain' :
+      nb ? 'Hidden from home on ' + Math.round(nb / pts.length * 100) + ' % of the route' : 'Visible from home along the route';
+    if (document.activeElement !== $('los-every')) $('los-every').value = P.los.every;
+    if (document.activeElement !== $('los-mast')) $('los-mast').value = P.los.mast;
+    if (document.activeElement !== $('los-mhz')) $('los-mhz').value = P.los.mhz;
+    $('los-fres').checked = !!P.los.fresnel;
+  }
+  $('t-los').onclick = function () { P.los.on = !P.los.on; saveLos(); render(); };
+  $('los-every').onchange = function () { P.los.every = this.value; saveLos(); render(); };
+  $('los-fres').onchange = function () { P.los.fresnel = this.checked; saveLos(); changed(true); requestProfile(); };
+  [['los-mast', 'mast', 0, 100], ['los-mhz', 'mhz', 0, 100000]].forEach(function (f) {
+    $(f[0]).onchange = function () {
+      var v = parseFloat(this.value);
+      if (!isFinite(v)) { this.value = P.los[f[1]]; return; }
+      P.los[f[1]] = Math.max(f[2], Math.min(f[3], v));
+      saveLos();
+      changed(true);
+      requestProfile();
+    };
+    $(f[0]).onkeydown = function (e) { if (e.key === 'Enter') this.blur(); };
+  });
   $('p-checks').addEventListener('click', function (e) {
     var b = e.target.closest('button.fix');
     if (b && P.fixes && P.fixes[+b.dataset.k]) P.fixes[+b.dataset.k]();
@@ -626,7 +757,7 @@
     var prof = P.prof && !P.prof.error ? P.prof : null; // keep showing the last one while a new one is computed
     Ops.profileSvg($('p-profile'), prof ? prof.profile : [], {
       marks: prof ? prof.wpMarks : [], legs: prof ? prof.legs : null, minClearance: P.defaults.minClearance,
-      selSeq: P.homeSel ? 0 : P.sel + 1, badSeq: badSeqs(c), labels: true,
+      selSeq: P.homeSel ? 0 : P.sel + 1, badSeq: badSeqs(c), labels: true, los: true,
       empty: P.home ? 'Add waypoints to see planned altitude against terrain.' : 'Set home and add waypoints to see the altitude profile.'
     });
     $('p-prof-status').textContent = !P.home || !P.items.length ? '' : fresh ? (P.prof.terrainMissing ? 'terrain data incomplete' : 'terrain: SRTM') : 'updating…';
@@ -849,6 +980,8 @@
   Ops.onScreen(function (name) {
     if (name === 'PLAN') {
       lyr.addTo(map);
+      lyrLos.addTo(map);
+      losSig = '';
       var a = Ops.active();
       if (a && !P.loadedOnce) { lastKey = a.key; send({ type: 'planGet', key: a.key, fromVehicle: false }); }
       edSig = ''; mapSig = '';
@@ -857,6 +990,7 @@
       if (!fit() && a && a.hasPos) map.setView([a.lat, a.lon], 13);
     } else {
       map.removeLayer(lyr);
+      map.removeLayer(lyrLos);
       if (P.addMode) setMode(false);
     }
   });

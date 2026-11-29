@@ -31,6 +31,9 @@ namespace MissionPlanner.OpsGCS.WebUI
     public class ProfilePoint
     {
         public double D, Amsl, Terrain;
+
+        /// <summary>Where the sample is, for checks that need a position (line of sight to the GCS).</summary>
+        public double Lat, Lon;
     }
 
     public class MissionProfileResult
@@ -143,7 +146,7 @@ namespace MissionPlanner.OpsGCS.WebUI
                 var a = nav[i];
                 var aGround = ground(a.Lat, a.Lon);
                 var aAlt = a.Seq == 0 ? homeAmsl : PlannedAmsl(a, homeAmsl, aGround);
-                r.WpMarks.Add(new ProfilePoint { D = d0, Amsl = aAlt, Terrain = aGround });
+                r.WpMarks.Add(new ProfilePoint { D = d0, Amsl = aAlt, Terrain = aGround, Lat = a.Lat, Lon = a.Lon });
                 if (i == nav.Count - 1)
                     break;
 
@@ -163,7 +166,7 @@ namespace MissionPlanner.OpsGCS.WebUI
                     var g = k == 0 ? aGround : k == n ? bGround : ground(la, lo);
                     var amsl = follow ? g + a.Z + (b.Z - a.Z) * f : aAlt + (bAlt - aAlt) * f;
                     if (k < n)
-                        r.Profile.Add(new ProfilePoint { D = d0 + len * f, Amsl = amsl, Terrain = g });
+                        r.Profile.Add(new ProfilePoint { D = d0 + len * f, Amsl = amsl, Terrain = g, Lat = la, Lon = lo });
                     var clear = amsl - g;
                     if (clear < leg.MinClear)
                     {
@@ -181,7 +184,9 @@ namespace MissionPlanner.OpsGCS.WebUI
             {
                 D = total,
                 Amsl = PlannedAmsl(last, homeAmsl, lastGround),
-                Terrain = lastGround
+                Terrain = lastGround,
+                Lat = last.Lat,
+                Lon = last.Lon
             });
             return r;
         }

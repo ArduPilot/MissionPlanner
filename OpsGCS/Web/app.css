@@ -361,3 +361,19 @@ button,select{font:inherit;color:inherit}
 #p-profile .dragtxt{font:700 12px 'JetBrains Mono',monospace;fill:var(--accent)}
 .chk .fixall{margin-top:0}
 #p-type{width:150px}
+
+/* ---------------------------------------------------------------- line of sight to home (PLAN) */
+.losbox{border-top:1px solid var(--border);margin-top:6px;padding-top:4px}
+.losgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:2px 0 4px}
+.losgrid label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:11px;font-weight:600;min-width:0}
+.losgrid .full{grid-column:1/-1}
+.losgrid .chkrow{flex-direction:row;align-items:center;gap:6px;font-weight:500;font-size:12px;color:var(--soft)}
+.losgrid input:not([type=checkbox]),.losgrid select{height:28px;background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:0 6px;min-width:0}
+.losbox:not(.on) .losgrid{display:none}
+.lv-los{color:#F07A7D}
+.key-nolos{background:#E5484D}
+.key-fres{background:#E5484D73}
+.p-list .losdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E5484D;margin-left:6px;vertical-align:1px}
+.p-list .losdot.fres{background:none;border:1.5px solid #E5484D;width:5px;height:5px}
+.losx{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 2px #0B1017}
+.losx.fres{background:#0B1017;border:2px solid #E5484D;box-sizing:border-box}

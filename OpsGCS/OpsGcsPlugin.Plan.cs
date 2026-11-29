@@ -46,6 +46,11 @@ namespace MissionPlanner.OpsGCS
             return false;
         }
 
+        private static double Clamp(double v, double lo, double hi)
+        {
+            return double.IsNaN(v) ? lo : Math.Max(lo, Math.Min(hi, v));
+        }
+
         private void PostPlan(JObject msg)
         {
             MainV2.instance.BeginInvokeIfRequired(() =>
@@ -208,14 +213,40 @@ namespace MissionPlanner.OpsGCS
                         ["minClearD"] = Math.Round(l.MinClearD, 1),
                         ["checked"] = l.Checked
                     }));
-                    reply["profile"] = new JArray(prof.Profile.Select(p => new JObject
+                    // line of sight from the GCS antenna (at home, mast above the ground there) to every sample
+                    var los = m["los"] as JObject;
+                    var losOn = los != null && homeTerrain.HasValue;
+                    var mast = los != null ? Clamp(los.Value<double?>("mast") ?? 2, 0, 100) : 2;
+                    var mhz = los != null ? Clamp(los.Value<double?>("mhz") ?? 900, 0, 100000) : 900;
+                    var fres = los == null || (los.Value<bool?>("fresnel") ?? true);
+                    var gAmsl = (homeTerrain ?? homeAmsl) + mast;
+                    if (losOn)
                     {
-                        ["d"] = Math.Round(p.D, 1), ["amsl"] = Math.Round(p.Amsl, 1), ["terrain"] = Math.Round(p.Terrain, 1)
+                        reply["losAntenna"] = new JObject { ["lat"] = hl, ["lon"] = hn, ["amsl"] = Math.Round(gAmsl, 1), ["mast"] = mast, ["mhz"] = mhz, ["fresnel"] = fres };
+                    }
+
+                    reply["profile"] = new JArray(prof.Profile.Select(p =>
+                    {
+                        var o = new JObject
+                        {
+                            ["d"] = Math.Round(p.D, 1), ["amsl"] = Math.Round(p.Amsl, 1), ["terrain"] = Math.Round(p.Terrain, 1),
+                            ["lat"] = Math.Round(p.Lat, 6), ["lon"] = Math.Round(p.Lon, 6)
+                        };
+                        if (losOn)
+                        {
+                            var r = LineOfSight.Check(hl, hn, gAmsl, p.Lat, p.Lon, p.Amsl, terrain, mhz, fres && mhz > 0, 60, 100);
+                            o["los"] = (int)r.State;
+                            o["losM"] = Math.Round(r.Margin, 1);
+                            if (r.State != LosState.Clear)
+                                o["losAt"] = new JArray(Math.Round(r.WorstLat, 6), Math.Round(r.WorstLon, 6));
+                        }
+
+                        return o;
                     }));
                     reply["wpMarks"] = new JArray(prof.WpMarks.Select((p, i) => new JObject
                     {
                         ["seq"] = prof.NavItems[i].Seq, ["d"] = Math.Round(p.D, 1), ["amsl"] = Math.Round(p.Amsl, 1),
-                        ["terrain"] = Math.Round(p.Terrain, 1)
+                        ["terrain"] = Math.Round(p.Terrain, 1), ["lat"] = Math.Round(p.Lat, 6), ["lon"] = Math.Round(p.Lon, 6)
                     }));
                 }
                 catch (Exception ex)

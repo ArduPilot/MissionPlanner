@@ -96,22 +96,41 @@ window.OpsDemo = (function () {
     var total = r.legs.reduce(function (s, l) { return s + l.len; }, 0), step = Math.max(30, total / 400), d0 = 0;
     for (i = 0; i < nav.length; i++) {
       var a = nav[i], ga = terrain(a.lat, a.lon), aAlt = a.seq === 0 ? homeAmsl : planned(a, homeAmsl, ga);
-      r.wpMarks.push({ seq: a.seq, d: d0, amsl: aAlt, terrain: ga });
+      r.wpMarks.push({ seq: a.seq, d: d0, amsl: aAlt, terrain: ga, lat: a.lat, lon: a.lon });
       if (i === nav.length - 1) break;
       var b = nav[i + 1], leg = r.legs[i], gb = terrain(b.lat, b.lon), bAlt = planned(b, homeAmsl, gb);
       var follow = a.seq !== 0 && a.frame === 10 && b.frame === 10, n = Math.max(1, Math.ceil(leg.len / step));
       for (var k = 0; k <= n; k++) {
         var f = k / n, g = terrain(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f);
         var amsl = follow ? g + a.alt + (b.alt - a.alt) * f : aAlt + (bAlt - aAlt) * f;
-        if (k < n) r.profile.push({ d: d0 + leg.len * f, amsl: amsl, terrain: g });
+        if (k < n) r.profile.push({ d: d0 + leg.len * f, amsl: amsl, terrain: g, lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f });
         if (amsl - g < leg.minClear) { leg.minClear = amsl - g; leg.minClearD = d0 + leg.len * f; }
       }
       d0 += leg.len;
     }
     var last = nav[nav.length - 1], gl = terrain(last.lat, last.lon);
-    r.profile.push({ d: total, amsl: planned(last, homeAmsl, gl), terrain: gl });
+    r.profile.push({ d: total, amsl: planned(last, homeAmsl, gl), terrain: gl, lat: last.lat, lon: last.lon });
     r.totalM = total;
     return r;
+  }
+  function demoLos(pr, m) {
+    if (!m.los) return;
+    var g = terrain(m.home.lat, m.home.lon) + (+m.los.mast || 0), R = 6371000 / 0.75, lam = m.los.mhz > 0 ? 299.79 / m.los.mhz : 0;
+    pr.losAntenna = { lat: m.home.lat, lon: m.home.lon, amsl: g, mast: m.los.mast, mhz: m.los.mhz, fresnel: m.los.fresnel };
+    pr.profile.forEach(function (p) {
+      if (p.lat == null) return;
+      var tot = dist(m.home.lat, m.home.lon, p.lat, p.lon), n = Math.max(2, Math.min(100, Math.ceil(tot / 60))), blocked = false, worst = 1e9, at = null;
+      for (var k = 1; k < n; k++) {
+        var f = k / n, la = m.home.lat + (p.lat - m.home.lat) * f, lo = m.home.lon + (p.lon - m.home.lon) * f;
+        var d1 = tot * f, d2 = tot - d1, over = g + (p.amsl - g) * f - (terrain(la, lo) + d1 * d2 / (2 * R));
+        if (over < 0) blocked = true;
+        var mg = over - (m.los.fresnel && lam ? 0.6 * Math.sqrt(lam * d1 * d2 / tot) : 0);
+        if (mg < worst) { worst = mg; at = [la, lo]; }
+      }
+      p.los = blocked ? 0 : worst < 0 ? 1 : 2;
+      p.losM = Math.round(worst);
+      if (p.los !== 2) p.losAt = at;
+    });
   }
   function demoMission() {
     var items = [{ cmd: 22, frame: 3, lat: 0, lon: 0, alt: 80, p1: 15, p2: 0, p3: 0, p4: 0 }];
@@ -131,7 +150,7 @@ window.OpsDemo = (function () {
       later(700, data);
       later(720, { type: 'planResult', op: 'read', ok: true, text: 'Read ' + data.items.length + ' items from ' + v.name });
     } else if (m.type === 'planProfile') {
-      var pr = profile(m); pr.homeTerrain = terrain(m.home.lat, m.home.lon); later(120, pr);
+      var pr = profile(m); pr.homeTerrain = terrain(m.home.lat, m.home.lon); demoLos(pr, m); later(120, pr);
     } else if (m.type === 'planWrite') {
       var n = m.items.length;
       for (var j = 0; j <= 10; j++) later(j * 90, { type: 'planProgress', op: 'write', pct: j * 10, text: 'Uploading WP ' + Math.round(n * j / 10) });
