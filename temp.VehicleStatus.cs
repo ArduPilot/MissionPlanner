@@ -10,6 +10,46 @@ namespace MissionPlanner
     {
         private static readonly TimeSpan VehicleStatusTimeout = TimeSpan.FromSeconds(10);
 
+        private static DataGridView NewGrid(string accessibleName)
+        {
+            return new DataGridView
+            {
+                AccessibleName = accessibleName,
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                AllowUserToResizeRows = false,
+                AllowUserToResizeColumns = false,
+                RowHeadersVisible = false,
+                MultiSelect = false,
+                StandardTab = true,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                ScrollBars = ScrollBars.Vertical,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+                CellBorderStyle = DataGridViewCellBorderStyle.None,
+                DefaultCellStyle = new DataGridViewCellStyle
+                {
+                    WrapMode = DataGridViewTriState.True,
+                    Padding = new Padding(10, 6, 10, 6)
+                }
+            };
+        }
+
+        private static void AddGridColumn(DataGridView grid, string key, float weight)
+        {
+            grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = key,
+                HeaderText = TextFor(key),
+                FillWeight = weight,
+                SortMode = DataGridViewColumnSortMode.NotSortable
+            });
+        }
+
         private DataGridView CreateStatusGrid()
         {
             var grid = NewGrid(TextFor("Status"));
@@ -44,9 +84,9 @@ namespace MissionPlanner
             connection.Text = vehicle == null ? TextFor("Disconnected")
                 : string.Format(TextFor(playback ? "ReplayStatus" : "Connected"), vehicle.sysid, vehicle.compid);
 
-            if (!IsStatusView)
+            if (!showingStatus)
             {
-                UpdateAction();
+                UpdateToolAvailability();
                 return;
             }
 

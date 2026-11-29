@@ -3807,26 +3807,8 @@
   <data name="Advanced.Search" xml:space="preserve">
     <value>Search tools</value>
   </data>
-  <data name="Advanced.Categories" xml:space="preserve">
-    <value>Tool categories</value>
-  </data>
-  <data name="Advanced.Results" xml:space="preserve">
-    <value>Search results</value>
-  </data>
   <data name="Advanced.NoResults" xml:space="preserve">
     <value>No tools match your search.</value>
-  </data>
-  <data name="Advanced.Tool" xml:space="preserve">
-    <value>Tool</value>
-  </data>
-  <data name="Advanced.Description" xml:space="preserve">
-    <value>Description</value>
-  </data>
-  <data name="Advanced.Category" xml:space="preserve">
-    <value>Category</value>
-  </data>
-  <data name="Advanced.Section" xml:space="preserve">
-    <value>Section</value>
   </data>
   <data name="Advanced.Status" xml:space="preserve">
     <value>Vehicle Status</value>
@@ -3844,91 +3826,13 @@
     <value>Vehicle {0}, component {1} · log playback</value>
   </data>
   <data name="Advanced.VehicleRequired" xml:space="preserve">
-    <value>Connect a vehicle to use this tool.</value>
+    <value>Vehicle connection required</value>
   </data>
-  <data name="Advanced.Open" xml:space="preserve">
-    <value>Open</value>
+  <data name="Advanced.JumpToGroup" xml:space="preserve">
+    <value>Jump to group</value>
   </data>
-  <data name="Advanced.OpenInspector" xml:space="preserve">
-    <value>Open Inspector</value>
-  </data>
-  <data name="Advanced.EnterIds" xml:space="preserve">
-    <value>Enter device IDs</value>
-  </data>
-  <data name="Advanced.ChoosePath" xml:space="preserve">
-    <value>Choose path</value>
-  </data>
-  <data name="Advanced.RunTest" xml:space="preserve">
-    <value>Run test</value>
-  </data>
-  <data name="Advanced.ChooseFolder" xml:space="preserve">
-    <value>Choose folder</value>
-  </data>
-  <data name="Advanced.SortLogs" xml:space="preserve">
-    <value>Sort log directory</value>
-  </data>
-  <data name="Advanced.StartLogging" xml:space="preserve">
-    <value>Start logging</value>
-  </data>
-  <data name="Advanced.ChooseLog" xml:space="preserve">
-    <value>Choose log</value>
-  </data>
-  <data name="Advanced.ChooseFile" xml:space="preserve">
-    <value>Choose file</value>
-  </data>
-  <data name="Advanced.DeleteTiles" xml:space="preserve">
-    <value>Delete cached tiles</value>
-  </data>
-  <data name="Advanced.ToggleBridge" xml:space="preserve">
-    <value>Start or stop bridge</value>
-  </data>
-  <data name="Advanced.EnterUrl" xml:space="preserve">
-    <value>Enter stream URL</value>
-  </data>
-  <data name="Advanced.Upgrade" xml:space="preserve">
-    <value>Upgrade bootloader</value>
-  </data>
-  <data name="Advanced.Reboot" xml:space="preserve">
-    <value>Reboot autopilot</value>
-  </data>
-  <data name="Advanced.EnterDfu" xml:space="preserve">
-    <value>Enter DFU mode</value>
-  </data>
-  <data name="Advanced.ChooseParamFile" xml:space="preserve">
-    <value>Choose parameter file</value>
-  </data>
-  <data name="Advanced.MarkCalibrated" xml:space="preserve">
-    <value>Mark calibrated</value>
-  </data>
-  <data name="Advanced.EnterPressure" xml:space="preserve">
-    <value>Enter pressure</value>
-  </data>
-  <data name="Advanced.Adjust" xml:space="preserve">
-    <value>Adjust reference</value>
-  </data>
-  <data name="Advanced.ChooseApj" xml:space="preserve">
-    <value>Choose APJ file</value>
-  </data>
-  <data name="Advanced.Download" xml:space="preserve">
-    <value>Download firmware</value>
-  </data>
-  <data name="Advanced.RemoveDrivers" xml:space="preserve">
-    <value>Remove drivers</value>
-  </data>
-  <data name="Advanced.ArmTakeOff" xml:space="preserve">
-    <value>Arm and take off</value>
-  </data>
-  <data name="Advanced.ToggleSafety" xml:space="preserve">
-    <value>Toggle safety switch</value>
-  </data>
-  <data name="Advanced.EnterPacket" xml:space="preserve">
-    <value>Enter packet</value>
-  </data>
-  <data name="Advanced.Start" xml:space="preserve">
-    <value>Start</value>
-  </data>
-  <data name="Advanced.Regenerate" xml:space="preserve">
-    <value>Regenerate metadata</value>
+  <data name="Advanced.BackToTools" xml:space="preserve">
+    <value>Back to Tools</value>
   </data>
   <data name="Advanced.Section.Controllers" xml:space="preserve">
     <value>Controllers</value>
