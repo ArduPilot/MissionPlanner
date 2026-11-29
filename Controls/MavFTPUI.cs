@@ -530,6 +530,8 @@ namespace MissionPlanner.Controls
         {
             if (e.Label == null)
                 return;
+            
+            e.CancelEdit = true;
             ProgressReporterDialogue prd = new ProgressReporterDialogue();
             CancellationTokenSource cancel = new CancellationTokenSource();
             prd.doWorkArgs.CancelRequestChanged += (o, args) =>
