@@ -24,7 +24,7 @@ window.OpsDemo = (function () {
   var M = mission();
   function veh(key, name, fw, mode, armed, lat, lon, alt, gs, hdg, batt, link, health, wp) {
     var worst = 0; health.forEach(function (h) { worst = Math.max(worst, h.level); });
-    return { key: key, name: name, sysid: +key[0], firmware: fw, connected: true, active: key === active, mode: mode, armed: armed, failsafe: false,
+    return { key: key, name: name, link: key[0] === '3' ? 'UDP :14551' : 'COM6 · 57600', sysid: +key[0], firmware: fw, connected: true, active: key === active, mode: mode, armed: armed, failsafe: false,
       hasPos: true, lat: lat, lon: lon, alt: alt, altAmsl: alt + 150, gs: gs, as: gs + 1.5, vs: 0.4, hdg: hdg, roll: 8, pitch: 3,
       battPct: batt, battV: 23.9, linkPct: link, wp: wp, wpCount: wp ? 7 : 0, wpDist: 640, distHome: 7420, timeInAir: 1384,
       windFrom: 284, windMs: 10.8, home: { lat: 37.990, lon: 23.640 }, health: health, worst: worst };
@@ -43,7 +43,7 @@ window.OpsDemo = (function () {
     for (var r = 0; r < 6; r++) for (var c = 0; c < 6; c++)
       grid.push({ lat: 38.13 - r * 0.036, lon: 23.58 + c * 0.0455, windDir: 285 + r * 3, windKt: 10 + c * 2 + r, precip: (r < 2 && c < 3) ? 1.4 + r : 0 });
     return {
-      type: 'state', product: 'OPS GCS', role: 'OPERATOR', planDefaults: { minClearance: 60, defaultAlt: 120, defaultFrame: 'REL' },
+      type: 'state', product: 'OPS GCS', role: 'OPERATOR', planDefaults: { minClearance: 60, defaultAlt: 120, defaultFrame: 'REL' }, links: demoLinks(),
       link: { connected: true, port: 'COM6', baud: '57600', ports: ['COM6', 'UDP', 'TCP', 'AUTO'], bauds: ['57600', '115200'] },
       vehicles: vs,
       commands: [{ label: 'Loiter here', mode: 'Loiter' }, { label: 'Return (RTL)', mode: 'RTL', caution: true }, { label: 'Resume mission', mode: 'Auto' }],
@@ -59,6 +59,27 @@ window.OpsDemo = (function () {
       mission: M
     };
   }
+  // ---- links
+  var links = [{ id: 'L1', name: 'COM6 · 57600', kind: 'serial', active: true, vehicles: ['FW-1', 'QC-2'], lastRx: 0.2 },
+    { id: 'L2', name: 'UDP :14551', kind: 'udp', active: false, vehicles: ['RV-3'], lastRx: 0.4 }];
+  function demoLinks() { return links.map(function (l) { var c = {}; for (var k in l) c[k] = l[k]; if (!l.connecting && l.id === 'L2') c.lastRx = 0.2 + Math.random() * 0.5; return c; }); }
+  var linkSeq = 3;
+  function linkMsg(m) {
+    if (m.type === 'linkAdd') {
+      var name = m.kind === 'udp' ? 'UDP :' + m.port : m.kind === 'tcp' ? 'TCP ' + m.host + ':' + m.port : m.kind === 'udpclient' ? 'UDP → ' + m.host + ':' + m.port : m.port + ' · ' + m.baud;
+      var pend = { id: 'P' + (linkSeq++), name: name, kind: m.kind, connecting: true, status: 'Waiting for heartbeat' };
+      links.push(pend);
+      setTimeout(function () {
+        links.splice(links.indexOf(pend), 1);
+        links.push({ id: 'L' + (linkSeq++), name: name, kind: m.kind, active: false, vehicles: [], lastRx: null });
+        if (reply) reply({ type: 'linkResult', ok: true, text: 'Link ' + name + ' open' });
+      }, 1500);
+    } else if (m.type === 'linkClose' || m.type === 'linkCancel') {
+      links = links.filter(function (l) { return l.id !== m.id; });
+      if (reply) reply({ type: 'linkResult', ok: true, text: 'Link closed' });
+    }
+  }
+
   // ---- PLAN replies (the host computes these from SRTM; the demo uses synthetic terrain)
   var reply = null;
   function terrain(la, lo) { return Math.max(0, 160 + 130 * Math.sin(la * 310) * Math.cos(lo * 260) + 70 * Math.sin(lo * 900)); }
@@ -121,6 +142,7 @@ window.OpsDemo = (function () {
     start: function (f, r) { cb = f; reply = r; f(state()); setInterval(function () { f(state()); }, 250); },
     handle: function (m) {
       if (/^plan/.test(m.type)) return plan(m);
+      if (/^link/.test(m.type)) return linkMsg(m);
       if (m.type === 'layers') { if (m.viewshed != null) layers.viewshed = m.viewshed; if (m.weather != null) layers.weather = m.weather; if (m.source) layers.source = m.source; }
       if (m.type === 'select') active = m.key;
       if (cb) cb(state());

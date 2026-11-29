@@ -147,12 +147,89 @@
   $('port').onchange = $('baud').onchange = function () { S.userPicked = true; };
   $('role').onclick = function () { send({ type: 'engineer' }); };
 
+  // ---------------------------------------------------------------- links (several MAVLink links at once)
+  var LP = { open: false, formSig: '' };
+  var PSEUDO = /^(AUTO|TCP|UDP|UDPCL|WS|PRESET)$/i;
+  function linkPanel(open) {
+    LP.open = open;
+    $('linkpanel').hidden = !open;
+    $('links').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { renderLinks(S.st || {}); lpKind(); }
+  }
+  $('links').onclick = function (e) { e.stopPropagation(); linkPanel(!LP.open); };
+  $('lp-x').onclick = function () { linkPanel(false); };
+  document.addEventListener('mousedown', function (e) {
+    if (LP.open && !$('linkpanel').contains(e.target) && e.target !== $('links') && !$('links').contains(e.target)) linkPanel(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && LP.open && $('modal').hidden) linkPanel(false); });
+
+  var LP_DEFAULTS = { udp: { port: '14550' }, tcp: { host: '127.0.0.1', port: '5760' }, udpclient: { host: '127.0.0.1', port: '14550' } };
+  function lpKind() {
+    var k = $('lp-kind').value, net = k !== 'serial';
+    $('lp-host-l').hidden = !(k === 'tcp' || k === 'udpclient');
+    $('lp-port-l').hidden = !net;
+    $('lp-serial-l').hidden = $('lp-baud-l').hidden = net;
+    if (LP.kind !== k) {
+      var d = LP_DEFAULTS[k] || {};
+      if (d.host) $('lp-host').value = d.host;
+      if (d.port) $('lp-port').value = k === 'udp' ? freeUdpPort() : d.port;
+      LP.kind = k;
+    }
+  }
+  /** Next UDP port not already listened on, from 14550 up. */
+  function freeUdpPort() {
+    var used = {};
+    ((S.st && S.st.links) || []).forEach(function (l) { var m = /^UDP :(\d+)$/.exec(l.name || ''); if (m) used[m[1]] = 1; });
+    for (var p = 14550; p < 14600; p++) if (!used[p]) return String(p);
+    return '14550';
+  }
+  $('lp-kind').onchange = lpKind;
+  $('lp-add').onclick = function () {
+    var k = $('lp-kind').value;
+    send({ type: 'linkAdd', kind: k, host: $('lp-host').value.trim(), port: k === 'serial' ? $('lp-serial').value : $('lp-port').value.trim(), baud: $('lp-baud').value });
+  };
+  $('lp-list').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (!b) return;
+    send({ type: b.dataset.act === 'cancel' ? 'linkCancel' : 'linkClose', id: b.dataset.id });
+  });
+
+  function renderLinks(st) {
+    var ls = st.links || [], open = ls.filter(function (l) { return !l.connecting; });
+    $('links-n').textContent = open.length;
+    if (!LP.open) return;
+    var html = ls.map(function (l) {
+      var cls, status, btn;
+      if (l.connecting) { cls = 'wait'; status = esc(l.status || 'Opening') + '\u2026'; btn = '<button data-id="' + esc(l.id) + '" data-act="cancel">Cancel</button>'; }
+      else {
+        var stale = l.lastRx == null || l.lastRx > 5;
+        cls = stale ? 'stale' : 'ok';
+        status = l.lastRx == null ? '<span class="lv-caution">No vehicle heard yet</span>' : stale ? '<span class="lv-caution">No data for ' + Math.round(l.lastRx) + ' s</span>' : 'Receiving';
+        btn = '<button data-id="' + esc(l.id) + '" data-act="close"' + (open.length === 1 ? ' title="Same as DISCONNECT"' : '') + '>' + (open.length === 1 ? 'Disconnect' : 'Close') + '</button>';
+      }
+      return '<div class="lp-item ' + cls + '"><div class="nm">' + esc(l.name) + (l.active ? '<span class="tag">SELECTED</span>' : '') + '</div>' + btn +
+        '<div class="st">' + status + '</div>' +
+        (l.connecting ? '' : '<div class="vs">' + ((l.vehicles || []).length ? (l.vehicles || []).map(esc).join(' \u00b7 ') : 'no vehicles') + '</div>') + '</div>';
+    }).join('') || '<div class="lp-note" style="padding:0">No link open. Use CONNECT in the top bar or add one below.</div>';
+    if ($('lp-list').innerHTML !== html) $('lp-list').innerHTML = html;
+    var l = st.link || {};
+    var sig = (l.ports || []).join('|') + '#' + (l.bauds || []).join('|');
+    if (sig !== LP.formSig && !$('linkpanel').contains(document.activeElement)) {
+      var serial = (l.ports || []).filter(function (p) { return !PSEUDO.test(p); });
+      fillSelect($('lp-serial'), serial.length ? serial : ['(no serial ports)'], $('lp-serial').value);
+      fillSelect($('lp-baud'), l.bauds || ['57600'], $('lp-baud').value || '57600');
+      if (!$('lp-baud').value || LP.formSig === '') $('lp-baud').value = '57600';
+      LP.formSig = sig;
+    }
+  }
+
   function fillSelect(sel, items, current) {
     var html = items.map(function (p) { return '<option' + (p === current ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
     if (sel.innerHTML !== html) sel.innerHTML = html;
   }
 
   function renderTop(st) {
+    renderLinks(st);
     $('brand').textContent = st.product || 'OPS GCS';
     var l = st.link || {};
     var sig = (l.ports || []).join('|') + '#' + (l.bauds || []).join('|');
@@ -226,6 +303,7 @@
     var vs = st.vehicles || [];
     $('fleet-title').textContent = 'FLEET · ' + vs.length;
     if (!vs.length) { $('fleet').innerHTML = '<div class="empty">No vehicles. Connect a link to populate the fleet.</div>'; return; }
+    var multiLink = (st.links || []).filter(function (l) { return !l.connecting; }).length > 1;
     $('fleet').innerHTML = vs.map(function (v) {
       var s = stateText(v);
       var worst = LV[v.worst] || 'unknown';
@@ -234,7 +312,8 @@
         '<div class="top"><span class="name mono">' + esc(v.name) + '</span><span class="st lv-' + s[1] + '">' + s[0] + ' · ' + esc((v.mode || '--').toUpperCase()) + '</span></div>' +
         '<div class="nums mono"><span class="' + (bl >= 2 ? 'lv-' + LV[bl] : '') + '">BATT ' + (v.battPct >= 0 ? v.battPct + '%' : v.battV.toFixed(1) + 'V') + '</span>' +
         '<span class="' + (ll >= 2 ? 'lv-' + LV[ll] : '') + '">LINK ' + v.linkPct + '%</span>' +
-        '<span>' + Math.round(v.alt) + ' m</span><span>' + (v.wpCount > 1 ? 'WP ' + v.wp + '/' + (v.wpCount - 1) : (v.mode || '').toUpperCase()) + '</span></div></button>';
+        '<span>' + Math.round(v.alt) + ' m</span><span>' + (v.wpCount > 1 ? 'WP ' + v.wp + '/' + (v.wpCount - 1) : (v.mode || '').toUpperCase()) + '</span></div>' +
+        (multiLink && v.link ? '<div class="via mono">via ' + esc(v.link) + '</div>' : '') + '</button>';
     }).join('');
   }
 
@@ -638,6 +717,8 @@
     onState: function (f) { stateHooks.push(f); }, onScreen: function (f) { screenHooks.push(f); },
     confirmHold: confirmHold, profileSvg: profileSvg, planFit: null
   };
+
+  Ops.on('linkResult', function (m) { toast(m.text, m.ok ? 3000 : 7000); });
 
   // the host reports when the selected basemap's server fails, so a blank map always has a reason
   Ops.on('tileStatus', function (m) {

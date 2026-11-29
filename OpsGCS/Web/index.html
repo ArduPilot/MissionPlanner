@@ -22,7 +22,8 @@
     <select id="port" class="mono"></select>
     <label class="sr" for="baud">Baud</label>
     <select id="baud" class="mono"></select>
-    <button id="connect" class="btn-connect">CONNECT</button>
+    <button id="connect" class="btn-connect" title="Connects or disconnects the selected vehicle's link">CONNECT</button>
+    <button id="links" class="btn-links" aria-expanded="false" aria-controls="linkpanel">LINKS <b id="links-n" class="mono">0</b></button>
   </div>
   <button id="role" class="role" title="Ctrl+Shift+E">OPERATOR</button>
   <div class="clock mono" id="clock">--:--:--Z</div>
@@ -183,6 +184,26 @@
   </div>
   <svg id="p-profile" preserveAspectRatio="none" role="img" aria-label="Planned altitude and terrain along the draft mission"></svg>
 </footer>
+
+<div class="linkpanel" id="linkpanel" role="dialog" aria-label="Links" hidden>
+  <div class="lp-hd"><span class="sec-title">LINKS</span><button id="lp-x" class="lp-x" aria-label="Close links panel">×</button></div>
+  <div class="lp-list" id="lp-list"></div>
+  <div class="sec-title lp-sub">ADD LINK</div>
+  <div class="lp-form">
+    <label class="full">TYPE<select id="lp-kind">
+      <option value="udp">UDP listen (vehicle, router or SITL sends here)</option>
+      <option value="tcp">TCP client (SITL, router, network radio)</option>
+      <option value="udpclient">UDP client (send to host:port)</option>
+      <option value="serial">Serial (radio modem, USB)</option>
+    </select></label>
+    <label id="lp-host-l" class="full">HOST<input id="lp-host" class="mono" value="127.0.0.1" autocomplete="off" spellcheck="false"></label>
+    <label id="lp-port-l">PORT<input id="lp-port" class="mono" value="14550" inputmode="numeric" autocomplete="off"></label>
+    <label id="lp-serial-l">PORT<select id="lp-serial" class="mono"></select></label>
+    <label id="lp-baud-l">BAUD<select id="lp-baud" class="mono"></select></label>
+    <button id="lp-add" class="pbtn primary full">Add link</button>
+  </div>
+  <div class="lp-note">Every vehicle heard on a link joins FLEET; each needs its own SYSID_THISMAV. CONNECT in the top bar acts on the selected vehicle's link.</div>
+</div>
 
 <div class="modal" id="modal" hidden>
   <div class="dialog" role="dialog" aria-labelledby="dlg-title">

@@ -128,6 +128,7 @@ namespace MissionPlanner.OpsGCS
             foreach (var r in rows)
                 vehicles.Add(VehicleJson(r));
             st["vehicles"] = vehicles;
+            st["links"] = LinksJson(rows);
 
             var port = activeRow != null ? activeRow.Port : MainV2.comPort;
             st["commands"] = new JArray(CommandsFor(port).Select(c => new JObject
@@ -198,6 +199,7 @@ namespace MissionPlanner.OpsGCS
             {
                 ["key"] = r.Mav.sysid + ":" + r.Mav.compid,
                 ["name"] = r.Name,
+                ["link"] = LinkName(r.Port),
                 ["sysid"] = r.Mav.sysid,
                 ["firmware"] = r.Mav.cs.firmware.ToString(),
                 ["connected"] = s.Connected,
@@ -465,7 +467,8 @@ namespace MissionPlanner.OpsGCS
                     break;
 
                 default:
-                    HandlePlanMessage(type, m);
+                    if (!HandleLinkMessage(type, m))
+                        HandlePlanMessage(type, m);
                     break;
             }
         }
