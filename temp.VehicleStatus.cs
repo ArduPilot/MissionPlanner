@@ -95,20 +95,22 @@ namespace MissionPlanner
                 packet = null;
 
             var status = packet?.data as MAVLink.mavlink_sys_status_t?;
-            statusGrid.Visible = status.HasValue;
-            emptyMessage.Visible = !status.HasValue;
             if (!status.HasValue)
             {
+                statusGrid.Hide();
                 emptyMessage.Text = TextFor(vehicle == null ? "Disconnected" : "Waiting");
+                emptyMessage.Show();
                 displayedStatus = null;
                 return;
             }
 
-            if (ReferenceEquals(displayedStatus, packet))
-                return;
-
-            displayedStatus = packet;
-            UpdateStatusRows(status.Value);
+            if (!ReferenceEquals(displayedStatus, packet))
+            {
+                UpdateStatusRows(status.Value);
+                displayedStatus = packet;
+            }
+            emptyMessage.Hide();
+            statusGrid.Show();
         }
 
         private void UpdateStatusRows(MAVLink.mavlink_sys_status_t status)

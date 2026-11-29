@@ -829,6 +829,10 @@ namespace MissionPlanner
                 case 0x86: // WM_NCACTIVATE
                     var child = Control.FromHandle(m.LParam);
 
+#if !LIB
+                    if (child is temp || child is MainV2)
+                        break;
+#endif
                     if (child is Form)
                     {
                         ThemeManager.ApplyThemeTo(child);

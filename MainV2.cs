@@ -4121,11 +4121,13 @@ namespace MissionPlanner
 
             if (keyData == (Keys.Control | Keys.F))
             {
-                Form frm = new temp();
 #if LIB
+                Form frm = new temp();
                 ThemeManager.ApplyThemeTo(frm);
-#endif
                 frm.Show();
+#else
+                temp.ShowAdvancedTools();
+#endif
                 return true;
             }
 
@@ -4600,6 +4602,10 @@ namespace MissionPlanner
 
                     var child = Control.FromHandle(m.LParam);
 
+#if !LIB
+                    if (child is temp)
+                        break;
+#endif
                     if (child is Form)
                     {
                         log.Debug("ApplyThemeTo " + child.Name);

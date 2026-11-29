@@ -21,7 +21,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
     {
         private List<CultureInfo> _languages;
         private bool startup;
-        static temp temp;
+        private temp advancedTools;
 
         public ConfigPlanner()
         {
@@ -993,22 +993,27 @@ namespace MissionPlanner.GCSViews.ConfigurationView
         {
             if (chk_temp.Checked)
             {
-                temp = new temp();
-                temp.FormClosing += chk_temp_FormClosing;
-                temp.Show();
+#if LIB
+                advancedTools = new temp();
+                advancedTools.Show();
+#else
+                advancedTools = temp.ShowAdvancedTools();
+#endif
+                advancedTools.FormClosed += AdvancedToolsClosed;
             }
             else
             {
-                if (temp != null)
-                {
-                    temp.Close();
-                }
+                advancedTools?.Close();
             }
         }
 
-        private void chk_temp_FormClosing(object sender, EventArgs e)
+        private void AdvancedToolsClosed(object sender, FormClosedEventArgs e)
         {
-            chk_temp.Checked = false;
+            var window = (Form)sender;
+            window.FormClosed -= AdvancedToolsClosed;
+            advancedTools = null;
+            if (!IsDisposed)
+                chk_temp.Checked = false;
         }
 
         private void chk_norcreceiver_CheckedChanged(object sender, EventArgs e)
