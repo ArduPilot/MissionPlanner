@@ -12,28 +12,41 @@ namespace MissionPlanner
 {
     partial class temp
     {
-        private const int ToolColumnPercent = 32;
+        private const int TwoColumnWidth = 1020;
+        private const int ToolButtonHeight = 24;
         private readonly IContainer advancedComponents = new Container();
-        private readonly List<(Tool Tool, MyButton Button, Label Description)> toolRows =
-            new List<(Tool, MyButton, Label)>();
-        private readonly List<(Label Heading, IEnumerable<Tool> Tools)> headings =
-            new List<(Label, IEnumerable<Tool>)>();
-        private readonly Dictionary<string, Label> groupHeadings = new Dictionary<string, Label>();
+        private readonly List<ToolGroup> groups = new List<ToolGroup>();
+        private IEnumerable<(Tool Tool, MyButton Button, Label Description)> ToolRows =>
+            groups.SelectMany(group => group.Rows);
+
+        private sealed class ToolGroup
+        {
+            public TableLayoutPanel Layout;
+            public Label Heading;
+            public LinkLabel Link;
+            public int MeasuredWidth;
+            public readonly List<(Tool Tool, MyButton Button, Label Description)> Rows =
+                new List<(Tool, MyButton, Label)>();
+            public readonly List<(Label Heading, IEnumerable<Tool> Tools)> Sections =
+                new List<(Label, IEnumerable<Tool>)>();
+        }
         private TextBox toolSearch;
-        private ComboBox groupJump;
+        private FlowLayoutPanel groupLinks;
         private MyButton statusButton;
         private Label connection;
         private Label emptyMessage;
         private Label toolProgress;
         private Panel toolScroll;
         private TableLayoutPanel toolIndex;
+        private TableLayoutPanel leftColumn;
+        private TableLayoutPanel rightColumn;
         private ToolTip toolDetails;
         private DataGridView statusGrid;
         private Font headingFont;
         private MAVLink.MAVLinkMessage displayedStatus;
         private bool showingStatus;
         private bool runningTool;
-        private int columnLayoutWidth;
+        private int columnSplit = -1;
 
         private void InitializeAdvancedTools()
         {
@@ -41,18 +54,25 @@ namespace MissionPlanner
             Name = "temp";
             Text = TextFor("Title");
             AccessibleName = Text;
-            ClientSize = new Size(930, 560);
+            ClientSize = new Size(1120, 560);
             MinimumSize = new Size(690, 360);
             headingFont = new Font(Font.FontFamily, 11, FontStyle.Bold);
 
             var shell = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 1, RowCount = 3
+                Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 4
             };
+            shell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             shell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             shell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             shell.Controls.Add(CreateToolbar(), 0, 0);
+            groupLinks = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight, Margin = new Padding(0, 0, 0, 8)
+            };
+            shell.Controls.Add(groupLinks, 0, 1);
 
             toolScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Margin = Padding.Empty };
             toolIndex = new TableLayoutPanel
@@ -60,19 +80,19 @@ namespace MissionPlanner
                 Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 2, Margin = Padding.Empty
             };
-            toolIndex.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, ToolColumnPercent));
-            toolIndex.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100 - ToolColumnPercent));
+            toolIndex.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            toolIndex.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 0));
+            leftColumn = CreateToolColumn();
+            rightColumn = CreateToolColumn();
+            leftColumn.SizeChanged += (sender, args) => ConstrainGroupWidths(leftColumn);
+            rightColumn.SizeChanged += (sender, args) => ConstrainGroupWidths(rightColumn);
+            toolIndex.Controls.Add(leftColumn, 0, 0);
+            toolIndex.Controls.Add(rightColumn, 1, 0);
             toolScroll.Controls.Add(toolIndex);
             toolDetails = new ToolTip(advancedComponents);
-            toolIndex.SuspendLayout();
             BuildToolIndex();
-            toolIndex.ResumeLayout(false);
-            toolIndex.SizeChanged += (sender, args) => FitToolRows();
-            toolIndex.DpiChangedAfterParent += (sender, args) =>
-            {
-                columnLayoutWidth = 0;
-                FitToolRows();
-            };
+            toolScroll.SizeChanged += (sender, args) => ArrangeToolColumns();
+            toolScroll.DpiChangedAfterParent += (sender, args) => ArrangeToolColumns();
 
             var body = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
             statusGrid = CreateStatusGrid();
@@ -83,9 +103,9 @@ namespace MissionPlanner
             body.Controls.Add(emptyMessage);
             body.Controls.Add(toolScroll);
             body.Controls.Add(statusGrid);
-            shell.Controls.Add(body, 0, 1);
+            shell.Controls.Add(body, 0, 2);
             toolProgress = new Label { Dock = DockStyle.Fill, AutoSize = true, Visible = false };
-            shell.Controls.Add(toolProgress, 0, 2);
+            shell.Controls.Add(toolProgress, 0, 3);
             Controls.Add(shell);
 
             toolSearch.TextChanged += (sender, args) => ShowStatus(false, resetScroll: true);
@@ -93,7 +113,7 @@ namespace MissionPlanner
             {
                 if (args.KeyCode != Keys.Down || showingStatus)
                     return;
-                var next = toolRows.FirstOrDefault(row => row.Button.Visible && row.Button.Enabled).Button;
+                var next = ToolRows.FirstOrDefault(row => row.Button.Visible && row.Button.Enabled).Button;
                 if (next != null && next.Focus())
                     args.SuppressKeyPress = true;
             };
@@ -106,12 +126,16 @@ namespace MissionPlanner
                 vehicleTimer.Start();
             };
 
+            ArrangeToolColumns();
             ThemeManager.ApplyThemeTo(this);
-            groupJump.BackColor = ThemeManager.BGColorTextBox;
-            groupJump.ForeColor = ForeColor;
-            foreach (var heading in groupHeadings.Values)
-                heading.BackColor = ThemeManager.ControlBGColor;
-            foreach (var row in toolRows)
+            foreach (var group in groups)
+            {
+                group.Heading.BackColor = ThemeManager.ControlBGColor;
+                group.Link.LinkColor = ForeColor;
+                group.Link.ActiveLinkColor = ForeColor;
+                group.Link.DisabledLinkColor = SystemColors.GrayText;
+            }
+            foreach (var row in ToolRows)
             {
                 row.Button.TextColorNotEnabled = ForeColor;
                 ShowButtonFocus(row.Button);
@@ -121,6 +145,7 @@ namespace MissionPlanner
             // ThemeManager sets AutoScaleMode to None by default.
             AutoScaleDimensions = new SizeF(96, 96);
             AutoScaleMode = AutoScaleMode.Dpi;
+            ArrangeToolColumns();
             RefreshTools();
             UpdateVehicle();
             ResumeLayout(true);
@@ -130,11 +155,10 @@ namespace MissionPlanner
         {
             var header = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 5, Margin = new Padding(0, 0, 0, 12)
+                Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 4, Margin = new Padding(0, 0, 0, 5)
             };
             header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             var searchLabel = new Label
@@ -142,20 +166,6 @@ namespace MissionPlanner
                 Text = TextFor("Search"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 8, 0)
             };
             toolSearch = new TextBox { Anchor = AnchorStyles.Left | AnchorStyles.Right, AccessibleName = searchLabel.Text };
-            groupJump = new ComboBox
-            {
-                AccessibleName = TextFor("JumpToGroup"), DropDownStyle = ComboBoxStyle.DropDownList,
-                Anchor = AnchorStyles.Left, Width = 155, FlatStyle = FlatStyle.Flat, Margin = new Padding(8, 3, 8, 3)
-            };
-            groupJump.Items.Add(TextFor("JumpToGroup"));
-            groupJump.SelectedIndex = 0;
-            groupJump.SelectionChangeCommitted += (sender, args) =>
-            {
-                var group = groupJump.SelectedItem as string;
-                groupJump.SelectedIndex = 0;
-                if (group != null && groupHeadings.TryGetValue(group, out var heading))
-                    toolScroll.AutoScrollPosition = new Point(0, heading.Top);
-            };
             statusButton = new MyButton
             {
                 Text = TextFor("Status"), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -165,82 +175,175 @@ namespace MissionPlanner
             connection = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(9, 0, 0, 0) };
             header.Controls.Add(searchLabel, 0, 0);
             header.Controls.Add(toolSearch, 1, 0);
-            header.Controls.Add(groupJump, 2, 0);
-            header.Controls.Add(statusButton, 3, 0);
-            header.Controls.Add(connection, 4, 0);
+            header.Controls.Add(statusButton, 2, 0);
+            header.Controls.Add(connection, 3, 0);
             return header;
+        }
+
+        private static TableLayoutPanel CreateToolColumn()
+        {
+            return new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1, Margin = Padding.Empty
+            };
         }
 
         private void BuildToolIndex()
         {
-            foreach (var group in BuildToolCatalog().GroupBy(tool => tool.Category))
+            foreach (var category in BuildToolCatalog().GroupBy(tool => tool.Category))
             {
-                var heading = AddToolHeading(group.Key, group, true);
-                groupHeadings.Add(group.Key, heading);
-                groupJump.Items.Add(group.Key);
+                var group = new ToolGroup
+                {
+                    Layout = new TableLayoutPanel
+                    {
+                        Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                        ColumnCount = 2, Margin = new Padding(0, 0, 0, 8)
+                    },
+                    Link = new LinkLabel
+                    {
+                        Text = category.Key, AutoSize = true, UseMnemonic = false, LinkBehavior = LinkBehavior.AlwaysUnderline,
+                        Margin = new Padding(0, 2, 14, 2)
+                    }
+                };
+                group.Layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 175));
+                group.Layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                group.Link.LinkClicked += (sender, args) => JumpToGroup(group);
+                groupLinks.Controls.Add(group.Link);
+                groups.Add(group);
 
-                foreach (var section in group.GroupBy(tool => tool.Section))
+                group.Layout.SuspendLayout();
+                group.Heading = AddToolHeading(group.Layout, category.Key, true);
+                foreach (var section in category.GroupBy(tool => tool.Section))
                 {
                     if (section.Key != null)
-                        AddToolHeading(section.Key, section, false);
+                        group.Sections.Add((AddToolHeading(group.Layout, section.Key, false), section));
 
                     foreach (var tool in section)
                     {
                         var button = new MyButton
                         {
                             Text = tool.Name, AccessibleName = tool.Name, Anchor = AnchorStyles.Left | AnchorStyles.Right,
-                            MinimumSize = new Size(0, 28), Margin = new Padding(6, 3, 10, 3)
+                            MinimumSize = new Size(0, ToolButtonHeight), Margin = new Padding(4, 1, 8, 1)
                         };
                         button.Click += (sender, args) => RunTool(tool, sender, args);
                         var description = new Label
                         {
                             AutoSize = true, UseMnemonic = false, Text = tool.Description,
-                            Anchor = AnchorStyles.Left, Margin = new Padding(6, 4, 14, 4)
+                            Anchor = AnchorStyles.Left, Margin = new Padding(3, 2, 6, 2)
                         };
-                        int row = toolIndex.RowCount++;
-                        toolIndex.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                        toolIndex.Controls.Add(button, 0, row);
-                        toolIndex.Controls.Add(description, 1, row);
-                        toolRows.Add((tool, button, description));
+                        int row = group.Layout.RowCount++;
+                        group.Layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                        group.Layout.Controls.Add(button, 0, row);
+                        group.Layout.Controls.Add(description, 1, row);
+                        group.Rows.Add((tool, button, description));
                     }
                 }
+                group.Layout.ResumeLayout(false);
+                group.Layout.SizeChanged += (sender, args) => FitToolRows(group);
+                group.Layout.DpiChangedAfterParent += (sender, args) =>
+                {
+                    group.MeasuredWidth = 0;
+                    FitToolRows(group);
+                };
             }
         }
 
-        private Label AddToolHeading(string title, IEnumerable<Tool> tools, bool isGroup)
+        private Label AddToolHeading(TableLayoutPanel layout, string title, bool isGroup)
         {
             var heading = new Label
             {
                 Text = title, AutoSize = true, UseMnemonic = false, Dock = DockStyle.Fill,
                 Font = isGroup ? headingFont : Font,
-                Margin = new Padding(0, isGroup && toolIndex.RowCount > 0 ? 12 : 0, 0, 4),
-                Padding = isGroup ? new Padding(7, 5, 7, 5) : new Padding(6, 5, 0, 0)
+                Margin = new Padding(0, 0, 0, 2),
+                Padding = isGroup ? new Padding(6, 3, 6, 3) : new Padding(4, 3, 0, 0)
             };
-            toolIndex.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            toolIndex.Controls.Add(heading, 0, toolIndex.RowCount++);
-            toolIndex.SetColumnSpan(heading, 2);
-            headings.Add((heading, tools));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.Controls.Add(heading, 0, layout.RowCount++);
+            layout.SetColumnSpan(heading, 2);
             return heading;
         }
 
-        private void FitToolRows()
+        private void ArrangeToolColumns()
         {
-            int width = toolIndex.ClientSize.Width;
-            if (width <= 0 || width == columnLayoutWidth)
+            var visibleGroups = groups.Where(group => group.Link.Enabled).ToList();
+            bool wide = toolScroll.Width >= LogicalToDeviceUnits(TwoColumnWidth) && visibleGroups.Count > 1;
+            int split = wide ? groups.IndexOf(visibleGroups[(visibleGroups.Count + 1) / 2]) : groups.Count;
+            if (split == columnSplit)
                 return;
-            columnLayoutWidth = width;
-            int buttonColumn = width * ToolColumnPercent / 100;
-            int minHeight = LogicalToDeviceUnits(28);
+            columnSplit = split;
+
             toolIndex.SuspendLayout();
-            foreach (var row in toolRows)
+            leftColumn.SuspendLayout();
+            rightColumn.SuspendLayout();
+            leftColumn.Controls.Clear();
+            rightColumn.Controls.Clear();
+            toolIndex.ColumnStyles[0].Width = wide ? 50 : 100;
+            toolIndex.ColumnStyles[1].Width = wide ? 50 : 0;
+            leftColumn.Margin = new Padding(0, 0, wide ? LogicalToDeviceUnits(7) : 0, 0);
+            rightColumn.Margin = new Padding(wide ? LogicalToDeviceUnits(7) : 0, 0, 0, 0);
+            rightColumn.Visible = wide;
+
+            // Keep the catalog order down each column and the groups intact.
+            for (int index = 0; index < groups.Count; index++)
+            {
+                var column = wide && index >= split ? rightColumn : leftColumn;
+                column.Controls.Add(groups[index].Layout, 0, column.Controls.Count);
+            }
+
+            rightColumn.ResumeLayout(true);
+            leftColumn.ResumeLayout(true);
+            toolIndex.ResumeLayout(true);
+            ConstrainGroupWidths(leftColumn);
+            ConstrainGroupWidths(rightColumn);
+            foreach (var group in groups)
+                FitToolRows(group);
+        }
+
+        private static void ConstrainGroupWidths(TableLayoutPanel column)
+        {
+            int width = column.ClientSize.Width;
+            if (width <= 0)
+                return;
+
+            // The preferred width of an autosized child can exceed its table cell after reflow.
+            column.SuspendLayout();
+            foreach (Control group in column.Controls)
+            {
+                if (group.MaximumSize.Width != width)
+                    group.MaximumSize = new Size(width, 0);
+            }
+            column.ResumeLayout(true);
+        }
+
+        private void FitToolRows(ToolGroup group)
+        {
+            var layout = group.Layout;
+            int width = layout.ClientSize.Width;
+            if (width <= 0 || width == group.MeasuredWidth)
+                return;
+            group.MeasuredWidth = width;
+            int buttonColumn = Math.Min(LogicalToDeviceUnits(242), width * 38 / 100);
+            int minHeight = LogicalToDeviceUnits(ToolButtonHeight);
+            layout.SuspendLayout();
+            layout.ColumnStyles[0].Width = buttonColumn;
+            foreach (var row in group.Rows)
             {
                 row.Description.MaximumSize = new Size(Math.Max(1, width - buttonColumn - row.Description.Margin.Horizontal - 2), 0);
-                int textWidth = Math.Max(1, buttonColumn - row.Button.Margin.Horizontal - LogicalToDeviceUnits(20));
+                int textWidth = Math.Max(1, buttonColumn - row.Button.Margin.Horizontal - LogicalToDeviceUnits(12));
                 var size = TextRenderer.MeasureText(row.Tool.Name, row.Button.Font, new Size(textWidth, int.MaxValue),
                     TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
-                row.Button.Height = Math.Max(minHeight, size.Height + LogicalToDeviceUnits(10));
+                row.Button.Height = Math.Max(minHeight, size.Height + LogicalToDeviceUnits(7));
             }
-            toolIndex.ResumeLayout(true);
+            layout.ResumeLayout(true);
+        }
+
+        private void JumpToGroup(ToolGroup group)
+        {
+            if (showingStatus)
+                ShowStatus(false);
+            int headingY = toolScroll.PointToClient(group.Heading.PointToScreen(Point.Empty)).Y;
+            toolScroll.AutoScrollPosition = new Point(0, headingY - toolScroll.AutoScrollPosition.Y);
         }
 
         private void ShowButtonFocus(MyButton button)
@@ -255,10 +358,7 @@ namespace MissionPlanner
             showingStatus = show;
             statusButton.Text = TextFor(show ? "BackToTools" : "Status");
             if (show)
-            {
                 toolScroll.Hide();
-                groupJump.Enabled = false;
-            }
             else
             {
                 statusGrid.Hide();
@@ -270,21 +370,27 @@ namespace MissionPlanner
         private void RefreshTools(bool resetScroll = true)
         {
             var terms = toolSearch.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
-            var matches = new HashSet<Tool>(toolRows.Select(row => row.Tool).Where(tool => terms.All(tool.Matches)));
+            var matches = new HashSet<Tool>(ToolRows.Select(row => row.Tool).Where(tool => terms.All(tool.Matches)));
             toolIndex.SuspendLayout();
-            foreach (var group in headings)
-                group.Heading.Visible = group.Tools.Any(matches.Contains);
-            foreach (var row in toolRows)
-                row.Button.Visible = row.Description.Visible = matches.Contains(row.Tool);
+            foreach (var group in groups)
+            {
+                group.Layout.SuspendLayout();
+                bool hasMatch = group.Rows.Any(row => matches.Contains(row.Tool));
+                group.Layout.Visible = hasMatch;
+                group.Link.Enabled = hasMatch;
+                foreach (var section in group.Sections)
+                    section.Heading.Visible = section.Tools.Any(matches.Contains);
+                foreach (var row in group.Rows)
+                    row.Button.Visible = row.Description.Visible = matches.Contains(row.Tool);
+                group.Layout.ResumeLayout(true);
+            }
             toolIndex.ResumeLayout(true);
+            toolScroll.Visible = matches.Count > 0;
+            ArrangeToolColumns();
             if (resetScroll)
                 toolScroll.AutoScrollPosition = Point.Empty;
-
-            groupJump.Enabled = terms.Length == 0;
-            toolScroll.Visible = matches.Count > 0;
             emptyMessage.Visible = matches.Count == 0;
             emptyMessage.Text = TextFor("NoResults");
-            FitToolRows();
         }
 
         private static bool HasLiveVehicle()
@@ -296,7 +402,7 @@ namespace MissionPlanner
         private void UpdateToolAvailability()
         {
             bool connected = HasLiveVehicle();
-            foreach (var row in toolRows)
+            foreach (var row in ToolRows)
             {
                 bool available = connected || !row.Tool.RequiresVehicle;
                 row.Button.Enabled = !runningTool && available;
