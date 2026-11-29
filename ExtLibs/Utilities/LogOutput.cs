@@ -487,7 +487,7 @@ namespace MissionPlanner.Log
                 if (dflog.FindMessageOffset("CMD", "Frame") > 0)
                     Frame = double.Parse(items[dflog.FindMessageOffset("CMD", "Frame")], CultureInfo.InvariantCulture);
 
-                sw.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t{10}\t{11}", CNum, 0, Frame, CId, Prm1, Prm2, Prm3, Prm4, Lat, Lng, Alt, 1);
+                sw.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t{10}\t{11}", CNum, 0, Frame, CId, Prm1, Prm2, Prm3, Prm4, Lat, Lng, Alt, 1));
             }
 
             if (sw != null)
@@ -533,7 +533,7 @@ namespace MissionPlanner.Log
 
                 var Frame = 3.0;
 
-                sw.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t{10}\t{11}", CNum, 0, Frame, 5100, 0, 0, 0, 0, Lat, Lng, Alt, 1);
+                sw.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t{10}\t{11}", CNum, 0, Frame, 5100, 0, 0, 0, 0, Lat, Lng, Alt, 1));
             }
 
             if (sw != null)
@@ -652,11 +652,11 @@ gnssId GNSS Type
 
                 if (lastgpstime != gpstime)
                 {
-                    rinexoutput.WriteLine("> {0,4} {1,2} {2,2} {3,2} {4,2}{5,11}  {6,1}{7,3}", gpstime.Year,
+                    rinexoutput.WriteLine(string.Format(CultureInfo.InvariantCulture, "> {0,4} {1,2} {2,2} {3,2} {4,2}{5,11}  {6,1}{7,3}", gpstime.Year,
                         gpstime.Month,
                         gpstime.Day, gpstime.Hour, gpstime.Minute,
                         (gpstime.Second + (gpstime.Millisecond/1000.0)).ToString("0.0000000",
-                            System.Globalization.CultureInfo.InvariantCulture), 0, NSats);
+                            System.Globalization.CultureInfo.InvariantCulture), 0, NSats));
 
                     lastgpstime = gpstime;
                 }
@@ -705,16 +705,16 @@ gnssId GNSS Type
                 var sn_rnx = Math.Min(Math.Max((int)(cno / 6), 1), 9);
 
                 // a1,i2.2,satcount*(f14.3,i1,i1)
-                rinexoutput.WriteLine("{0}{1,2}{2,14}{3,1}{4,1}{5,14}{6,1}{7,1}{8,14}{9,1}{10,1}{11,14}{12,1}{13,1}", sattype, (sv).ToString("00"),
+                rinexoutput.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0}{1,2}{2,14}{3,1}{4,1}{5,14}{6,1}{7,1}{8,14}{9,1}{10,1}{11,14}{12,1}{13,1}", sattype, (sv).ToString("00", CultureInfo.InvariantCulture),
                     (prMes).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture),
                     lli,sn_rnx,
                     (cpMes).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture),
                     " ", " ",
-                    doMes,
+                    doMes.ToString(CultureInfo.InvariantCulture),
                     " ", " ",
                     (cno).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture),
                     " ", " "
-                    );
+                    ));
 
             }
 
