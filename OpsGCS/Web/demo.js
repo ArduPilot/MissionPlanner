@@ -1,7 +1,7 @@
 /* Demo data for reviewing the operator UI in a plain browser. Not used inside Mission Planner,
    where app.js receives real state over the WebView2 bridge. */
 window.OpsDemo = (function () {
-  var cb, t0 = Date.now(), layers = { viewshed: true, source: 'Sensor', weather: true }, active = '1:1';
+  var cb, t0 = Date.now(), layers = { viewshed: false, source: 'Sensor', weather: false }, active = '1:1';
   function H(k, l, v, d, x) { return { key: k, level: l, value: v, detail: d, extra: x }; }
   var route = [[37.990, 23.640], [38.030, 23.700], [38.060, 23.760], [38.040, 23.830], [38.000, 23.860], [37.970, 23.800], [37.975, 23.730]];
   function mission() {

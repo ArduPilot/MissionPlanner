@@ -45,6 +45,7 @@
     los: { on: true, every: '1', mast: 2, mhz: 900, fresnel: true }
   };
   try { var ls = JSON.parse(Ops.store('opsgcs.plan.los') || 'null'); if (ls) for (var lk in ls) P.los[lk] = ls[lk]; } catch (e) { /* defaults */ }
+  P.los.on = false; // map layers start off; the antenna settings are remembered
 
   function sig() {
     var r = function (n) { return Math.round((n || 0) * 1e6) / 1e6; };
@@ -54,16 +55,33 @@
   function save() {
     Ops.store('opsgcs.plan', JSON.stringify({ name: P.name, items: P.items, home: P.home, baseline: P.baseline, baselineFrom: P.baselineFrom, repoId: P.repoId, savedSig: P.savedSig }));
   }
-  function restore() {
+  // The planner starts empty every time. The previous session's draft is kept aside so the mission
+  // library can bring it back; nothing is seeded from the vehicle until the operator presses Read.
+  function startEmpty() {
     try {
       var d = JSON.parse(Ops.store('opsgcs.plan') || 'null');
-      if (d && Array.isArray(d.items)) {
-        P.name = d.name || P.name; P.items = d.items.map(normItem); P.home = d.home || null;
-        P.baseline = d.baseline || null; P.baselineFrom = d.baselineFrom || '';
-        P.repoId = d.repoId || null; P.savedSig = d.savedSig || null;
-        P.loadedOnce = P.items.length > 0;
+      if (d && Array.isArray(d.items) && (d.items.length || d.home)) {
+        d.keptUtc = new Date().toISOString();
+        Ops.store('opsgcs.plan.last', JSON.stringify(d));
       }
     } catch (e) { /* ignore a damaged draft */ }
+    Ops.store('opsgcs.plan', '');
+    P.loadedOnce = true;
+  }
+  function lastSession() {
+    try { var d = JSON.parse(Ops.store('opsgcs.plan.last') || 'null'); return d && Array.isArray(d.items) ? d : null; } catch (e) { return null; }
+  }
+  function restoreLast() {
+    var d = lastSession();
+    if (!d) return;
+    pushUndo();
+    P.name = d.name || 'Untitled mission'; P.items = d.items.map(normItem); P.home = d.home || null;
+    P.baseline = d.baseline || null; P.baselineFrom = d.baselineFrom || '';
+    P.repoId = d.repoId || null; P.savedSig = d.savedSig || null;
+    P.sel = -1; P.homeSel = false;
+    changed();
+    if (Ops.planFit) Ops.planFit();
+    Ops.toast('Last session restored: ' + P.name + '. Ctrl+Z undoes it.');
   }
   function normItem(it) {
     return { cmd: +it.cmd || 16, frame: it.frame == null ? 3 : +it.frame, lat: +it.lat || 0, lon: +it.lon || 0, alt: +it.alt || 0,
@@ -945,8 +963,12 @@
   }
   var TAG = { saved: 'SAVED', written: 'WRITTEN', read: 'READ', imported: 'FILE' };
   function renderMissions() {
+    var last = lastSession();
     $('mp-cur').innerHTML = 'Draft: <b>' + esc(P.name) + '</b> · ' + P.items.length + ' items' +
-      (P.repoId ? (P.savedSig === sig() ? ' · saved' : ' · <span class="lv-caution">changed since saved</span>') : ' · not saved');
+      (P.repoId ? (P.savedSig === sig() ? ' · saved' : ' · <span class="lv-caution">changed since saved</span>') : ' · not saved') +
+      (last ? '<div class="mp-last">Last session: <b>' + esc(last.name || 'Untitled mission') + '</b> · ' + last.items.length + ' items' +
+        (last.keptUtc ? ' · ' + ago(last.keptUtc) : '') + ' <button id="mp-last" class="pbtn">Restore</button></div>' : '');
+    if (last) $('mp-last').onclick = function () { restoreLast(); missionPanel(false); };
     if (!MP.open) return;
     var q = MP.q.toLowerCase();
     var rows = MP.list.filter(function (e) {
@@ -1061,6 +1083,7 @@
     return true;
   }
   Ops.planFit = fit;
+  Ops.planAddMode = function () { return !!P.addMode; };
   Ops.planHome = function () { return P.home ? { lat: P.home.lat, lon: P.home.lon } : null; };
 
   var lastKey = null;
@@ -1090,5 +1113,5 @@
   });
 
   applyDefaults(P.defaults);
-  restore();
+  startEmpty();
 })();

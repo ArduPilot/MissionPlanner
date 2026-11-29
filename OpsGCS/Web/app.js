@@ -799,10 +799,95 @@
     screen: function () { return S.screen; }, setScreen: function (n) { setScreen(n); },
     on: function (type, f) { (listeners[type] = listeners[type] || []).push(f); },
     onState: function (f) { stateHooks.push(f); }, onScreen: function (f) { screenHooks.push(f); },
-    confirmHold: confirmHold, profileSvg: profileSvg, planFit: null
+    confirmHold: confirmHold, profileSvg: profileSvg, planFit: null, planAddMode: null
   };
 
   Ops.on('linkResult', function (m) { toast(m.text, m.ok ? 3000 : 7000); });
+
+  // ---------------------------------------------------------------- coordinate cursor
+  // Thin cross across the whole visible map with WGS84, EPSG:2100 and MGRS readouts. A click on the
+  // map pins the point; a click on a readout line copies it.
+  var XY = { on: false, pin: null, last: null };
+  function xyAdding() { return S.screen === 'PLAN' && Ops.planAddMode && Ops.planAddMode(); }
+  function xyText(sys, ll) {
+    if (sys === 'wgs') return OpsCoords.wgs84(ll.lat, ll.lng);
+    if (sys === 'ggrs') return OpsCoords.greekGrid(ll.lat, ll.lng);
+    return OpsCoords.toMgrs(ll.lat, ll.lng) || 'outside MGRS (polar)';
+  }
+  function xyShow(ll) {
+    if (!ll) return;
+    ll = ll.wrap();
+    XY.last = ll;
+    $('cb-wgs').textContent = xyText('wgs', ll);
+    $('cb-dms').textContent = OpsCoords.wgs84Dms(ll.lat, ll.lng);
+    $('cb-ggrs').textContent = xyText('ggrs', ll);
+    $('cb-mgrs').textContent = xyText('mgrs', ll);
+  }
+  function xyCross(pt) {
+    if (!pt) { $('xhair').hidden = true; return; }
+    $('xhair').hidden = false;
+    $('xh-h').style.top = Math.round(pt.y) + 'px';
+    $('xh-v').style.left = Math.round(pt.x) + 'px';
+  }
+  function xyPinRender() {
+    var p = !!XY.pin;
+    $('xhair').classList.toggle('pinned', p);
+    $('coordbox').classList.toggle('pinned', p);
+    $('cb-title').textContent = p ? 'PINNED POINT' : 'CURSOR';
+    $('cb-unpin').hidden = !p;
+    $('cb-hint').textContent = p ? 'Click the map to move the pin · Esc to unpin · click a line to copy' : 'Click the map to pin · click a line to copy';
+    if (p) { xyShow(XY.pin); xyCross(map.latLngToContainerPoint(XY.pin)); }
+  }
+  function setXY(on) {
+    XY.on = on;
+    if (!on) XY.pin = null;
+    store('opsgcs.xy', on ? '1' : '0');
+    $('xy').classList.toggle('on', on);
+    $('xy').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('mapwrap').classList.toggle('xy-on', on);
+    $('coordbox').hidden = !on;
+    if (!on) xyCross(null); else xyPinRender();
+  }
+  $('xy').onclick = function () { setXY(!XY.on); };
+  $('cb-unpin').onclick = function () { XY.pin = null; xyPinRender(); xyCross(null); };
+  map.on('mousemove', function (e) {
+    if (!XY.on) return;
+    $('mapwrap').classList.toggle('xy-add', xyAdding());
+    if (XY.pin) return;
+    xyCross(e.containerPoint); xyShow(e.latlng);
+  });
+  map.on('mouseout', function () { if (XY.on && !XY.pin) xyCross(null); });
+  map.on('move zoom viewreset resize', function () { if (XY.on && XY.pin) xyCross(map.latLngToContainerPoint(XY.pin)); });
+  map.on('click', function (e) {
+    if (!XY.on || xyAdding()) return;
+    XY.pin = e.latlng.wrap();
+    xyPinRender();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && XY.on && XY.pin) { XY.pin = null; xyPinRender(); xyCross(null); }
+  });
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function () { copyFallback(t); });
+    copyFallback(t);
+  }
+  function copyFallback(t) {
+    var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch (e) { /* nothing else to try */ }
+    document.body.removeChild(a);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.cb-row'), function (row) {
+    row.onclick = function () {
+      var ll = XY.pin || XY.last;
+      if (!ll) return;
+      var sys = row.getAttribute('data-sys');
+      var t = sys === 'wgs' ? xyText('wgs', ll) : sys === 'ggrs' ? 'EPSG:2100 ' + xyText('ggrs', ll) : 'MGRS ' + xyText('mgrs', ll);
+      copyText(t);
+      row.classList.add('copied'); setTimeout(function () { row.classList.remove('copied'); }, 900);
+      toast('Copied ' + t);
+    };
+  });
+  if (store('opsgcs.xy') === '1') setXY(true);
 
   // the host reports when the selected basemap's server fails, so a blank map always has a reason
   Ops.on('tileStatus', function (m) {

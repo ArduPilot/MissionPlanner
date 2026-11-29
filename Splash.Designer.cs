@@ -43,10 +43,10 @@
             this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(201)))), ((int)(((byte)(162)))), ((int)(((byte)(39)))));
             this.label1.Location = new System.Drawing.Point(208, 132);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(350, 13);
+            this.label1.Size = new System.Drawing.Size(350, 28);
             this.label1.TabIndex = 0;
             this.label1.Tag = "custom";
-            this.label1.Text = global::MissionPlanner.Branding.Credit;
+            this.label1.Text = global::MissionPlanner.Branding.CreatorLine + "\n" + global::MissionPlanner.Branding.Credit;
             this.label1.TextAlign = System.Drawing.ContentAlignment.TopRight;
             // 
             // TXT_version

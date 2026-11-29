@@ -215,8 +215,8 @@ namespace MissionPlanner.OpsGCS
                 fd.TabListOriginal.Insert(Math.Min(1, fd.TabListOriginal.Count), _layersTab);
 
             var source = Settings.Instance[SetViewshedSource] == "Radio" ? ViewshedSource.Radio : ViewshedSource.Sensor;
-            var vsOn = Settings.Instance.GetBoolean(SetViewshed, false);
-            var wxOn = Settings.Instance.GetBoolean(SetWeather, false);
+            // map layers always start off; the operator turns on what the sortie needs
+            const bool vsOn = false, wxOn = false;
             _layersPanel.SetState(vsOn, source, wxOn);
 
             _layersPanel.ViewshedToggled += on =>

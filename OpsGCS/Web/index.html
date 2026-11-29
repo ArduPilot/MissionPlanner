@@ -11,7 +11,7 @@
 <div id="app">
 
 <header class="topbar">
-  <div class="brandbox"><img class="brandmark" src="img/mark.png" alt=""><div class="brand" id="brand">HCDI GCS</div></div>
+  <div class="brandbox" title="HCDI GCS · created by Vasilis Simos · based on Mission Planner © Michael Oborne (GPLv3)"><img class="brandmark" src="img/mark.png" alt=""><div class="brand" id="brand">HCDI GCS</div></div>
   <nav class="nav">
     <button class="nav-tab active" data-nav="FLY">FLY</button>
     <button class="nav-tab" data-nav="PLAN">PLAN</button>
@@ -84,6 +84,15 @@
       <button id="fit" class="small" title="Fit vehicles, mission and overlays">FIT</button>
       <button id="follow" class="small fly-only" title="Follow the selected vehicle (dragging the map turns it off)">FLW</button>
       <button id="p-addmode" class="small plan-only" aria-pressed="false" title="Click the map to add waypoints (Esc to stop)">+WP</button>
+      <button id="xy" class="small" aria-pressed="false" title="Coordinate cursor: WGS84 · EPSG:2100 · MGRS. Click the map to pin a point.">XY</button>
+    </div>
+    <div class="xhair" id="xhair" hidden aria-hidden="true"><div class="xh-h" id="xh-h"></div><div class="xh-v" id="xh-v"></div></div>
+    <div class="coordbox" id="coordbox" hidden>
+      <div class="cb-hd"><span class="sec-title" id="cb-title">CURSOR</span><button id="cb-unpin" class="cb-x" hidden aria-label="Unpin and follow the pointer">×</button></div>
+      <button class="cb-row" data-sys="wgs"><span class="k">WGS84</span><span class="v" id="cb-wgs">—</span><span class="v2" id="cb-dms"></span></button>
+      <button class="cb-row" data-sys="ggrs"><span class="k">EPSG:2100</span><span class="v" id="cb-ggrs">—</span></button>
+      <button class="cb-row" data-sys="mgrs"><span class="k">MGRS</span><span class="v" id="cb-mgrs">—</span></button>
+      <div class="cb-hint" id="cb-hint">Click the map to pin · click a line to copy</div>
     </div>
     <div class="maptoast" id="maptoast" hidden></div>
 
@@ -258,6 +267,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="demo.js"></script>
 <script src="select.js"></script>
+<script src="coords.js"></script>
 <script src="app.js"></script>
 <script src="plan.js"></script>
 </body>

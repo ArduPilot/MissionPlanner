@@ -163,7 +163,7 @@ namespace wix
 
     <Product Id=""" + newid + @""" Name=""HCDI GCS"" Language=""1033"" Version=""" + version + @""" Manufacturer=""HCDI"" UpgradeCode=""{18922783-3205-4EA6-B551-089A399EF954}"">
 
-    <Package Description=""HCDI GCS Installer"" Comments=""HCDI GCS Installer (based on Mission Planner)"" Manufacturer=""HCDI"" InstallerVersion=""200"" Compressed=""yes"" />
+    <Package Description=""HCDI GCS Installer"" Comments=""HCDI GCS Installer. Created by Vasilis Simos, based on Mission Planner"" Manufacturer=""HCDI"" InstallerVersion=""200"" Compressed=""yes"" />
 
     <Upgrade Id=""{625389D7-EB3C-4d77-A5F6-A285CF99437D}"">
         <UpgradeVersion OnlyDetect=""yes"" Minimum=""" + version + @""" Property=""NEWERVERSIONDETECTED"" IncludeMinimum=""no"" />

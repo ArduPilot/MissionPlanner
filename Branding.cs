@@ -15,6 +15,10 @@ namespace MissionPlanner
         /// <summary>Name of the upstream product, still found in window titles set by upstream code.</summary>
         public const string UpstreamName = "Mission Planner";
 
+        public const string Creator = "Vasilis Simos";
+
+        public const string CreatorLine = "Created by " + Creator;
+
         public const string Credit = "Based on Mission Planner © Michael Oborne · GPLv3";
 
         /// <summary>

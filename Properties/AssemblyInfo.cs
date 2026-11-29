@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("HCDI GCS")]
-[assembly: AssemblyDescription("HCDI GCS ground control station for ArduPilot, based on Mission Planner")]
+[assembly: AssemblyDescription("HCDI GCS ground control station for ArduPilot. Created by Vasilis Simos, based on Mission Planner")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("HCDI")]
 [assembly: AssemblyProduct("HCDI GCS")]

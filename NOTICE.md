@@ -1,7 +1,7 @@
 # HCDI GCS
 
 HCDI GCS is a ground control station for ArduPilot vehicles, built for the Hellenic Centre for
-Defence Innovation (HCDI). It is a modified version of **Mission Planner**
+Defence Innovation (HCDI). Created by **Vasilis Simos**. It is a modified version of **Mission Planner**
 (https://github.com/ArduPilot/MissionPlanner), Copyright © Michael Oborne and contributors.
 
 ## Licence
@@ -13,7 +13,7 @@ under the same licence.
 
 ## Modifications (GPLv3 section 5a)
 
-Modified by HCDI, 2026. Main changes from upstream:
+Modified by Vasilis Simos (HCDI), 2026. Main changes from upstream:
 
 - `OpsGCS/`: the operator interface (FLY and PLAN screens in WebView2), multi-link connections,
   line of sight, terrain profile, mission library and weather.
