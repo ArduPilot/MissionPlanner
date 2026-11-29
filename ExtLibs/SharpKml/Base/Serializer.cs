@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Xml;
 using SharpKml.Dom;
@@ -87,22 +89,34 @@ namespace SharpKml.Base
                 throw new ArgumentNullException("root");
             }
 
-            XmlWriter writer = null;
-            try
+            _data = new StringBuilder();
+            using (var text = new EncodedStringWriter(_data, settings.Encoding))
+            using (var writer = XmlWriter.Create(text, settings))
             {
-                _data = new StringBuilder();
-                writer = XmlWriter.Create(_data, settings);
                 _writer = writer;
-                this.SerializeElement(root);
-            }
-            finally
-            {
-                _writer = null;
-                if (writer != null)
+                try
                 {
-                    ((IDisposable)writer).Dispose();
+                    this.SerializeElement(root);
+                }
+                finally
+                {
+                    _writer = null;
                 }
             }
+        }
+
+        // XmlWriter takes the declaration's encoding from its TextWriter.
+        private sealed class EncodedStringWriter : StringWriter
+        {
+            private readonly Encoding _encoding;
+
+            public EncodedStringWriter(StringBuilder buffer, Encoding encoding)
+                : base(buffer, CultureInfo.InvariantCulture)
+            {
+                _encoding = encoding ?? new UTF8Encoding(false);
+            }
+
+            public override Encoding Encoding { get { return _encoding; } }
         }
 
         private void SerializeElement(Element element)
