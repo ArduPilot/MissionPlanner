@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using MissionPlanner.Log;
 using MissionPlanner.Utilities;
 using Newtonsoft.Json.Linq;
 
@@ -317,6 +318,61 @@ namespace MissionPlannerTests.Utilities
             {
                 File.Delete(bin);
                 File.Delete(text);
+            }
+        }
+
+        [TestMethod]
+        public void LogExportsUseInvariantDecimals()
+        {
+            var previousCulture = CultureInfo.CurrentCulture;
+            string directory = Path.Combine(Path.GetTempPath(), "mp-logoutput-" + Guid.NewGuid().ToString("N"));
+            string waypointPath = Path.Combine(directory, "flight.log0wp.txt");
+            string rallyPath = Path.Combine(directory, "flight.log0rally.txt");
+            string rinexPath = Path.Combine(directory, "flight.log.obs");
+            Directory.CreateDirectory(directory);
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+                var output = new LogOutput();
+                foreach (var line in new[]
+                {
+                    "FMT, 146, 45, CMD, QHHHffffLLfB, TimeUS,CTot,CNum,CId,Prm1,Prm2,Prm3,Prm4,Lat,Lng,Alt,Frame",
+                    "FMT, 147, 23, RALY, QHHLLh, TimeUS,Tot,Seq,Lat,Lng,Alt",
+                    "FMT, 148, 40, GRAW, QIHBBddfBbB, TimeUS,WkMS,Week,numSV,sv,cpMes,prMes,doMes,mesQI,cno,lli",
+                    "CMD, 1000, 3, 0, 16, 0, 0, 0, 0, 47.3977419, 8.5455938, 488.5, 0",
+                    "CMD, 1001, 3, 1, 22, 15.5, 0, 0, 0, 47.3977419, 8.5455938, 50.5, 3",
+                    "RALY, 1003, 2, 0, 47.3977419, 8.5455938, 100.5",
+                    "GRAW, 1005, 86418125, 2295, 1, 7, 123456.125, 23456789.125, 12.345678, 5, 42, 0"
+                })
+                    output.processLine(line);
+
+                string source = Path.Combine(directory, "flight.log.kml");
+                output.writeWPFile(source);
+                output.writeRallyFile(source);
+                output.writeRinex(source);
+
+                var waypoints = WaypointFile.ReadWaypointFile(waypointPath);
+                Assert.AreEqual(2, waypoints.Count);
+                Assert.AreEqual(15.5f, waypoints[1].p1);
+                Assert.AreEqual(47.3977419, waypoints[1].lat, 1e-9);
+                Assert.AreEqual(8.5455938, waypoints[1].lng, 1e-9);
+                Assert.AreEqual(50.5f, waypoints[1].alt);
+
+                var rally = WaypointFile.ReadWaypointFile(rallyPath).Single();
+                Assert.AreEqual(47.3977419, rally.lat, 1e-9);
+                Assert.AreEqual(8.5455938, rally.lng, 1e-9);
+                Assert.AreEqual(100.5f, rally.alt);
+
+                string observation = File.ReadLines(rinexPath)
+                    .Single(line => line.StartsWith("G07", StringComparison.Ordinal));
+                // Doppler is the third 16-character observation after the 3-character satellite ID.
+                Assert.AreEqual("12.345678", observation.Substring(35, 14).Trim());
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+                try { Directory.Delete(directory, true); }
+                catch (IOException) { }
             }
         }
 
