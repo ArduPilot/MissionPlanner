@@ -4118,10 +4118,12 @@ namespace MissionPlanner
                 return true;
             }
 
-            if (keyData == (Keys.Control | Keys.F)) // temp
+            if (keyData == (Keys.Control | Keys.F))
             {
                 Form frm = new temp();
+#if LIB
                 ThemeManager.ApplyThemeTo(frm);
+#endif
                 frm.Show();
                 return true;
             }
