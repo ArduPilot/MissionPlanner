@@ -36,13 +36,32 @@ namespace MissionPlanner
             public bool Matches = true;
             public int DividerY;
         }
+
+        private sealed class ToolPanel : Panel
+        {
+            public bool KeepScrollOnFocus { get; set; }
+
+            public ToolPanel()
+            {
+                DoubleBuffered = true;
+            }
+
+            protected override Point ScrollToControl(Control activeControl)
+            {
+                // A partially visible row must stay under the pointer as it receives focus.
+                return KeepScrollOnFocus || MouseButtons != MouseButtons.None
+                    ? DisplayRectangle.Location
+                    : base.ScrollToControl(activeControl);
+            }
+        }
+
         private TextBox toolSearch;
         private FlowLayoutPanel groupLinks;
         private MyButton statusButton;
         private Label connection;
         private Label emptyMessage;
         private Label toolProgress;
-        private Panel toolScroll;
+        private ToolPanel toolScroll;
         private Panel toolIndex;
         private ToolTip toolDetails;
         private DataGridView statusGrid;
@@ -51,8 +70,25 @@ namespace MissionPlanner
         private bool showingStatus;
         private bool runningTool;
         private bool toolsHadLiveVehicle;
-        private bool toolsWereRunning;
         private bool arrangingTools;
+        private int savedToolScroll;
+
+        internal static temp ShowAdvancedTools()
+        {
+            var window = Application.OpenForms.OfType<temp>().FirstOrDefault(form => !form.IsDisposed);
+            if (window == null)
+            {
+                window = new temp();
+                window.Show();
+            }
+            else
+            {
+                if (window.WindowState == FormWindowState.Minimized)
+                    window.WindowState = FormWindowState.Normal;
+                window.Activate();
+            }
+            return window;
+        }
 
         private void InitializeAdvancedTools()
         {
@@ -81,13 +117,13 @@ namespace MissionPlanner
             };
             shell.Controls.Add(groupLinks, 0, 1);
 
-            toolScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Margin = Padding.Empty };
-            toolIndex = new Panel { Dock = DockStyle.Top, Margin = Padding.Empty };
+            toolScroll = new ToolPanel { Dock = DockStyle.Fill, AutoScroll = true, Margin = Padding.Empty };
+            toolIndex = new ToolPanel { Dock = DockStyle.Top, Margin = Padding.Empty };
             toolScroll.Controls.Add(toolIndex);
             toolDetails = new ToolTip(advancedComponents);
             toolsHadLiveVehicle = HasLiveVehicle();
             BuildToolIndex();
-            toolScroll.SizeChanged += (sender, args) => ArrangeToolGroups();
+            toolScroll.ClientSizeChanged += (sender, args) => ArrangeToolGroups();
             toolScroll.DpiChangedAfterParent += (sender, args) => ArrangeToolGroups();
 
             var body = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
@@ -102,7 +138,11 @@ namespace MissionPlanner
             body.Controls.Add(toolScroll);
             body.Controls.Add(statusGrid);
             shell.Controls.Add(body, 0, 2);
-            toolProgress = new Label { Dock = DockStyle.Fill, AutoSize = true, Visible = false };
+            toolProgress = new Label
+            {
+                Dock = DockStyle.Fill, AutoSize = false, AutoEllipsis = true, Visible = false,
+                MinimumSize = new Size(0, Font.Height + 4)
+            };
             shell.Controls.Add(toolProgress, 0, 3);
             Controls.Add(shell);
 
@@ -183,7 +223,7 @@ namespace MissionPlanner
             {
                 var group = new ToolGroup
                 {
-                    Panel = new Panel(),
+                    Panel = new ToolPanel(),
                     Link = new LinkLabel
                     {
                         Text = category.Key, AutoSize = true, UseMnemonic = false, LinkBehavior = LinkBehavior.AlwaysUnderline,
@@ -204,7 +244,7 @@ namespace MissionPlanner
                         bool available = toolsHadLiveVehicle || !tool.RequiresVehicle;
                         var button = new MyButton
                         {
-                            Text = tool.Name, AccessibleName = tool.Name, Enabled = available
+                            Text = tool.Name, AccessibleName = tool.Name, Enabled = available, UseMnemonic = false
                         };
                         button.Click += (sender, args) => RunTool(tool, sender, args);
                         var description = new Label
@@ -242,6 +282,11 @@ namespace MissionPlanner
             if (arrangingTools || toolScroll.Width <= 0 || toolScroll.Height <= 0)
                 return;
 
+            int scrollY = -toolScroll.AutoScrollPosition.Y;
+            var anchor = scrollY == 0 ? null : ToolRows.Where(row => row.Matches)
+                .Where(row => RowTop(row) + row.Button.Height > scrollY).OrderBy(RowTop).FirstOrDefault();
+            int anchorOffset = anchor == null ? 0 : RowTop(anchor) - scrollY;
+
             arrangingTools = true;
             toolIndex.SuspendLayout();
             try
@@ -249,14 +294,15 @@ namespace MissionPlanner
                 var visibleGroups = groups.Where(group => group.HasMatches).ToList();
                 bool wide = toolScroll.Width >= LogicalToDeviceUnits(TwoColumnWidth) && visibleGroups.Count > 1;
                 int width = toolScroll.Width;
-                int height = PlaceGroups(visibleGroups, wide, width);
-                if (height > toolScroll.Height)
+                if (PlaceGroups(visibleGroups, wide, width, applyBounds: false) > toolScroll.Height)
                 {
-                    width = Math.Max(1, width - SystemInformation.VerticalScrollBarWidth);
-                    height = PlaceGroups(visibleGroups, wide, width);
+                    int scrollbarWidth = toolScroll.Width - toolScroll.ClientSize.Width;
+                    width = Math.Max(1, width - (scrollbarWidth > 0 ? scrollbarWidth : SystemInformation.VerticalScrollBarWidth));
                 }
 
-                toolIndex.Height = height;
+                toolIndex.Height = PlaceGroups(visibleGroups, wide, width, applyBounds: true);
+                if (anchor != null)
+                    SetToolScroll(RowTop(anchor) - anchorOffset);
             }
             finally
             {
@@ -265,7 +311,19 @@ namespace MissionPlanner
             }
         }
 
-        private int PlaceGroups(List<ToolGroup> visibleGroups, bool wide, int width)
+        private static int RowTop(ToolRow row)
+        {
+            return row.Button.Parent.Top + row.Button.Top;
+        }
+
+        private void SetToolScroll(int scrollY)
+        {
+            scrollY = Math.Max(0, scrollY);
+            if (scrollY != -toolScroll.AutoScrollPosition.Y)
+                toolScroll.AutoScrollPosition = new Point(0, scrollY);
+        }
+
+        private int PlaceGroups(List<ToolGroup> visibleGroups, bool wide, int width, bool applyBounds)
         {
             int gap = wide ? LogicalToDeviceUnits(14) : 0;
             int split = wide ? (visibleGroups.Count + 1) / 2 : visibleGroups.Count;
@@ -279,8 +337,9 @@ namespace MissionPlanner
                 bool onLeft = index < split;
                 int columnWidth = onLeft ? leftWidth : width - rightX;
                 int top = onLeft ? leftHeight : rightHeight;
-                int groupHeight = PlaceGroupRows(group, columnWidth);
-                group.Panel.SetBounds(onLeft ? 0 : rightX, top, columnWidth, groupHeight);
+                int groupHeight = PlaceGroupRows(group, columnWidth, applyBounds);
+                if (applyBounds)
+                    group.Panel.SetBounds(onLeft ? 0 : rightX, top, columnWidth, groupHeight);
                 if (onLeft)
                     leftHeight += groupHeight + LogicalToDeviceUnits(8);
                 else
@@ -290,29 +349,29 @@ namespace MissionPlanner
             return Math.Max(leftHeight, rightHeight);
         }
 
-        private int PlaceGroupRows(ToolGroup group, int width)
+        private int PlaceGroupRows(ToolGroup group, int width, bool applyBounds)
         {
             int buttonColumn = Math.Min(LogicalToDeviceUnits(242), width * 38 / 100);
             int buttonX = LogicalToDeviceUnits(4);
             int buttonWidth = Math.Max(1, buttonColumn - LogicalToDeviceUnits(12));
             int descriptionX = buttonColumn + LogicalToDeviceUnits(3);
             int descriptionWidth = Math.Max(1, width - descriptionX - LogicalToDeviceUnits(8));
-            int top = PlaceHeading(group.Heading, width, 0);
+            int top = PlaceHeading(group.Heading, width, 0, applyBounds);
             Label previousSection = null;
             ToolRow previousRow = null;
             int previousDividerY = -1;
 
-            group.Panel.SuspendLayout();
+            if (applyBounds)
+                group.Panel.SuspendLayout();
             try
             {
                 foreach (var row in group.Rows)
                 {
-                    row.DividerY = -1;
                     if (!row.Matches)
                         continue;
 
                     if (row.SectionHeading != previousSection && row.SectionHeading != null)
-                        top = PlaceHeading(row.SectionHeading, width, top);
+                        top = PlaceHeading(row.SectionHeading, width, top, applyBounds);
                     previousSection = row.SectionHeading;
 
                     var titleSize = TextRenderer.MeasureText(row.Tool.Name, row.Button.Font,
@@ -323,28 +382,35 @@ namespace MissionPlanner
                     int rowHeight = Math.Max(buttonHeight + LogicalToDeviceUnits(2),
                         descriptionHeight + LogicalToDeviceUnits(4));
 
-                    row.Button.SetBounds(buttonX, top + (rowHeight - buttonHeight) / 2, buttonWidth, buttonHeight);
-                    row.Description.SetBounds(descriptionX, top + (rowHeight - descriptionHeight) / 2,
-                        descriptionWidth, descriptionHeight);
+                    if (applyBounds)
+                    {
+                        row.Button.SetBounds(buttonX, top + (rowHeight - buttonHeight) / 2, buttonWidth, buttonHeight);
+                        row.Description.SetBounds(descriptionX, top + (rowHeight - descriptionHeight) / 2,
+                            descriptionWidth, descriptionHeight);
+                        row.DividerY = -1;
+                        if (previousRow != null)
+                            previousRow.DividerY = previousDividerY;
+                        previousRow = row;
+                        previousDividerY = top + rowHeight - 1;
+                    }
                     top += rowHeight;
-                    if (previousRow != null)
-                        previousRow.DividerY = previousDividerY;
-                    previousRow = row;
-                    previousDividerY = top - 1;
                 }
             }
             finally
             {
-                group.Panel.ResumeLayout(false);
+                if (applyBounds)
+                    group.Panel.ResumeLayout(false);
             }
-            group.Panel.Invalidate();
+            if (applyBounds)
+                group.Panel.Invalidate();
             return top;
         }
 
-        private int PlaceHeading(Label heading, int width, int top)
+        private int PlaceHeading(Label heading, int width, int top, bool applyBounds)
         {
             int height = heading.GetPreferredSize(new Size(width, 0)).Height;
-            heading.SetBounds(0, top, width, height);
+            if (applyBounds)
+                heading.SetBounds(0, top, width, height);
             return top + height + LogicalToDeviceUnits(2);
         }
 
@@ -358,7 +424,7 @@ namespace MissionPlanner
             {
                 foreach (var row in group.Rows)
                 {
-                    if (row.DividerY >= 0)
+                    if (row.Matches && row.DividerY >= 0)
                         args.Graphics.FillRectangle(brush, row.Description.Left, row.DividerY,
                             group.Panel.Width - row.Description.Left - LogicalToDeviceUnits(6), 1);
                 }
@@ -369,7 +435,7 @@ namespace MissionPlanner
         {
             if (showingStatus)
                 ShowStatus(false);
-            toolScroll.AutoScrollPosition = new Point(0, group.Panel.Top);
+            SetToolScroll(group.Panel.Top);
         }
 
         private void ShowButtonFocus(MyButton button)
@@ -381,16 +447,22 @@ namespace MissionPlanner
 
         private void ShowStatus(bool show, bool resetScroll = false)
         {
+            bool returningToTools = showingStatus && !show && !resetScroll;
             showingStatus = show;
             statusButton.Text = TextFor(show ? "BackToTools" : "Status");
             if (show)
+            {
+                savedToolScroll = -toolScroll.AutoScrollPosition.Y;
                 toolScroll.Hide();
+            }
             else
             {
                 statusGrid.Hide();
                 RefreshTools(resetScroll);
             }
             UpdateVehicle();
+            if (returningToTools)
+                SetToolScroll(savedToolScroll);
         }
 
         private void RefreshTools(bool resetScroll = true)
@@ -420,7 +492,7 @@ namespace MissionPlanner
             toolScroll.Visible = hasResults;
             ArrangeToolGroups();
             if (resetScroll)
-                toolScroll.AutoScrollPosition = Point.Empty;
+                SetToolScroll(0);
             emptyMessage.Visible = !hasResults;
             emptyMessage.Text = TextFor("NoResults");
         }
@@ -434,18 +506,16 @@ namespace MissionPlanner
         private void UpdateToolAvailability()
         {
             bool connected = HasLiveVehicle();
-            if (connected != toolsHadLiveVehicle || runningTool != toolsWereRunning)
+            if (connected != toolsHadLiveVehicle)
             {
                 foreach (var row in ToolRows)
                 {
                     bool available = connected || !row.Tool.RequiresVehicle;
-                    row.Button.Enabled = !runningTool && available;
+                    row.Button.Enabled = available;
                     row.Description.Text = ToolDescription(row.Tool, available);
                 }
-                if (connected != toolsHadLiveVehicle)
-                    ArrangeToolGroups();
                 toolsHadLiveVehicle = connected;
-                toolsWereRunning = runningTool;
+                ArrangeToolGroups();
             }
 
             foreach (var row in ToolRows.Where(row => row.Tool.Scope != null))
@@ -471,7 +541,7 @@ namespace MissionPlanner
                 return;
 
             runningTool = true;
-            UpdateToolAvailability();
+            toolScroll.KeepScrollOnFocus = true;
             try
             {
                 tool.Handler(sender, args);
@@ -482,6 +552,7 @@ namespace MissionPlanner
                 if (!IsDisposed)
                 {
                     toolProgress.Hide();
+                    toolScroll.KeepScrollOnFocus = false;
                     UpdateToolAvailability();
                 }
             }
@@ -491,8 +562,10 @@ namespace MissionPlanner
         {
             if (IsDisposed)
                 return;
+            int scrollY = -toolScroll.AutoScrollPosition.Y;
             toolProgress.Text = message;
             toolProgress.Show();
+            SetToolScroll(scrollY);
             toolProgress.Refresh();
         }
 
