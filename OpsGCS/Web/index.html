@@ -43,6 +43,7 @@
   </div>
   <div class="vsep"></div>
   <label class="pb-field"><span class="lbl">VEHICLE</span><select id="p-veh"></select></label>
+  <label class="pb-field"><span class="lbl">NEW ITEM</span><select id="p-type"></select></label>
   <div class="pb-field"><label class="lbl" for="p-alt">NEW ITEM ALTITUDE</label>
     <span class="altrow"><input id="p-alt" class="mono" type="number" step="5" min="0"><label class="sr" for="p-frame">Altitude reference</label><select id="p-frame">
       <option value="REL">m above home</option><option value="AGL">m above terrain</option><option value="AMSL">m AMSL</option></select></span></div>
@@ -76,7 +77,7 @@
     <div id="health" class="health-grid"></div>
   </aside>
 
-  <main class="mapwrap">
+  <main class="mapwrap" id="mapwrap">
     <div id="map"></div>
 
     <div class="map-tools">
@@ -224,6 +225,7 @@
 </div>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="demo.js"></script>
+<script src="select.js"></script>
 <script src="app.js"></script>
 <script src="plan.js"></script>
 </body>

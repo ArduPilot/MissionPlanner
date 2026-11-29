@@ -131,7 +131,7 @@ window.OpsDemo = (function () {
       later(700, data);
       later(720, { type: 'planResult', op: 'read', ok: true, text: 'Read ' + data.items.length + ' items from ' + v.name });
     } else if (m.type === 'planProfile') {
-      later(120, profile(m));
+      var pr = profile(m); pr.homeTerrain = terrain(m.home.lat, m.home.lon); later(120, pr);
     } else if (m.type === 'planWrite') {
       var n = m.items.length;
       for (var j = 0; j <= 10; j++) later(j * 90, { type: 'planProgress', op: 'write', pct: j * 10, text: 'Uploading WP ' + Math.round(n * j / 10) });

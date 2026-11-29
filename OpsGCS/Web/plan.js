@@ -96,14 +96,25 @@
       send({ type: 'planProfile', id: id, home: P.home, items: P.items });
     }, 220);
   }
+  var retry = { rev: -1, n: 0, timer: null };
   Ops.on('planProfile', function (m) {
     if (m.id !== P.reqId) return; // an older request
     P.prof = m;
     P.profRev = P.reqRev[m.id];
-    if (P.home && P.home.alt == null && m.homeAmsl != null) P.home.alt = m.homeAmsl; // from terrain at home
     if (m.minClearance) P.defaults.minClearance = m.minClearance;
+    // SRTM tiles download on first use: ask again until terrain is complete (up to about 30 s)
+    if ((m.pending || m.terrainMissing > 0) && P.profRev === P.rev) {
+      if (retry.rev !== P.rev) { retry.rev = P.rev; retry.n = 0; }
+      if (retry.n++ < 10) { clearTimeout(retry.timer); retry.timer = setTimeout(function () { if (retry.rev === P.rev) requestProfile(); }, 3000); }
+    }
     render();
   });
+  /** Home height used for planning: set explicitly, else terrain at home from the host. */
+  function homeAmsl() {
+    if (!P.home) return null;
+    if (P.home.alt != null) return P.home.alt;
+    return P.prof && P.profRev === P.rev && !P.prof.pending ? P.prof.homeAmsl : null;
+  }
 
   // ---------------------------------------------------------------- vehicle transfer
   function target() { var v = Ops.active(); return v && v.connected ? v : null; }
@@ -155,7 +166,7 @@
       ['Vehicle now', (v.armed ? 'ARMED · ' : 'disarmed · ') + (v.mode || '?').toUpperCase(), v.armed ? 'caution' : null]];
     if (c.overridden) facts.push(['Checks', 'Failed terrain checks overridden', 'caution']);
     var key = v.key, items = JSON.parse(JSON.stringify(P.items)), home = JSON.parse(JSON.stringify(P.home)), override = c.overridden;
-    if (home.alt == null && P.prof && P.prof.homeAmsl != null) home.alt = P.prof.homeAmsl;
+    if (home.alt == null) home.alt = homeAmsl();
     Ops.confirmHold({
       kicker: 'CONFIRM MISSION WRITE', title: 'Write "' + P.name + '"', veh: v.name, facts: facts, hold: 'Hold to write mission',
       vdet: esc(v.firmware) + ' · sysid ' + esc(v.sysid) + '<br><span class="muted">Replaces the mission on this vehicle only.</span>',
@@ -171,6 +182,7 @@
   // ---------------------------------------------------------------- editing
   function defAlt() { var a = parseFloat($('p-alt').value); return isFinite(a) ? a : P.defaults.defaultAlt; }
   function defFrame() { return FRAMES[$('p-frame').value] != null ? FRAMES[$('p-frame').value] : 3; }
+  function newType() { var t = +($('p-type').value || 16); return CMDS[t] && CMDS[t].pos !== 'none' ? t : 16; }
   function newItem(cmd, lat, lon) {
     return { cmd: cmd, frame: defFrame(), lat: lat || 0, lon: lon || 0, alt: cmdOf(cmd).alt ? defAlt() : 0, p1: cmd === 22 ? 15 : 0, p2: 0, p3: 0, p4: 0 };
   }
@@ -190,7 +202,7 @@
       Ops.toast('Home set here. Keep clicking to add waypoints.');
       return;
     }
-    insertAfterSel(newItem(16, latlng.lat, latlng.lng));
+    insertAfterSel(newItem(newType(), latlng.lat, latlng.lng));
   }
   function addItem() {
     var c = map.getCenter();
@@ -199,7 +211,7 @@
     for (var i = (P.sel >= 0 ? P.sel : P.items.length - 1); i >= 0; i--) if (hasPos(P.items[i])) { prev = P.items[i]; break; }
     // place it beside the previous position so it is visible and easy to drag
     var lat = prev ? prev.lat + 0.004 : c.lat, lon = prev ? prev.lon + 0.004 : c.lng;
-    insertAfterSel(newItem(16, lat, lon));
+    insertAfterSel(newItem(newType(), lat, lon));
   }
   function delSel() {
     if (P.sel < 0) return;
@@ -239,6 +251,13 @@
     else add('ok', 'Target ' + v.name + ' · ' + v.firmware);
     if (v && v.armed && /auto/i.test(v.mode || '')) add('caution', v.name + ' is flying AUTO: the new mission replaces the current one in flight');
 
+    // a home height that disagrees with the ground under it makes every "above home" altitude wrong
+    var ht = P.prof && P.profRev === P.rev ? P.prof.homeTerrain : null;
+    if (P.home && P.home.alt != null && ht != null && Math.abs(P.home.alt - ht) > 30 && !(v && v.home && v.home.alt != null && Math.abs(v.home.alt - P.home.alt) < 1)) {
+      add('caution', 'Home height ' + Math.round(P.home.alt) + ' m AMSL, but the ground there is ' + Math.round(ht) + ' m', {
+        fix: { label: 'Use ground height', fn: function () { pushUndo(); P.home.alt = null; changed(); } }
+      });
+    }
     if (!P.home) { add('fail', 'Home position not set (click the map with +WP on)', { hard: 1 }); hardFail++; }
     else if (v && v.home) {
       var dh = dist(P.home.lat, P.home.lon, v.home.lat, v.home.lon);
@@ -258,6 +277,7 @@
     var prof = P.prof;
     if (P.home && navs.length) {
       if (P.profRev !== P.rev || !prof) { add('pending', 'Checking terrain clearance…'); pending = true; }
+      else if (prof.pending) { add('pending', 'Waiting: ' + prof.pending); pending = true; }
       else if (prof.error) { add('fail', 'Terrain check failed: ' + prof.error, { ovr: 1 }); overridable++; }
       else {
         var lowLegs = [];
@@ -268,11 +288,15 @@
         });
         lowLegs.forEach(function (l) {
           var need = Math.ceil((minC - l.minClear) / 5) * 5;
-          add('fail', 'Leg to item ' + l.to + ' passes ' + Math.round(l.minClear) + ' m above terrain; minimum is ' + minC + ' m.', {
+          var where = l.minClear < 0 ? 'goes ' + Math.round(-l.minClear) + ' m into terrain' : 'passes only ' + Math.round(l.minClear) + ' m above terrain';
+          add('fail', 'Leg to item ' + l.to + ' ' + where + '; minimum is ' + minC + ' m.', {
             ovr: 1, seq: l.to,
             fix: { label: 'Raise leg by ' + need + ' m', fn: function () { raiseLeg(l.to, need); } }
           });
           overridable++;
+        });
+        if (lowLegs.length > 1) add('fail', lowLegs.length + ' legs are too low.', {
+          ovr: 1, fix: { label: 'Raise all low legs', fn: function () { raiseAll(lowLegs); } }
         });
         if (!lowLegs.length && lowest != null) add('ok', 'Terrain clearance ≥ ' + minC + ' m on cruise legs (lowest ' + Math.round(lowest) + ' m)');
         if (prof.terrainMissing > 0) add('caution', 'No terrain data for part of the route: clearance there is not checked');
@@ -301,6 +325,20 @@
     [from, to].forEach(function (i) { if (i >= 0 && cmdOf(P.items[i].cmd).alt) P.items[i].alt = Math.round((P.items[i].alt + by) * 10) / 10; });
     P.sel = to;
     changed();
+  }
+
+  /** Raises every low leg in one undo step, then lets the next profile confirm it. */
+  function raiseAll(legs) {
+    pushUndo();
+    var minC = P.defaults.minClearance, bump = {};
+    legs.forEach(function (l) {
+      var need = Math.ceil((minC - l.minClear) / 5) * 5, to = l.to - 1, from = -1;
+      for (var i = to - 1; i >= 0; i--) if (flownPos(P.items[i])) { from = i; break; }
+      [from, to].forEach(function (i) { if (i >= 0) bump[i] = Math.max(bump[i] || 0, need); });
+    });
+    Object.keys(bump).forEach(function (i) { var it = P.items[+i]; if (cmdOf(it.cmd).alt) it.alt = Math.round((it.alt + bump[i]) * 10) / 10; });
+    changed();
+    Ops.toast('Raised ' + Object.keys(bump).length + ' items. Ctrl+Z undoes it.');
   }
 
   function dist(a, b, c, d) {
@@ -373,7 +411,7 @@
     c.list.forEach(function (x) { if (x.hard && x.seq) errs[x.seq] = 1; });
     var total = 0;
     var rows = P.home ? ['<button class="p-row home' + (P.homeSel ? ' sel' : '') + '" data-i="-1"><span class="seq">0</span><span class="cmd">HOME</span><span class="alt">' +
-      (P.home.alt != null ? Math.round(P.home.alt) + '<span class="fr">AMSL</span>' : '<span class="dim">—</span>') + '</span><span class="dim">—</span></button>'] : [];
+      (homeAmsl() != null ? Math.round(homeAmsl()) + '<span class="fr">' + (P.home.alt != null ? 'AMSL' : 'GND') + '</span>' : '<span class="dim">…</span>') + '</span><span class="dim">—</span></button>'] : [];
     P.items.forEach(function (it, i) {
       var cm = cmdOf(it.cmd), len = legLen(i);
       if (len) total += len;
@@ -407,11 +445,14 @@
 
   function renderChecks(c) {
     var icon = { ok: '✓', caution: '!', fail: '!', pending: '…' };
-    $('p-checks').innerHTML = c.list.map(function (x, k) {
+    P.fixes = {};
+    var html = c.list.map(function (x, k) {
+      if (x.fix) P.fixes[k] = x.fix.fn;
       return '<div class="chk ' + x.lvl + (x.hard ? ' hard' : '') + '"><span class="ic" aria-hidden="true">' + icon[x.lvl] + '</span><span>' + esc(x.text) +
         (x.fix ? '<button class="fix" data-k="' + k + '">' + esc(x.fix.label) + '</button>' : '') + '</span></div>';
     }).join('');
-    $('p-checks').querySelectorAll('.fix').forEach(function (b) { b.onclick = function () { c.list[+b.dataset.k].fix.fn(); }; });
+    // only touch the DOM when something changed: a button rebuilt under the pointer never gets its click
+    if ($('p-checks').innerHTML !== html) $('p-checks').innerHTML = html;
     $('p-override-row').hidden = !(c.eng && c.overridable > 0);
     var note;
     if (P.busy) note = 'Transfer in progress.';
@@ -422,6 +463,10 @@
     $('p-locknote').textContent = note;
   }
   $('p-override').onchange = function () { render(); };
+  $('p-checks').addEventListener('click', function (e) {
+    var b = e.target.closest('button.fix');
+    if (b && P.fixes && P.fixes[+b.dataset.k]) P.fixes[+b.dataset.k]();
+  });
 
   // editor --------------------------------------------------------
   var edSig = '';
@@ -434,7 +479,8 @@
       $('p-ed-title').textContent = 'HOME';
       ed.innerHTML = field('LAT', 'h-lat', P.home.lat.toFixed(7)) + field('LON', 'h-lon', P.home.lon.toFixed(7)) +
         field('ALT m AMSL', 'h-alt', P.home.alt != null ? P.home.alt : '', 'full') +
-        '<div class="hint">Drag the green H on the map to move home. Leave altitude empty to take it from terrain data. The vehicle sets its own home when it arms.</div>';
+        '<div class="hint">Drag the green H on the map to move home. Leave altitude empty to use the ground height there' +
+        (P.home.alt == null && homeAmsl() != null ? ' (now ' + Math.round(homeAmsl()) + ' m)' : '') + '. The vehicle sets its own home when it arms.</div>';
       bind('h-lat', function (v) { P.home.lat = clamp(v, -90, 90); }, true);
       bind('h-lon', function (v) { P.home.lon = clamp(v, -180, 180); }, true);
       bind('h-alt', function (v, raw) { P.home.alt = raw === '' ? null : v; }, true, true);
@@ -470,6 +516,9 @@
       else if (nc.pos === 'req' && !hasPos(it)) { var m = map.getCenter(); it.lat = m.lat; it.lon = m.lng; }
       if (nc.alt && !it.alt) it.alt = defAlt();
       if (!nc.alt) it.alt = 0;
+      // sensible first values for the parameters that matter
+      var first = { 19: { p1: 30 }, 18: { p1: 1 }, 22: { p1: 15 }, 177: { p1: 1, p2: 1 }, 178: { p1: 0, p2: 20, p3: -1 }, 206: { p1: 25 } }[n] || {};
+      ['p1', 'p2', 'p3', 'p4'].forEach(function (k) { it[k] = first[k] != null ? first[k] : 0; });
       changed();
     };
     if ($('e-haspos')) $('e-haspos').onchange = function () {
@@ -513,6 +562,33 @@
     if (P.home) line.push([P.home.lat, P.home.lon]);
     P.items.forEach(function (it) { if (flownPos(it)) line.push([it.lat, it.lon]); });
     if (line.length > 1) L.polyline(line, { color: '#E0A832', weight: 2.5, opacity: .95, interactive: false }).addTo(lyr);
+    // "+" in the middle of each leg: click to insert a waypoint there, or drag it to where it should go
+    var legs = [], prev = P.home ? { lat: P.home.lat, lon: P.home.lon, i: -1, alt: null, frame: null } : null;
+    P.items.forEach(function (it, i) {
+      if (!flownPos(it)) return;
+      if (prev) legs.push({ a: prev, b: it, at: i });
+      prev = { lat: it.lat, lon: it.lon, i: i, alt: it.alt, frame: it.frame };
+    });
+    legs.forEach(function (lg) {
+      var mid = [(lg.a.lat + lg.b.lat) / 2, (lg.a.lon + lg.b.lon) / 2];
+      var h = L.marker(mid, {
+        draggable: true, keyboard: false, zIndexOffset: -100,
+        icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="pmid" title="Insert a waypoint here (click, or drag to place)">+</div>' })
+      }).addTo(lyr);
+      var insert = function (ll) {
+        pushUndo();
+        var it = newItem(newType(), ll.lat, ll.lng);
+        // same reference as the leg's end; altitude halfway along it when both ends share that reference
+        it.frame = lg.b.frame;
+        if (cmdOf(it.cmd).alt) it.alt = lg.a.frame === lg.b.frame && lg.a.alt != null ? Math.round((lg.a.alt + lg.b.alt) / 2) : lg.b.alt;
+        P.items.splice(lg.at, 0, it);
+        renumberJumps(lg.at, 1);
+        P.sel = lg.at; P.homeSel = false;
+        changed();
+      };
+      h.on('click', function () { insert(h.getLatLng()); });
+      h.on('dragend', function (e) { insert(e.target.getLatLng()); });
+    });
     // the leg the vehicle flies after the last item is not drawn: RTL goes home by its own path
     P.items.forEach(function (it, i) {
       if (!hasPos(it)) return;
@@ -545,6 +621,7 @@
 
   // profile --------------------------------------------------------
   function renderProfile(c) {
+    if (drag) return; // the dot under the pointer stays where it is being dragged
     var fresh = P.prof && P.profRev === P.rev && !P.prof.error;
     var prof = P.prof && !P.prof.error ? P.prof : null; // keep showing the last one while a new one is computed
     Ops.profileSvg($('p-profile'), prof ? prof.profile : [], {
@@ -554,16 +631,74 @@
     });
     $('p-prof-status').textContent = !P.home || !P.items.length ? '' : fresh ? (P.prof.terrainMissing ? 'terrain data incomplete' : 'terrain: SRTM') : 'updating…';
   }
-  $('p-profile').addEventListener('click', function (e) {
-    var prof = P.prof;
-    if (!prof || !prof.wpMarks || !prof.wpMarks.length) return;
-    var r = this.getBoundingClientRect(), total = prof.profile[prof.profile.length - 1].d || 1;
-    var d = ((e.clientX - r.left) - 44) / (r.width - 48) * total, best = null;
-    prof.wpMarks.forEach(function (w) { if (!best || Math.abs(w.d - d) < Math.abs(best.d - d)) best = w; });
-    if (!best) return;
-    if (best.seq === 0) { P.homeSel = true; P.sel = -1; } else { P.homeSel = false; P.sel = best.seq - 1; }
+  // In the profile: click selects the nearest item; drag an item's dot up or down to change its altitude.
+  var drag = null;
+  function profPoint(e) {
+    var svg = $('p-profile'), r = svg.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, sc: svg._scale };
+  }
+  function nearestMark(px, onlyNear) {
+    var prof = P.prof, sc = px.sc;
+    if (!prof || !prof.wpMarks || !sc) return null;
+    var best = null, bd = 1e9;
+    prof.wpMarks.forEach(function (w) {
+      var dx = Math.abs(sc.x(w.d) - px.x), dy = Math.abs(sc.y(w.amsl) - px.y);
+      var dd = onlyNear ? (dx < 14 && dy < 14 ? dx + dy : 1e9) : dx;
+      if (dd < bd) { bd = dd; best = w; }
+    });
+    return bd < 1e9 ? best : null;
+  }
+  $('p-profile').addEventListener('pointerdown', function (e) {
+    var px = profPoint(e), w = nearestMark(px, true);
+    if (!w || w.seq === 0) {
+      w = nearestMark(px, false);
+      if (!w) return;
+      if (w.seq === 0) { P.homeSel = true; P.sel = -1; } else { P.homeSel = false; P.sel = w.seq - 1; }
+      render();
+      return;
+    }
+    var it = P.items[w.seq - 1];
+    P.homeSel = false; P.sel = w.seq - 1;
+    if (!it || !cmdOf(it.cmd).alt) { render(); return; }
+    drag = { w: w, it: it, y0: px.y, sc: px.sc, moved: false, amsl: w.amsl };
+    this.setPointerCapture(e.pointerId);
     render();
   });
+  $('p-profile').addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var px = profPoint(e), sc = drag.sc;
+    if (!drag.moved && Math.abs(px.y - drag.y0) < 3) return;
+    drag.moved = true;
+    var y = Math.max(sc.T, Math.min(sc.B, px.y));
+    drag.amsl = Math.round(sc.minA + (sc.B - y) / (sc.B - sc.T) * (sc.maxA - sc.minA));
+    var c = $('p-profile').querySelector('circle[data-seq="' + drag.w.seq + '"]');
+    if (c) c.setAttribute('cy', sc.y(drag.amsl));
+    var t = $('p-profile').querySelector('.dragtxt');
+    if (!t) { t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.setAttribute('class', 'dragtxt'); $('p-profile').appendChild(t); }
+    var alt = altFor(drag.it, drag.amsl, drag.w.terrain);
+    t.textContent = Math.round(alt) + ' m ' + (FRAME_SHORT[drag.it.frame] || '') + ' · ' + Math.round(drag.amsl - drag.w.terrain) + ' m above ground';
+    t.setAttribute('x', Math.min(sc.x(drag.w.d) + 10, sc.R - 260));
+    t.setAttribute('y', Math.max(sc.T + 12, sc.y(drag.amsl) - 8));
+  });
+  function endDrag() {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    if (d.moved) {
+      pushUndo();
+      d.it.alt = Math.round(altFor(d.it, d.amsl, d.w.terrain));
+      changed();
+    } else render();
+  }
+  $('p-profile').addEventListener('pointerup', endDrag);
+  $('p-profile').addEventListener('pointercancel', function () { drag = null; render(); });
+  /** The item altitude that puts it at a given height above sea level, in the item's own reference. */
+  function altFor(it, amsl, terrain) {
+    if (it.frame === 0) return amsl;
+    if (it.frame === 10) return amsl - terrain;
+    var h = homeAmsl();
+    return amsl - (h != null ? h : 0);
+  }
 
   // status + buttons -----------------------------------------------
   function renderStatus() {
@@ -657,6 +792,10 @@
   $('p-name').onkeydown = function (e) { if (e.key === 'Enter') this.blur(); };
   $('p-veh').onchange = function () { if (this.value) send({ type: 'select', key: this.value }); };
   $('p-alt').onchange = function () { Ops.store('opsgcs.plan.alt', this.value); };
+  $('p-type').innerHTML = ORDER.filter(function (k) { return CMDS[k].pos !== 'none'; }).map(function (k) { return '<option value="' + k + '">' + CMDS[k].n + '</option>'; }).join('');
+  $('p-type').value = Ops.store('opsgcs.plan.type') || '16';
+  if (!$('p-type').value) $('p-type').value = '16';
+  $('p-type').onchange = function () { Ops.store('opsgcs.plan.type', this.value); };
   $('p-frame').onchange = function () { Ops.store('opsgcs.plan.frame', this.value); };
 
   document.addEventListener('keydown', function (e) {
@@ -697,6 +836,7 @@
     return true;
   }
   Ops.planFit = fit;
+  Ops.planHome = function () { return P.home ? { lat: P.home.lat, lon: P.home.lon } : null; };
 
   var lastKey = null;
   Ops.onState(function (st) {

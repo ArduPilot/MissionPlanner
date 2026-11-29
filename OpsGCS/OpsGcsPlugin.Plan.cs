@@ -179,9 +179,21 @@ namespace MissionPlanner.OpsGCS
                     };
 
                     var homeAlt = home["alt"];
-                    var homeAmsl = homeAlt != null && homeAlt.Type != JTokenType.Null
-                        ? homeAlt.Value<double>()
-                        : terrain(hl, hn) ?? 0;
+                    var homeTerrain = terrain(hl, hn);
+                    reply["homeTerrain"] = homeTerrain.HasValue ? Math.Round(homeTerrain.Value, 1) : (JToken)null;
+                    double homeAmsl;
+                    if (homeAlt != null && homeAlt.Type != JTokenType.Null)
+                        homeAmsl = homeAlt.Value<double>();
+                    else if (homeTerrain.HasValue)
+                        homeAmsl = homeTerrain.Value;
+                    else
+                    {
+                        // never guess 0: relative altitudes would all be wrong. SRTM is usually still
+                        // downloading the tile; the page asks again in a few seconds.
+                        reply["pending"] = "terrain height at home is still loading (SRTM)";
+                        PostPlan(reply);
+                        return;
+                    }
 
                     var input = PlanCodec.ProfileItems(hl, hn, homeAmsl, items);
                     var prof = MissionProfile.Build(input, homeAmsl, terrain, 400);

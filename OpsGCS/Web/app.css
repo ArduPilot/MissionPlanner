@@ -313,3 +313,51 @@ button,select{font:inherit;color:inherit}
 .lp-form [hidden]{display:none}
 .lp-note{padding:10px 14px 0;font-size:12px;color:var(--muted);line-height:1.4}
 .veh .via{margin-top:3px;font-size:11px;color:var(--muted)}
+
+/* ---------------------------------------------------------------- page-drawn dropdown lists (select.js) */
+.osel-pop{position:fixed;z-index:3000;overflow:auto;background:var(--deep);border:1px solid var(--accent);box-shadow:0 10px 28px #000c;padding:4px 0;font-size:13px}
+.osel-opt{padding:7px 12px;white-space:nowrap;cursor:pointer;color:var(--text)}
+.osel-opt.act{background:var(--raised2)}
+.osel-opt.sel{color:var(--accent);font-weight:600}
+.osel-opt.dis{color:var(--muted);cursor:default}
+.osel-grp{padding:8px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+
+/* ---------------------------------------------------------------- folding panels */
+.sec-title.fold,.tl-head.fold{cursor:pointer;user-select:none}
+.sec-title.fold::after{content:'';display:inline-block;width:6px;height:6px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
+.sec-title.fold.folded::after{transform:translateY(0) rotate(-45deg)}
+.sec-title.fold.row::after{margin-left:6px}
+.sec-title.fold:hover,.tl-head.fold:hover .tl-title{color:var(--text)}
+.sec-title.fold:focus-visible,.tl-head.fold:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+.sec-hidden{display:none!important}
+.tl-head.fold .tl-title::after{content:'';display:inline-block;width:6px;height:6px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
+.tl-head.folded .tl-title::after{transform:translateY(0) rotate(-135deg)}
+.tl-head.folded ~ svg{display:none}
+#app.foot-folded{grid-template-rows:48px 60px minmax(0,1fr) 36px}
+#app{--lw:300px;--rw:300px}
+#app.plan{--lw:380px;--rw:320px}
+#app.hide-left{--lw:0px}
+#app.hide-right{--rw:0px}
+#app .main{grid-template-columns:var(--lw) minmax(0,1fr) var(--rw)!important}
+#app.hide-left .rail-left,#app.hide-left .plan-left,#app.hide-right .rail-right,#app.hide-right .plan-right{visibility:hidden;overflow:hidden;border:0}
+.railtab{position:absolute;top:50%;z-index:640;width:18px;height:64px;margin-top:-32px;padding:0;background:var(--deep);border:1px solid var(--border);color:var(--muted);font-size:16px;line-height:60px;cursor:pointer}
+.railtab.left{left:0;border-left:0;border-radius:0 4px 4px 0}
+.railtab.right{right:0;border-right:0;border-radius:4px 0 0 4px}
+.railtab:hover{color:var(--accent);border-color:var(--accent)}
+
+/* weather card actions */
+.wx-for{margin-top:8px;font-size:11px;color:var(--muted)}
+.wx-for b{color:var(--accent);font-weight:600}
+.wx-btns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pbtn.sm{height:28px;padding:0 10px;font-size:12px;font-family:Inter,sans-serif}
+
+/* PLAN: the item being worked on stands out */
+.pwp.sel{transform:scale(1.3);box-shadow:0 0 0 3px var(--ground),0 0 0 6px var(--accent),0 0 16px 6px #E0A83299}
+.phome.sel{box-shadow:0 0 0 3px var(--ground),0 0 0 6px var(--accent)}
+.pmid{width:18px;height:18px;border-radius:50%;background:#0B1017CC;border:1.5px dashed var(--accent);color:var(--accent);font:700 13px/15px Inter,sans-serif;text-align:center;box-sizing:border-box;cursor:copy;opacity:.75}
+.pmid:hover{opacity:1;background:var(--accent);color:var(--ground);border-style:solid}
+.p-row.sel{box-shadow:inset 0 0 0 1px var(--accent)}
+#p-profile circle[data-seq]{cursor:ns-resize}
+#p-profile .dragtxt{font:700 12px 'JetBrains Mono',monospace;fill:var(--accent)}
+.chk .fixall{margin-top:0}
+#p-type{width:150px}

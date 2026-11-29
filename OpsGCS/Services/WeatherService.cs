@@ -21,6 +21,7 @@ namespace MissionPlanner.OpsGCS.Services
 
         private readonly WeatherConfig _cfg;
         private readonly Func<GeoPoint> _center;
+        private volatile GeoPoint _pin;
         private readonly Thread _thread;
         private volatile bool _run = true;
         private volatile bool _enabled;
@@ -60,6 +61,21 @@ namespace MissionPlanner.OpsGCS.Services
             _force = true;
         }
 
+        /// <summary>
+        /// Centre the weather on a point the operator chose (a new home, the map centre) instead of the
+        /// vehicle; null goes back to following the vehicle. Either way it fetches now.
+        /// </summary>
+        public void Pin(GeoPoint p)
+        {
+            _pin = p;
+            _force = true;
+        }
+
+        public bool Pinned
+        {
+            get { return _pin != null; }
+        }
+
         private void Loop()
         {
             while (_run)
@@ -80,7 +96,8 @@ namespace MissionPlanner.OpsGCS.Services
 
         private void Tick()
         {
-            var c = _center != null ? _center() : null;
+            var pin = _pin;
+            var c = pin ?? (_center != null ? _center() : null);
             if (c == null)
                 return;
 
@@ -99,6 +116,9 @@ namespace MissionPlanner.OpsGCS.Services
             _force = false;
             _lastAttempt = now;
             var snap = Fetch(c.Lat, c.Lon);
+            snap.CenterLat = c.Lat;
+            snap.CenterLon = c.Lon;
+            snap.Pinned = pin != null;
             if (snap.ModelError == null)
             {
                 _lastFetch = now;

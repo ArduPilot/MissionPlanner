@@ -257,6 +257,9 @@ namespace MissionPlanner.OpsGCS
                 ["ver"] = _wxVer,
                 ["fetched"] = snap.FetchedUtc.ToString("o", CultureInfo.InvariantCulture),
                 ["staleMin"] = _cfg.Weather.StaleMin,
+                ["centerLat"] = Math.Round(snap.CenterLat, 5),
+                ["centerLon"] = Math.Round(snap.CenterLon, 5),
+                ["pinned"] = snap.Pinned,
                 ["cellLat"] = snap.GridCellDegLat,
                 ["cellLon"] = snap.GridCellDegLon,
                 ["grid"] = new JArray((snap.Grid ?? new List<WeatherPoint>()).Select(p => new JObject
@@ -459,7 +462,17 @@ namespace MissionPlanner.OpsGCS
                     break;
 
                 case "weatherRefresh":
-                    _weather.RefreshNow();
+                    if (m.Value<bool?>("follow") == true)
+                        _weather.Pin(null);
+                    else if (m["lat"] != null && m["lon"] != null)
+                    {
+                        var la = m.Value<double>("lat");
+                        var lo = m.Value<double>("lon");
+                        if (Math.Abs(la) <= 90 && Math.Abs(lo) <= 180 && (Math.Abs(la) > 0.01 || Math.Abs(lo) > 0.01))
+                            _weather.Pin(new GeoPoint(la, lo));
+                    }
+                    else
+                        _weather.RefreshNow();
                     break;
 
                 case "engineer":

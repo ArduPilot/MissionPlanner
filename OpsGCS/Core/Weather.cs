@@ -40,6 +40,10 @@ namespace MissionPlanner.OpsGCS.Core
         public double MetarDistanceKm;
         public string ModelError, MetarError;
         public double GridCellDegLat, GridCellDegLon;
+
+        /// <summary>Where the grid was centred, and whether that point was pinned by the operator.</summary>
+        public double CenterLat, CenterLon;
+        public bool Pinned;
     }
 
     public static class WeatherParse

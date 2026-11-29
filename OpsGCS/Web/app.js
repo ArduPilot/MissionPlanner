@@ -114,6 +114,61 @@
     h.onclick = function () { var c = !p.classList.contains('collapsed'); set(c); store(key(), c ? '1' : '0'); };
     screenHooks.push(load);
   }
+  // every titled section of the side panels folds away under its title; state kept per section
+  function foldSections() {
+    document.querySelectorAll('.rail-left, .rail-right, .plan-left, .plan-right').forEach(function (aside) {
+      var titles = aside.querySelectorAll(':scope > .sec-title');
+      titles.forEach(function (t, i) {
+        var key = 'opsgcs.fold.' + aside.className.split(' ')[0] + '.' + i;
+        var body = [];
+        for (var n = t.nextElementSibling; n && !n.classList.contains('sec-title'); n = n.nextElementSibling) body.push(n);
+        t.classList.add('fold');
+        t.setAttribute('role', 'button');
+        t.tabIndex = 0;
+        function set(c) { t.classList.toggle('folded', c); t.setAttribute('aria-expanded', c ? 'false' : 'true'); body.forEach(function (b) { b.classList.toggle('sec-hidden', c); }); }
+        set(store(key) === '1');
+        function flip(e) { if (e.target.closest('button,input,select,a') && e.target !== t) return; var c = !t.classList.contains('folded'); set(c); store(key, c ? '1' : '0'); }
+        t.addEventListener('click', flip);
+        t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
+      });
+    });
+    // footers (mission timeline, altitude profile) fold to their header line
+    document.querySelectorAll('footer.timeline').forEach(function (f, i) {
+      var head = f.querySelector('.tl-head'), key = 'opsgcs.fold.footer.' + i;
+      head.classList.add('fold');
+      head.setAttribute('role', 'button');
+      head.tabIndex = 0;
+      function apply() {
+        var c = store(key) === '1';
+        head.classList.toggle('folded', c);
+        head.setAttribute('aria-expanded', c ? 'false' : 'true');
+        if (f.offsetParent !== null || !c) $('app').classList.toggle('foot-folded', c && f.offsetParent !== null);
+      }
+      head.addEventListener('click', function () { store(key, head.classList.contains('folded') ? '0' : '1'); apply(); afterLayout(); });
+      head.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); head.click(); } });
+      screenHooks.push(function () { setTimeout(apply, 0); });
+      apply();
+    });
+    // whole side rails hide behind a tab on the map edge
+    ['left', 'right'].forEach(function (side) {
+      var b = document.createElement('button');
+      b.className = 'railtab ' + side;
+      b.setAttribute('aria-label', 'Show or hide the ' + side + ' panel');
+      $('mapwrap').appendChild(b);
+      var key = 'opsgcs.rail.' + side;
+      function apply() {
+        var hid = store(key) === '1';
+        $('app').classList.toggle('hide-' + side, hid);
+        b.textContent = (side === 'left') === hid ? '\u203a' : '\u2039';
+        b.title = (hid ? 'Show' : 'Hide') + ' the ' + side + ' panel';
+      }
+      b.onclick = function () { store(key, store(key) === '1' ? '0' : '1'); apply(); afterLayout(); };
+      apply();
+    });
+  }
+  function afterLayout() { setTimeout(function () { map.invalidateSize(); if (S.st) onState(S.st); }, 0); }
+  foldSections();
+
   collapsible('layers', 'layers-hd');
   collapsible('wxcard', 'wx-hd');
 
@@ -468,12 +523,32 @@
     var rows = w.lines || [];
     ageEl.textContent = age < 1 ? 'updated just now' : 'updated ' + Math.round(age) + ' min ago';
     ageEl.className = 'sum' + (age > (w.staleMin || 30) ? ' lv-caution' : '') + (w.alert ? ' lv-caution' : '');
-    $('wx-body').innerHTML =
+    var here = wxHere();
+    var html =
       '<div class="grid">' + rows.map(function (r) { return '<span class="k">' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span>'; }).join('') + '</div>' +
       (w.alert ? '<div class="alert">' + esc(w.alert) + '</div>' : '') +
       (w.errors ? '<div class="err">' + esc(w.errors) + '</div>' : '') +
+      '<div class="wx-for">For ' + (w.centerLat != null ? w.centerLat.toFixed(4) + ', ' + w.centerLon.toFixed(4) : '--') +
+        (w.pinned ? ' <b>(pinned)</b>' : (v && v.hasPos ? ' (vehicle)' : '')) + '</div>' +
+      '<div class="wx-btns"><button class="pbtn sm" data-wx="here">Update for ' + esc(here.label) + '</button>' +
+        (w.pinned ? '<button class="pbtn sm" data-wx="follow">Follow vehicle</button>' : '') + '</div>' +
       '<div class="src">Model: Open-Meteo.com (CC BY 4.0) · METAR: aviationweather.gov</div>';
+    if ($('wx-body').innerHTML !== html) $('wx-body').innerHTML = html;
   }
+  /** Where "Update" puts the weather: the PLAN home if set, else the middle of the map. */
+  function wxHere() {
+    var h = S.screen === 'PLAN' && Ops.planHome ? Ops.planHome() : null;
+    if (h) return { lat: h.lat, lon: h.lon, label: 'PLAN home' };
+    var c = map.getCenter();
+    return { lat: c.lat, lon: c.lng, label: 'map centre' };
+  }
+  $('wx-body').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-wx]');
+    if (!b) return;
+    if (b.dataset.wx === 'follow') send({ type: 'weatherRefresh', follow: true });
+    else { var h = wxHere(); send({ type: 'weatherRefresh', lat: h.lat, lon: h.lon }); }
+    toast(b.dataset.wx === 'follow' ? 'Weather follows the vehicle again.' : 'Fetching weather for ' + wxHere().label + '\u2026');
+  });
   function pad3(n) { n = Math.round(n || 0); return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
 
   // ---------------------------------------------------------------- right column
@@ -646,6 +721,7 @@
     var total = prof[prof.length - 1].d || 1;
     var x = function (d) { return L0 + (R - L0) * d / total; };
     var y = function (a) { return B - (B - T) * (a - minA) / (maxA - minA || 1); };
+    svg._scale = { L0: L0, R: R, T: T, B: B, minA: minA, maxA: maxA, total: total, x: x, y: y };
     var g = '';
     [minA, (minA + maxA) / 2, maxA].forEach(function (a) {
       g += '<line x1="' + L0 + '" y1="' + y(a) + '" x2="' + R + '" y2="' + y(a) + '" stroke="#1E2936"/>' +
@@ -670,7 +746,7 @@
     (o.marks || []).forEach(function (w) {
       if (o.skipHome !== false && w.seq === 0 && o.marks.length && !o.showHome) return;
       var sel = o.selSeq != null && w.seq === o.selSeq, bad = o.badSeq && o.badSeq[w.seq];
-      g += '<circle cx="' + x(w.d) + '" cy="' + y(w.amsl) + '" r="' + (sel ? 6 : 4.5) + '" fill="' + (sel ? '#E0A832' : '#0B1017') + '" stroke="' + (bad ? '#E8B32E' : '#E0A832') + '" stroke-width="' + (bad ? 3 : 2) + '"/>';
+      g += '<circle data-seq="' + w.seq + '" cx="' + x(w.d) + '" cy="' + y(w.amsl) + '" r="' + (sel ? 6 : 4.5) + '" fill="' + (sel ? '#E0A832' : '#0B1017') + '" stroke="' + (bad ? '#E8B32E' : '#E0A832') + '" stroke-width="' + (bad ? 3 : 2) + '"/>';
       if (o.labels && w.seq) g += '<text x="' + (x(w.d) - 4) + '" y="' + (y(w.amsl) - 9) + '" class="pmk">' + w.seq + '</text>';
     });
     if (o.along > 0) {
