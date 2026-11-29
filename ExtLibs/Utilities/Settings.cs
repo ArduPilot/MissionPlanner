@@ -19,6 +19,10 @@ namespace MissionPlanner.Utilities
 
         public static string AppConfigName { get; set; } = "Mission Planner";
 
+        /// <summary>Product name the application reports to vehicles and writes into exported files. The data
+        /// folder name stays AppConfigName so existing settings, logs and caches are kept.</summary>
+        public static string ProductName { get; set; } = "Mission Planner";
+
         public static Settings Instance
         {
             get

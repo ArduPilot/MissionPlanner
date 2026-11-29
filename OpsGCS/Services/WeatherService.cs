@@ -17,7 +17,7 @@ namespace MissionPlanner.OpsGCS.Services
     public class WeatherService : IDisposable
     {
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
-        private const string UserAgent = "OpsGCS/0.2 (ArduPilot Mission Planner fork)";
+        private const string UserAgent = "HCDI-GCS/0.2 (ArduPilot Mission Planner fork; +https://github.com/Simobill/MissionPlanner-Simskin)";
 
         private readonly WeatherConfig _cfg;
         private readonly Func<GeoPoint> _center;

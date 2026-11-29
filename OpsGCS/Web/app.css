@@ -23,7 +23,9 @@ button,select{font:inherit;color:inherit}
 
 /* top bar */
 .topbar{display:flex;align-items:center;gap:24px;padding:0 16px;background:var(--deep);border-bottom:1px solid var(--border)}
-.brand{font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.brandbox{display:flex;align-items:center;gap:8px}
+.brandmark{height:24px;width:auto;display:block}
+.brand{font-weight:700;letter-spacing:.08em;color:var(--accent);white-space:nowrap}
 .nav{display:flex;gap:4px}
 .nav-tab{padding:8px 18px;border:0;border-radius:6px;background:none;color:var(--muted);font-weight:600;cursor:pointer}
 .nav-tab.active{background:var(--raised2);color:#fff}

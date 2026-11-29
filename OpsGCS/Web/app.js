@@ -23,7 +23,7 @@
 
   // Basemaps: Mission Planner serves every tile (and caches it), so the page only names the source.
   var BASEMAPS = [
-    { id: 'mp', label: 'Mission Planner map', group: 'Imagery', max: 19, attr: 'Imagery via Mission Planner map provider' },
+    { id: 'mp', label: 'Engine default map', group: 'Imagery', max: 19, attr: 'Imagery via the engine map provider' },
     { id: 'esri-img', label: 'Esri World Imagery', group: 'Imagery', max: 19, attr: 'Imagery © Esri, Maxar, Earthstar Geographics' },
     { id: 'google-sat', label: 'Google Satellite', group: 'Imagery', max: 20, attr: 'Imagery © Google' },
     { id: 'google-hyb', label: 'Google Hybrid', group: 'Imagery', max: 20, attr: 'Imagery © Google' },
@@ -285,7 +285,7 @@
 
   function renderTop(st) {
     renderLinks(st);
-    $('brand').textContent = st.product || 'OPS GCS';
+    $('brand').textContent = st.product || 'HCDI GCS';
     var l = st.link || {};
     var sig = (l.ports || []).join('|') + '#' + (l.bauds || []).join('|');
     if (sig !== S.portsSig || l.connected || !S.userPicked) {

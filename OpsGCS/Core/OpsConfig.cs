@@ -93,7 +93,7 @@ namespace MissionPlanner.OpsGCS.Core
     {
         public const string FileName = "opsgcs.json";
 
-        public string ProductName { get; set; } = "OPS GCS";
+        public string ProductName { get; set; } = Branding.ProductName;
         public string Unit { get; set; } = "";
 
         /// <summary>SHA-256 (hex) of the engineer PIN. Empty disables engineer mode entirely.</summary>
@@ -174,6 +174,9 @@ namespace MissionPlanner.OpsGCS.Core
                             cfg.Weather = new WeatherConfig();
                         if (cfg.OperatorMapMenuAllowlist == null)
                             cfg.OperatorMapMenuAllowlist = new List<string>();
+                        // files written before the HCDI GCS rename still carry the old default name
+                        if (string.IsNullOrWhiteSpace(cfg.ProductName) || cfg.ProductName == "OPS GCS")
+                            cfg.ProductName = Branding.ProductName;
                         return cfg;
                     }
                 }

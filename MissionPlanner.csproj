@@ -4,12 +4,12 @@
     <ApplicationIcon>mpdesktop.ico</ApplicationIcon>
     <OutputType>Exe</OutputType>
     <StartupObject>MissionPlanner.Program</StartupObject>
-    <Authors>Michael Oborne</Authors>
+    <Authors>Michael Oborne; HCDI</Authors>
     <Version>1.3.83</Version>
-    <Company>Michael Oborne</Company>
-    <Product>Mission Planner</Product>
-    <Description>Mission Planner ground control station for ardupilot</Description>
-    <Copyright>Copyright © Michael Oborne 2010-2024</Copyright>
+    <Company>HCDI</Company>
+    <Product>HCDI GCS</Product>
+    <Description>HCDI GCS ground control station for ArduPilot, based on Mission Planner</Description>
+    <Copyright>Copyright © Michael Oborne 2010-2024; modifications © HCDI 2026. GPLv3</Copyright>
     <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
     <IsWebBootstrapper>false</IsWebBootstrapper>
     <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>

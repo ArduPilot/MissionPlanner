@@ -91,7 +91,7 @@ namespace MissionPlanner.OpsGCS.WebUI
         /// OSM-family servers require a User-Agent that names the application and block faked browser ones
         /// (Mission Planner sends a Chrome string), so these providers identify themselves honestly.
         /// </summary>
-        public const string HonestUserAgent = "OpsGCS/1.0 (ArduPilot Mission Planner fork; +https://github.com/Simobill/MissionPlanner-Simskin)";
+        public const string HonestUserAgent = "HCDI-GCS/0.2 (ArduPilot Mission Planner fork; +https://github.com/Simobill/MissionPlanner-Simskin)";
 
         // own client: a hard timeout, so a slow server fails fast instead of holding threads for 100 s
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };

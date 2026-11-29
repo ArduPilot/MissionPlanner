@@ -1008,6 +1008,8 @@ namespace MissionPlanner
 
                 if (Settings.Instance["analyticsoptout"] != null)
                     MissionPlanner.Utilities.Tracking.OptOut = Settings.Instance.GetBoolean("analyticsoptout");
+                if (!Branding.PhoneHome)
+                    MissionPlanner.Utilities.Tracking.OptOut = true;
 
                 try
                 {
@@ -3674,7 +3676,11 @@ namespace MissionPlanner
             try
             {
                 // single update check per day - in a seperate thread
-                if (Settings.Instance["update_check"] != DateTime.Now.ToShortDateString())
+                // HCDI GCS: never offer upstream Mission Planner updates unless phone-home is switched on
+                if (!Branding.PhoneHome)
+                {
+                }
+                else if (Settings.Instance["update_check"] != DateTime.Now.ToShortDateString())
                 {
                     System.Threading.ThreadPool.QueueUserWorkItem(checkupdate);
                     Settings.Instance["update_check"] = DateTime.Now.ToShortDateString();
@@ -4458,18 +4464,6 @@ namespace MissionPlanner
             Console.WriteLine("MainV2_KeyDown " + e.ToString());
         }
 
-        private void toolStripMenuItem1_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-                    "https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=mich146%40hotmail%2ecom&lc=AU&item_name=Michael%20Oborne&no_note=0&bn=PP%2dDonationsBF%3abtn_donate_SM%2egif%3aNonHostedGuest") { UseShellExecute = true });
-            }
-            catch
-            {
-                CustomMessageBox.Show("Link open failed. check your default webpage association");
-            }
-        }
 
         [StructLayout(LayoutKind.Sequential)]
         public class DEV_BROADCAST_HDR

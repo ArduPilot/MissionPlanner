@@ -507,10 +507,19 @@ namespace MissionPlanner.OpsGCS
             if (text.StartsWith(product, StringComparison.Ordinal))
                 return;
 
-            // upstream titles are "Mission Planner <build>[ <fw version> on <port>]": swap the product name,
-            // keep the build and link details for traceability
-            const string upstreamName = "Mission Planner";
-            var rest = text.StartsWith(upstreamName, StringComparison.Ordinal) ? text.Substring(upstreamName.Length) : " " + text;
+            // upstream titles are "<name> <build>[ <fw version> on <port>]", where the name is Mission Planner or
+            // our own product name: swap it for the configured name, keep the build and link details for traceability
+            string rest = null;
+            foreach (var name in new[] { Branding.ProductName, Branding.UpstreamName })
+            {
+                if (text.StartsWith(name, StringComparison.Ordinal))
+                {
+                    rest = text.Substring(name.Length);
+                    break;
+                }
+            }
+            if (rest == null)
+                rest = " " + text;
             var newTitle = (product + rest).TrimEnd();
 
             try

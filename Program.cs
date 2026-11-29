@@ -211,7 +211,8 @@ namespace MissionPlanner
                 return;
             }
 
-            name = "Mission Planner";
+            name = Branding.ProductName;
+            Settings.ProductName = Branding.ProductName;
 
             try
             {
@@ -372,6 +373,9 @@ namespace MissionPlanner
 
             Console.WriteLine("Setup GoogleMapProvider API");
             if (Settings.Instance["GoogleApiKey"] != null) GoogleMapProvider.APIKey = Settings.Instance["GoogleApiKey"];
+
+            // HCDI GCS: no usage analytics unless phone-home is switched on
+            Tracking.OptOut = !Branding.PhoneHome;
 
             Console.WriteLine("Setup Tracking.productName");
             Tracking.productName = Application.ProductName;
@@ -800,6 +804,15 @@ namespace MissionPlanner
             }
 
             log.Info("Th Name " + Thread?.Name);
+
+            if (!Branding.PhoneHome)
+            {
+                // HCDI GCS: crash reports are not sent off the machine; the error is in the log
+                log.Error(ex);
+                CustomMessageBox.Show("An error has occurred\n" + ex.ToString() + "\n\nThe details have been written to the log.",
+                    "Error");
+                return;
+            }
 
             var dr =
                 CustomMessageBox.Show("An error has occurred\n" + ex.ToString() + "\n\nReport this Error???",

@@ -348,7 +348,7 @@ namespace MissionPlanner.Utilities
                             string accept = ComputeWebSocketHandshakeSecurityHash09(head.Substring(start, end - start));
 
                             writer.WriteLine("Sec-WebSocket-Accept: " + accept);
-                            writer.WriteLine("Server: Mission Planner");
+                            writer.WriteLine("Server: " + Branding.ProductName);
                             writer.WriteLine("");
                             writer.Flush();
 
@@ -417,7 +417,7 @@ namespace MissionPlanner.Utilities
                             writer.WriteLine("Sec-WebSocket-Accept: " + accept);
                             if (head.Contains("Sec-WebSocket-Protocol:"))
                                 writer.WriteLine("Sec-WebSocket-Protocol: binary");
-                            writer.WriteLine("Server: Mission Planner");
+                            writer.WriteLine("Server: " + Branding.ProductName);
                             writer.WriteLine("");
                             writer.Flush();
 
