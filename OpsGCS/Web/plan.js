@@ -52,7 +52,7 @@
       i: P.items.map(function (it) { return [it.cmd, it.frame, r(it.lat), r(it.lon), r(it.alt), r(it.p1), r(it.p2), r(it.p3), r(it.p4)]; }) });
   }
   function save() {
-    Ops.store('opsgcs.plan', JSON.stringify({ name: P.name, items: P.items, home: P.home, baseline: P.baseline, baselineFrom: P.baselineFrom }));
+    Ops.store('opsgcs.plan', JSON.stringify({ name: P.name, items: P.items, home: P.home, baseline: P.baseline, baselineFrom: P.baselineFrom, repoId: P.repoId, savedSig: P.savedSig }));
   }
   function restore() {
     try {
@@ -60,6 +60,7 @@
       if (d && Array.isArray(d.items)) {
         P.name = d.name || P.name; P.items = d.items.map(normItem); P.home = d.home || null;
         P.baseline = d.baseline || null; P.baselineFrom = d.baselineFrom || '';
+        P.repoId = d.repoId || null; P.savedSig = d.savedSig || null;
         P.loadedOnce = P.items.length > 0;
       }
     } catch (e) { /* ignore a damaged draft */ }
@@ -139,11 +140,16 @@
     changed();
     fit();
     if (hadDraft && fromVehicle) Ops.toast('Draft replaced by the mission on ' + m.vehicle + '. Ctrl+Z restores it.');
+    if (fromVehicle && P.items.length) archive('read', m.vehicle, toWaypoints(), P.items.length);
+    P.repoId = null; P.savedSig = null;
   });
   Ops.on('planProgress', function (m) { P.busy = { op: m.op, pct: m.pct, text: m.text }; renderStatus(); renderButtons(); });
   Ops.on('planResult', function (m) {
     P.busy = null;
-    if (m.ok && m.op === 'write') { P.baseline = P.lastWriteSig; P.baselineFrom = P.lastWriteVeh; save(); }
+    if (m.ok && m.op === 'write') {
+      P.baseline = P.lastWriteSig; P.baselineFrom = P.lastWriteVeh; save();
+      if (P.lastWriteText) archive('written', P.lastWriteVeh, P.lastWriteText, P.lastWriteItems);
+    }
     Ops.toast(m.text);
     render();
   });
@@ -174,7 +180,7 @@
       kicker: 'CONFIRM MISSION WRITE', title: 'Write "' + P.name + '"', veh: v.name, facts: facts, hold: 'Hold to write mission',
       vdet: esc(v.firmware) + ' · sysid ' + esc(v.sysid) + '<br><span class="muted">Replaces the mission on this vehicle only.</span>',
       onConfirm: function () {
-        P.lastWriteSig = sig(); P.lastWriteVeh = v.name;
+        P.lastWriteSig = sig(); P.lastWriteVeh = v.name; P.lastWriteText = toWaypoints(); P.lastWriteItems = P.items.length;
         P.busy = { op: 'write', pct: 0, text: 'Starting' };
         send({ type: 'planWrite', key: key, home: home, items: items, override: override });
         render();
@@ -453,6 +459,7 @@
     renderProfile(c);
     renderStatus();
     renderButtons(c);
+    if (MP.open) renderMissions();
   }
 
   function badSeqs(c) {
@@ -847,7 +854,7 @@
     $('p-del').disabled = P.sel < 0;
     $('p-up').disabled = P.sel <= 0;
     $('p-down').disabled = P.sel < 0 || P.sel >= P.items.length - 1;
-    $('p-save').disabled = !P.items.length;
+    $('mp-save').disabled = $('mp-copy').disabled = $('mp-export').disabled = !P.items.length;
   }
 
   // ---------------------------------------------------------------- files (QGC WPL 110)
@@ -875,32 +882,119 @@
     });
     return { home: home, items: items };
   }
-  $('p-save').onclick = function () {
-    var blob = new Blob([toWaypoints()], { type: 'text/plain' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = (P.name || 'mission').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + '.waypoints';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-  };
-  $('p-open').onclick = function () { $('p-file').value = ''; $('p-file').click(); };
-  $('p-file').onchange = function () {
-    var f = this.files && this.files[0];
-    if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function () {
-      try {
-        var d = fromWaypoints(String(rd.result));
-        pushUndo();
-        P.items = d.items; P.home = d.home || P.home; P.sel = P.items.length ? 0 : -1; P.homeSel = false;
-        P.name = f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
-        P.loadedOnce = true;
-        changed(); fit();
-        Ops.toast('Opened ' + f.name + ': ' + d.items.length + ' items' + (d.home ? '' : ' (no home in file)'));
-      } catch (e) { Ops.toast('Could not open ' + f.name + ': ' + e.message); }
-    };
-    rd.readAsText(f);
-  };
+  // ---------------------------------------------------------------- mission library
+  // Files are written by Mission Planner, not downloaded by the page: WebView2's download panel opens
+  // off screen in a DPI-unaware window, and the library keeps every mission in one known folder.
+  var MP = { open: false, list: [], root: '', src: '', q: '', armed: null };
+  function missionPanel(open) {
+    MP.open = open;
+    $('mpanel').hidden = !open;
+    $('p-missions').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('p-missions').classList.toggle('on', open);
+    if (!open) return;
+    var r = $('p-missions').getBoundingClientRect();
+    $('mpanel').style.top = (r.bottom + 6) + 'px';
+    $('mpanel').style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    send({ type: 'missionList' });
+    renderMissions();
+    $('mp-q').focus();
+  }
+  function routeM() { return P.prof && P.profRev === P.rev && P.prof.totalM ? P.prof.totalM : 0; }
+  function saveToLibrary(copy) {
+    if (!P.items.length) return;
+    // a copy gets its own name, and the draft continues as the copy
+    if (copy) { pushUndo(); P.name = /\bcopy$/.test(P.name) ? P.name + ' 2' : P.name + ' copy'; save(); renderToolbar(); }
+    send({ type: 'missionSave', source: 'saved', name: P.name, text: toWaypoints(), items: P.items.length, routeM: routeM(), replaceId: copy ? null : P.repoId || null });
+    P.savingSig = sig();
+  }
+  /** Copies of what went to or came from a vehicle, kept without asking. */
+  function archive(source, vehicle, text, items) {
+    send({ type: 'missionSave', source: source, vehicle: vehicle, name: (vehicle || 'Vehicle') + ' mission', text: text, items: items, routeM: routeM() });
+  }
+  function applyMission(text, name, id, source) {
+    var d = fromWaypoints(text);
+    pushUndo();
+    P.items = d.items; P.home = d.home || P.home; P.sel = P.items.length ? 0 : -1; P.homeSel = false;
+    P.name = name || 'Mission';
+    P.repoId = source === 'saved' ? id : null;
+    P.savedSig = source === 'saved' ? sig() : null;
+    P.loadedOnce = true;
+    changed(); fit();
+    return d;
+  }
+  Ops.on('missionList', function (m) { MP.list = m.items || []; MP.root = m.root || ''; renderMissions(); });
+  Ops.on('missionData', function (m) {
+    try {
+      var d = applyMission(m.text, m.name, m.id, m.source);
+      missionPanel(false);
+      Ops.toast('Loaded "' + P.name + '": ' + d.items.length + ' items' + (d.home ? '' : ' (no home in it)') + '. Ctrl+Z restores the previous draft.', 5000);
+    } catch (e) { Ops.toast('Could not load "' + (m.name || '') + '": ' + e.message, 7000); }
+  });
+  Ops.on('missionResult', function (m) {
+    if (m.op === 'save' && m.ok) { P.repoId = m.id; P.savedSig = P.savingSig; save(); renderStatus(); renderMissions(); }
+    Ops.toast(m.text, m.ok ? 3000 : 7000);
+  });
+  function ago(iso) {
+    var t = Date.parse(iso);
+    if (!t) return '';
+    var s = (Date.now() - t) / 1000;
+    if (s < 90) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (s < 86400 ? '' : d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ') + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  var TAG = { saved: 'SAVED', written: 'WRITTEN', read: 'READ', imported: 'FILE' };
+  function renderMissions() {
+    $('mp-cur').innerHTML = 'Draft: <b>' + esc(P.name) + '</b> · ' + P.items.length + ' items' +
+      (P.repoId ? (P.savedSig === sig() ? ' · saved' : ' · <span class="lv-caution">changed since saved</span>') : ' · not saved');
+    if (!MP.open) return;
+    var q = MP.q.toLowerCase();
+    var rows = MP.list.filter(function (e) {
+      return (!MP.src || e.source === MP.src) && (!q || (e.name || '').toLowerCase().indexOf(q) >= 0 || (e.vehicle || '').toLowerCase().indexOf(q) >= 0);
+    });
+    var html = rows.map(function (e) {
+      var who = e.source === 'written' ? ' to ' + (e.vehicle || '?') : e.source === 'read' ? ' from ' + (e.vehicle || '?') : '';
+      return '<div class="mp-item' + (e.id === P.repoId ? ' cur' : '') + '"><div class="nm" title="' + esc(e.id) + '">' + esc(e.name || e.id) + '</div>' +
+        '<div class="acts"><button class="load" data-id="' + esc(e.id) + '">Load</button>' +
+        '<button class="rm' + (MP.armed === e.id ? ' arm' : '') + '" data-rm="' + esc(e.id) + '" aria-label="Remove ' + esc(e.name || e.id) + '">' + (MP.armed === e.id ? 'Remove?' : '×') + '</button></div>' +
+        '<div class="meta"><span class="tag ' + esc(e.source) + '">' + (TAG[e.source] || esc(e.source).toUpperCase()) + '</span>' + esc(who) + ' ' + ago(e.savedUtc) +
+        ' · ' + e.items + ' items' + (e.routeM ? ' · ' + Ops.fmtDist(e.routeM) : '') + '</div></div>';
+    }).join('') || '<div class="lp-note" style="padding:6px 0">' + (MP.list.length ? 'No mission matches.' :
+      'The library is empty. Save the draft here; missions read from or written to a vehicle are kept automatically.') + '</div>';
+    if ($('mp-list').innerHTML !== html) $('mp-list').innerHTML = html;
+    $('mp-root').textContent = MP.root;
+    $('mp-root').title = MP.root;
+  }
+  $('p-missions').onclick = function (e) { e.stopPropagation(); missionPanel(!MP.open); };
+  $('mp-x').onclick = function () { missionPanel(false); };
+  document.addEventListener('mousedown', function (e) {
+    if (MP.open && !$('mpanel').contains(e.target) && !$('p-missions').contains(e.target) && !(e.target.closest && e.target.closest('.osel-pop'))) missionPanel(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && MP.open && $('modal').hidden) missionPanel(false); });
+  $('mp-q').oninput = function () { MP.q = this.value; renderMissions(); };
+  $('mp-src').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-src]');
+    if (!b) return;
+    MP.src = b.dataset.src;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderMissions();
+  });
+  $('mp-list').addEventListener('click', function (e) {
+    var l = e.target.closest('button.load'), r = e.target.closest('button.rm');
+    if (l) send({ type: 'missionLoad', id: l.dataset.id });
+    if (r) {
+      // two clicks: the first arms it, the second removes (it goes to the folder's _removed, not away)
+      if (MP.armed === r.dataset.rm) { send({ type: 'missionRemove', id: r.dataset.rm }); MP.armed = null; }
+      else { MP.armed = r.dataset.rm; setTimeout(function () { if (MP.armed === r.dataset.rm) { MP.armed = null; renderMissions(); } }, 4000); }
+      renderMissions();
+    }
+  });
+  $('mp-save').onclick = function () { saveToLibrary(false); };
+  $('mp-copy').onclick = function () { saveToLibrary(true); };
+  $('mp-open').onclick = function () { send({ type: 'missionOpen' }); };
+  $('mp-export').onclick = function () { send({ type: 'missionExport', text: toWaypoints(), name: P.name }); };
+  $('mp-folder').onclick = function () { send({ type: 'missionFolder' }); };
+  $('mp-new').onclick = function () { newMission(); missionPanel(false); };
 
   // ---------------------------------------------------------------- wiring
   $('p-add').onclick = addItem;
@@ -910,15 +1004,15 @@
   $('p-read').onclick = readFromVehicle;
   $('p-write').onclick = writeToVehicle;
   $('p-addmode').onclick = function () { setMode(!P.addMode); };
-  $('p-new').onclick = function () {
+  function newMission() {
     if (!P.items.length && !P.home) return;
     pushUndo();
     var v = Ops.active();
-    P.items = []; P.sel = -1; P.homeSel = false; P.name = 'Untitled mission'; P.loadedOnce = true;
+    P.items = []; P.sel = -1; P.homeSel = false; P.name = 'Untitled mission'; P.loadedOnce = true; P.repoId = null; P.savedSig = null;
     P.home = v && v.home ? { lat: v.home.lat, lon: v.home.lon, alt: v.home.alt != null ? v.home.alt : null } : null;
     changed();
     Ops.toast('New mission. Ctrl+Z brings the previous one back.');
-  };
+  }
   $('p-name').onchange = function () { pushUndo(); P.name = this.value.trim() || 'Untitled mission'; save(); render(); };
   $('p-name').onkeydown = function (e) { if (e.key === 'Enter') this.blur(); };
   $('p-veh').onchange = function () { if (this.value) send({ type: 'select', key: this.value }); };

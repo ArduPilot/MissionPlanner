@@ -80,6 +80,23 @@ window.OpsDemo = (function () {
     }
   }
 
+  // ---- mission library
+  var lib = [], libN = 1;
+  function libList() { later(30, { type: 'missionList', root: 'C:\\Users\\you\\Documents\\Mission Planner\\OpsGCS\\missions', items: lib.slice().reverse() }); }
+  function libMsg(m) {
+    if (m.type === 'missionList') return libList();
+    if (m.type === 'missionSave') {
+      var e = m.replaceId && lib.filter(function (x) { return x.id === m.replaceId; })[0];
+      if (!e) { e = { id: (m.source === 'saved' ? '' : m.source + ' ') + m.name + ' ' + (libN++) + '.waypoints' }; lib.push(e); }
+      e.name = m.name; e.source = m.source; e.vehicle = m.vehicle; e.items = m.items; e.routeM = m.routeM; e.text = m.text; e.savedUtc = new Date().toISOString();
+      if (m.source === 'saved') later(40, { type: 'missionResult', op: 'save', ok: true, id: e.id, text: 'Saved "' + m.name + '" to the mission library' });
+      return libList();
+    }
+    if (m.type === 'missionLoad') { var x = lib.filter(function (y) { return y.id === m.id; })[0]; if (x) later(30, { type: 'missionData', id: x.id, name: x.name, source: x.source, text: x.text }); return; }
+    if (m.type === 'missionRemove') { lib = lib.filter(function (y) { return y.id !== m.id; }); later(30, { type: 'missionResult', op: 'remove', ok: true, text: 'Removed from the library' }); return libList(); }
+    later(30, { type: 'missionResult', op: m.type, ok: true, text: m.type + ' needs Mission Planner (native dialog)' });
+  }
+
   // ---- PLAN replies (the host computes these from SRTM; the demo uses synthetic terrain)
   var reply = null;
   function terrain(la, lo) { return Math.max(0, 160 + 130 * Math.sin(la * 310) * Math.cos(lo * 260) + 70 * Math.sin(lo * 900)); }
@@ -162,6 +179,7 @@ window.OpsDemo = (function () {
     handle: function (m) {
       if (/^plan/.test(m.type)) return plan(m);
       if (/^link/.test(m.type)) return linkMsg(m);
+      if (/^mission/.test(m.type)) return libMsg(m);
       if (m.type === 'layers') { if (m.viewshed != null) layers.viewshed = m.viewshed; if (m.weather != null) layers.weather = m.weather; if (m.source) layers.source = m.source; }
       if (m.type === 'select') active = m.key;
       if (cb) cb(state());

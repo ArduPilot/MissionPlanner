@@ -49,10 +49,7 @@
       <option value="REL">m above home</option><option value="AGL">m above terrain</option><option value="AMSL">m AMSL</option></select></span></div>
   <div class="pb-status" id="p-status" role="status"></div>
   <div class="spacer"></div>
-  <button id="p-new" class="pbtn">New</button>
-  <button id="p-open" class="pbtn">Open file</button>
-  <input type="file" id="p-file" accept=".waypoints,.txt,.mission" hidden>
-  <button id="p-save" class="pbtn">Save file</button>
+  <button id="p-missions" class="pbtn" aria-expanded="false" aria-controls="mpanel">Missions</button>
   <button id="p-read" class="pbtn">Read</button>
   <button id="p-write" class="pbtn primary">Write…</button>
 </section>
@@ -218,6 +215,26 @@
     <button id="lp-add" class="pbtn primary full">Add link</button>
   </div>
   <div class="lp-note">Every vehicle heard on a link joins FLEET; each needs its own SYSID_THISMAV. CONNECT in the top bar acts on the selected vehicle's link.</div>
+</div>
+
+<div class="mpanel" id="mpanel" role="dialog" aria-label="Mission library" hidden>
+  <div class="lp-hd"><span class="sec-title">MISSIONS</span><button id="mp-x" class="lp-x" aria-label="Close mission library">×</button></div>
+  <div class="mp-cur" id="mp-cur"></div>
+  <div class="mp-actions">
+    <button id="mp-save" class="pbtn primary">Save</button>
+    <button id="mp-copy" class="pbtn">Save as copy</button>
+    <button id="mp-new" class="pbtn">New</button>
+    <button id="mp-open" class="pbtn">Open file…</button>
+    <button id="mp-export" class="pbtn">Export…</button>
+  </div>
+  <div class="mp-filter">
+    <input id="mp-q" placeholder="Search name or vehicle" autocomplete="off" spellcheck="false" aria-label="Search missions">
+    <div class="chips" id="mp-src">
+      <button data-src="" class="on">All</button><button data-src="saved">Saved</button><button data-src="written">Written</button><button data-src="read">Read</button>
+    </div>
+  </div>
+  <div class="mp-list" id="mp-list"></div>
+  <div class="lp-note mp-foot"><span id="mp-root" class="mono"></span><button class="linkbtn" id="mp-folder">Show folder</button></div>
 </div>
 
 <div class="modal" id="modal" hidden>

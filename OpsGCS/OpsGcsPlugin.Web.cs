@@ -480,7 +480,7 @@ namespace MissionPlanner.OpsGCS
                     break;
 
                 default:
-                    if (!HandleLinkMessage(type, m))
+                    if (!HandleLinkMessage(type, m) && !HandleMissionMessage(type, m))
                         HandlePlanMessage(type, m);
                     break;
             }
