@@ -3826,10 +3826,7 @@
     <value>Vehicle {0}, component {1} · log playback</value>
   </data>
   <data name="Advanced.VehicleRequired" xml:space="preserve">
-    <value>Vehicle connection required</value>
-  </data>
-  <data name="Advanced.JumpToGroup" xml:space="preserve">
-    <value>Jump to group</value>
+    <value>Requires vehicle</value>
   </data>
   <data name="Advanced.BackToTools" xml:space="preserve">
     <value>Back to Tools</value>
