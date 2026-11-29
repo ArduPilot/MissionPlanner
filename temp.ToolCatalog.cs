@@ -82,7 +82,14 @@ namespace MissionPlanner
             // Logs & Analysis
             Add("Logs", "butlogindex", butlogindex_Click);
             Add("Logs", "BUT_sorttlogs", BUT_sorttlogs_Click);
-            Add("Logs", "but_sortlogs", but_sortlogs_Click, scope: () => Utilities.Settings.Instance.LogDir);
+            Add("Logs", "but_sortlogs", but_sortlogs_Click, scope: () =>
+            {
+                var directory = Utilities.Settings.Instance["logdirectory"];
+                // The tooltip only needs the path. The log action creates the directory if needed.
+                return string.IsNullOrEmpty(directory)
+                    ? System.IO.Path.Combine(Utilities.Settings.GetUserDataDirectory(), "logs")
+                    : directory;
+            });
             Add("Logs", "but_remotedflogger", but_remotedflogger_Click, true);
             Add("Logs", "but_logdlscp", but_logdlscp_Click);
             Add("Logs", "but_anonlog", but_anonlog_Click);
