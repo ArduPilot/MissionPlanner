@@ -375,9 +375,24 @@ namespace MissionPlanner.Log
                     Path.GetDirectoryName(filename) + Path.DirectorySeparatorChar +
                     Path.GetFileNameWithoutExtension(filename) + ".gpx", Encoding.ASCII);
 
+            const string extensionNamespace = "https://ardupilot.org/MissionPlanner/GPX/1/0";
             xw.WriteStartElement("gpx");
+            xw.WriteAttributeString("version", "1.1");
             xw.WriteAttributeString("creator", "Mission Planner");
             xw.WriteAttributeString("xmlns", "http://www.topografix.com/GPX/1/1");
+            xw.WriteAttributeString("xmlns", "mp", null, extensionNamespace);
+
+            int a = 0;
+            foreach (Data mod in flightdata)
+            {
+                xw.WriteStartElement("wpt");
+                xw.WriteAttributeString("lat",
+                    mod.model.Location.latitude.ToString(new System.Globalization.CultureInfo("en-US")));
+                xw.WriteAttributeString("lon",
+                    mod.model.Location.longitude.ToString(new System.Globalization.CultureInfo("en-US")));
+                xw.WriteElementString("name", (a++).ToString());
+                xw.WriteEndElement(); //wpt
+            }
 
             xw.WriteStartElement("trk");
 
@@ -395,37 +410,24 @@ namespace MissionPlanner.Log
 
                 xw.WriteElementString("ele",
                     mod.model.Location.altitude.ToString(new System.Globalization.CultureInfo("en-US")));
-                xw.WriteElementString("time", mod.datetime.ToString("yyyy-MM-ddTHH:mm:sszzzzzz"));
-                xw.WriteElementString("course",
+                xw.WriteElementString("time", mod.datetime.ToString("yyyy-MM-ddTHH:mm:sszzzzzz", System.Globalization.CultureInfo.InvariantCulture));
+                xw.WriteStartElement("extensions");
+                xw.WriteElementString("mp", "course", extensionNamespace,
                     (mod.model.Orientation.heading).ToString(new System.Globalization.CultureInfo("en-US")));
 
-                xw.WriteElementString("roll",
+                xw.WriteElementString("mp", "roll", extensionNamespace,
                     mod.model.Orientation.roll.ToString(new System.Globalization.CultureInfo("en-US")));
-                xw.WriteElementString("pitch",
+                xw.WriteElementString("mp", "pitch", extensionNamespace,
                     mod.model.Orientation.tilt.ToString(new System.Globalization.CultureInfo("en-US")));
-                xw.WriteElementString("mode", mod.mode);
+                xw.WriteElementString("mp", "mode", extensionNamespace, mod.mode);
 
-                //xw.WriteElementString("speed", mod.model.Orientation.);
-                //xw.WriteElementString("fix", mod.model.Location.altitude);
-
+                xw.WriteEndElement(); // extensions
                 xw.WriteEndElement();
             }
 
 
             xw.WriteEndElement(); // trkseg
             xw.WriteEndElement(); // trk
-
-            int a = 0;
-            foreach (Data mod in flightdata)
-            {
-                xw.WriteStartElement("wpt");
-                xw.WriteAttributeString("lat",
-                    mod.model.Location.latitude.ToString(new System.Globalization.CultureInfo("en-US")));
-                xw.WriteAttributeString("lon",
-                    mod.model.Location.longitude.ToString(new System.Globalization.CultureInfo("en-US")));
-                xw.WriteElementString("name", (a++).ToString());
-                xw.WriteEndElement(); //wpt
-            }
 
             xw.WriteEndElement(); // gpx
 
