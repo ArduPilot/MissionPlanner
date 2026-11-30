@@ -57,10 +57,24 @@
 
 <div class="main">
   <aside class="plan-left plan-only">
-    <div class="sec-title row"><span id="p-count">ITEMS · 0</span><span class="p-total mono" id="p-total"></span></div>
-    <div class="p-row p-head mono"><span>#</span><span>COMMAND</span><span>ALT m</span><span>LEG km</span></div>
-    <div class="p-list mono" id="p-list"></div>
-    <div class="p-actions">
+    <div class="ptabs" role="tablist">
+      <button id="tab-items" role="tab" aria-selected="true" class="on">MISSION</button>
+      <button id="tab-zones" role="tab" aria-selected="false">ZONES <span id="z-tabcount" class="muted"></span></button>
+    </div>
+    <div class="z-pane" id="z-pane" hidden>
+      <div class="z-list" id="z-list"></div>
+      <div class="z-actions">
+        <button id="z-add-fence" class="pbtn" data-menu="fence">+ Fence</button>
+        <button id="z-add-nfz" class="pbtn" data-menu="nfz">+ No-fly</button>
+        <button id="z-add-thr" class="pbtn" data-menu="threat">+ Threat</button>
+      </div>
+      <div class="z-menu" id="z-menu" hidden></div>
+      <div class="z-drawbar" id="z-drawbar" hidden></div>
+    </div>
+    <div class="sec-title row i-pane"><span id="p-count">ITEMS · 0</span><span class="p-total mono" id="p-total"></span></div>
+    <div class="p-row p-head mono i-pane"><span>#</span><span>COMMAND</span><span>ALT m</span><span>LEG km</span></div>
+    <div class="p-list mono i-pane" id="p-list"></div>
+    <div class="p-actions i-pane">
       <button id="p-add" class="pbtn">Add item</button>
       <button id="p-del" class="pbtn" title="Delete (Del)">Delete</button>
       <button id="p-up" class="pbtn sq" aria-label="Move item up" title="Move up">↑</button>
@@ -99,6 +113,7 @@
       <div class="cb-hint" id="cb-hint">Click the map to pin · click a line to copy</div>
     </div>
     <div class="maptoast" id="maptoast" hidden></div>
+    <div class="zonehits" id="zonehits" hidden role="alert"></div>
 
     <div class="layers panel" id="layers">
       <button class="panel-hd" id="layers-hd" aria-expanded="true" aria-controls="layers-body">
@@ -114,6 +129,13 @@
         </div>
         <button class="toggle" id="t-wx"><span class="track"><span class="knob"></span></span>
           <span><b>Weather</b><br><small>Wind barbs · precipitation</small></span></button>
+        <button class="toggle" id="t-zones"><span class="track"><span class="knob"></span></span>
+          <span><b>Zones</b><br><small id="zones-status">Fence · no-fly · threats</small></span></button>
+        <div class="zcov" id="zcov">
+          <button class="toggle" id="t-zcov"><span class="track"><span class="knob"></span></span>
+            <span><b>Threat reach (terrain LOS)</b><br><small id="zcov-status">Where each threat can engage</small></span></button>
+          <label class="zcov-alt" title="Height of the aircraft above the ground used for the reach shading">AIRCRAFT<input id="zcov-alt" class="mono" inputmode="decimal" autocomplete="off"><span>m AGL</span></label>
+        </div>
         <div class="plan-only losbox">
           <button class="toggle" id="t-los"><span class="track"><span class="knob"></span></span>
             <span><b>Line of sight to home</b><br><small id="los-status">Rays from the GCS antenna to the route</small></span></button>
@@ -142,16 +164,22 @@
       <span class="vs-only"><i class="sw vis"></i>Visible</span>
       <span class="vs-only"><i class="sw mask"></i>Masked by terrain</span>
       <span class="wx-only"><i class="sw rain"></i>Precipitation</span>
+      <span class="z-leg"><i class="sw zin"></i>Fence keep-in</span>
+      <span class="z-leg"><i class="sw zout"></i>Keep-out / no-fly</span>
+      <span class="z-leg"><i class="sw zthr"></i>Threat reach</span>
     </div>
   </main>
 
   <aside class="plan-right plan-only">
+    <div class="sec-title z-only" id="z-ed-title" hidden>ZONE</div>
+    <div class="p-editor z-only z-ed" id="z-editor" hidden></div>
     <div class="sec-title">PRE-WRITE CHECKS</div>
     <div class="p-checks" id="p-checks"></div>
     <div class="note" id="p-locknote"></div>
-    <label class="override" id="p-override-row" hidden><input type="checkbox" id="p-override"> Override failed terrain checks (engineer)</label>
-    <div class="sec-title bordered" id="p-ed-title">ITEM</div>
-    <div class="p-editor" id="p-editor"></div>
+    <label class="override" id="p-override-row" hidden><input type="checkbox" id="p-override"> Override failed checks (engineer)</label>
+    <div class="sec-title bordered i-pane" id="p-ed-title">ITEM</div>
+    <div class="p-editor i-pane" id="p-editor"></div>
+
   </aside>
 
   <aside class="rail-right fly-only">
@@ -205,6 +233,7 @@
     <span class="lv-caution"><i class="key key-low"></i>Clearance below <b id="p-minclr">60</b> m</span>
     <span class="lv-los"><i class="key key-nolos"></i>No LOS to home</span>
     <span class="lv-los"><i class="key key-fres"></i>Fresnel obstructed</span>
+    <span class="lv-thr"><i class="key key-thr"></i>Within threat reach</span>
     <span class="grow"></span>
     <b id="p-prof-status" class="muted"></b>
   </div>
@@ -274,5 +303,6 @@
 <script src="coords.js"></script>
 <script src="app.js"></script>
 <script src="plan.js"></script>
+<script src="zones.js"></script>
 </body>
 </html>

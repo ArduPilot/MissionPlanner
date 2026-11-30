@@ -39,6 +39,7 @@ window.OpsDemo = (function () {
       veh('3:1', 'UGV-3', 'ArduRover', 'RTL', true, 37.985, 23.660, 0, 2.1, 250, 18, 45,
         [H('LINK', 3, '45%', 'GCS packet reception'), H('BATT', 3, '18%', '21.2 V, 6.0 A', '21.2 V'), H('GPS', 1, '3D', '12 sats, HDOP 1.1', '12 sats'), H('EKF', 1, '0.30', 'Max EKF variance ratio'), H('VIBE', 1, '9', 'X 4 Y 6 Z 9 m/s²')], 0)
     ];
+    vs[1].zones = ['Exposed to MANPADS 1 · 2.4 km, line of sight'];
     var grid = [];
     for (var r = 0; r < 6; r++) for (var c = 0; c < 6; c++)
       grid.push({ lat: 38.13 - r * 0.036, lon: 23.58 + c * 0.0455, windDir: 285 + r * 3, windKt: 10 + c * 2 + r, precip: (r < 2 && c < 3) ? 1.4 + r : 0 });
@@ -158,6 +159,38 @@ window.OpsDemo = (function () {
     return items;
   }
   function later(ms, msg) { setTimeout(function () { if (reply) reply(msg); }, ms); }
+  // ---- zones: the host keeps them in zones.json and computes reach from SRTM; the demo uses synthetic terrain
+  var dzones = [
+    { id: 'dz1', kind: 'nfz', shape: 'circle', name: 'Airfield CTR', lat: route[2][0] + 0.02, lon: route[2][1] - 0.03, radius: 2500, enforce: false },
+    { id: 'dz2', kind: 'threat', shape: 'circle', name: 'MANPADS 1', preset: 'manpads', lat: route[3][0] - 0.03, lon: route[3][1] + 0.01, radius: 5000, siteH: 250, effCeil: 3500, effFloor: 0, los: true }
+  ];
+  function dest(lat, lon, az, d) { var r = Math.PI / 180, dr = d / 6371000; return [lat + dr * Math.cos(az * r) / r, lon + dr * Math.sin(az * r) / r / Math.cos(lat * r)]; }
+  function seen(z, g0, la, lo, amsl) {
+    var tot = dist(z.lat, z.lon, la, lo); if (tot > z.radius) return false;
+    var h = amsl - g0; if (h < (z.effFloor || 0) || (z.effCeil > 0 && h > z.effCeil)) return false;
+    if (z.los === false) return true;
+    var z0 = g0 + (+z.siteH || 0), n = Math.max(2, Math.min(80, Math.ceil(tot / 80)));
+    for (var k = 1; k < n; k++) { var f = k / n; if (terrain(z.lat + (la - z.lat) * f, z.lon + (lo - z.lon) * f) > z0 + (amsl - z0) * f) return false; }
+    return true;
+  }
+  function zones(m) {
+    if (m.type === 'zonesGet') return later(40, { type: 'zonesData', zones: dzones, rev: 1, file: 'Documents\\Mission Planner\\OpsGCS\\zones.json' });
+    if (m.type === 'zonesSave') { dzones = JSON.parse(JSON.stringify(m.zones)); return later(40, { type: 'zonesData', zones: dzones, rev: 2, file: 'zones.json' }); }
+    if (m.type === 'zoneCoverage') {
+      var z = m.zone, g0 = terrain(z.lat, z.lon), rays = [], n = 120, step = Math.max(60, z.radius / 120), hit = 0, tot = 0;
+      for (var a = 0; a < n; a++) {
+        var az = a * 360 / n, segs = [], s0 = -1, s1 = -1;
+        for (var d = step; d <= z.radius; d += step) {
+          var p = dest(z.lat, z.lon, az, d), vis = seen(z, g0, p[0], p[1], terrain(p[0], p[1]) + m.against);
+          tot += d; if (vis) hit += d;
+          if (vis) { if (s0 < 0) s0 = d - step / 2; s1 = Math.min(z.radius, d + step / 2); } else if (s0 >= 0) { segs.push([s0, s1]); s0 = -1; }
+        }
+        if (s0 >= 0) segs.push([s0, s1]);
+        rays.push([az, segs]);
+      }
+      return later(300, { type: 'zoneCoverage', req: m.req, id: z.id, against: m.against, siteGround: g0, covered: hit / tot, terrainMissing: false, rays: rays });
+    }
+  }
   function plan(m) {
     if (m.type === 'planGet') {
       var v = state().vehicles.filter(function (x) { return x.key === (m.key || active); })[0];
@@ -167,17 +200,23 @@ window.OpsDemo = (function () {
       later(700, data);
       later(720, { type: 'planResult', op: 'read', ok: true, text: 'Read ' + data.items.length + ' items from ' + v.name });
     } else if (m.type === 'planProfile') {
-      var pr = profile(m); pr.homeTerrain = terrain(m.home.lat, m.home.lon); demoLos(pr, m); later(120, pr);
+      var pr = profile(m); pr.homeTerrain = terrain(m.home.lat, m.home.lon); demoLos(pr, m);
+      (m.threats || []).forEach(function (z) {
+        var g0 = terrain(z.lat, z.lon);
+        pr.profile.forEach(function (p) { if (p.lat != null && seen(z, g0, p.lat, p.lon, p.amsl)) (p.thr = p.thr || []).push(z.id); });
+      });
+      later(120, pr);
     } else if (m.type === 'planWrite') {
       var n = m.items.length;
       for (var j = 0; j <= 10; j++) later(j * 90, { type: 'planProgress', op: 'write', pct: j * 10, text: 'Uploading WP ' + Math.round(n * j / 10) });
-      later(1000, { type: 'planResult', op: 'write', ok: true, text: 'Mission written to ' + m.key + ': ' + n + ' items' });
+      later(1000, { type: 'planResult', op: 'write', ok: true, text: 'Mission written to ' + m.key + ': ' + n + ' items' + (m.fence ? '; fence written (' + m.fence.zones.length + ' zones)' + (m.fence.enable ? '; fence enabled' : '') : '') });
     }
   }
   return {
     start: function (f, r) { cb = f; reply = r; f(state()); setInterval(function () { f(state()); }, 250); },
     handle: function (m) {
       if (/^plan/.test(m.type)) return plan(m);
+      if (/^zone/.test(m.type)) return zones(m);
       if (/^link/.test(m.type)) return linkMsg(m);
       if (/^mission/.test(m.type)) return libMsg(m);
       if (m.type === 'layers') { if (m.viewshed != null) layers.viewshed = m.viewshed; if (m.weather != null) layers.weather = m.weather; if (m.source) layers.source = m.source; }

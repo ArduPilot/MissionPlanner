@@ -117,8 +117,28 @@ namespace MissionPlanner.OpsGCS
                     var list = await mav_mission.download(port, sysid, compid, MAVLink.MAV_MISSION_TYPE.MISSION,
                         (pct, text) => PostPlan(new JObject { ["type"] = "planProgress", ["op"] = "read", ["pct"] = pct, ["text"] = text }))
                         .ConfigureAwait(false);
-                    SendPlanData(row, list, "vehicle");
-                    PlanResult("read", true, "Read " + Math.Max(0, list.Count - 1) + " items from " + row.Name);
+                    // the fence comes along when the vehicle supports mission-protocol fences
+                    JArray fence = null;
+                    var fenceNote = "";
+                    if (SupportsFence(port, sysid, compid))
+                    {
+                        try
+                        {
+                            var fl = await mav_mission.download(port, sysid, compid, MAVLink.MAV_MISSION_TYPE.FENCE,
+                                (pct, text) => PostPlan(new JObject { ["type"] = "planProgress", ["op"] = "read", ["pct"] = pct, ["text"] = "Fence: " + text }))
+                                .ConfigureAwait(false);
+                            fence = FenceCodec.ToZones(fl);
+                            fenceNote = fence.Count > 0 ? " and " + fence.Count + " fence zones" : ", no fence";
+                        }
+                        catch (Exception fex)
+                        {
+                            log.Warn("OpsGCS fence read", fex);
+                            fenceNote = "; fence not read (" + (fex.InnerException ?? fex).Message + ")";
+                        }
+                    }
+
+                    SendPlanData(row, list, "vehicle", fence);
+                    PlanResult("read", true, "Read " + Math.Max(0, list.Count - 1) + " items" + fenceNote + " from " + row.Name);
                 }
                 catch (Exception ex)
                 {
@@ -132,7 +152,44 @@ namespace MissionPlanner.OpsGCS
             });
         }
 
-        private void SendPlanData(FleetRow row, System.Collections.Generic.IList<Locationwp> list, string source)
+        /// <summary>
+        /// Turns the uploaded fence on: FENCE_TYPE gets the polygon bit (and the max-altitude bit when a
+        /// ceiling is given), FENCE_ALT_MAX the ceiling, FENCE_ENABLE 1. The breach action (FENCE_ACTION)
+        /// is left as the vehicle has it. Returns a note for the result line.
+        /// </summary>
+        private static async Task<string> EnableFence(MAVLinkInterface port, uint sysid, byte compid, double? altMax)
+        {
+            var p = port.MAVlist[sysid, compid].param;
+            if (!p.ContainsKey("FENCE_ENABLE") || !p.ContainsKey("FENCE_TYPE"))
+                return "; fence NOT enabled: parameters not loaded on this vehicle";
+            var type = (int)p["FENCE_TYPE"].Value | 4;
+            if (altMax.HasValue && altMax.Value > 0 && p.ContainsKey("FENCE_ALT_MAX"))
+            {
+                type |= 1;
+                await port.setParamAsync(sysid, compid, "FENCE_ALT_MAX", altMax.Value).ConfigureAwait(false);
+            }
+
+            await port.setParamAsync(sysid, compid, "FENCE_TYPE", type).ConfigureAwait(false);
+            var ok = await port.setParamAsync(sysid, compid, "FENCE_ENABLE", 1).ConfigureAwait(false);
+            var action = p.ContainsKey("FENCE_ACTION") ? " · FENCE_ACTION " + p["FENCE_ACTION"].Value : "";
+            return ok
+                ? "; fence enabled (FENCE_TYPE " + type + (altMax.HasValue && altMax.Value > 0 ? ", ceiling " + altMax.Value + " m" : "") + action + ")"
+                : "; fence NOT enabled: FENCE_ENABLE was not accepted";
+        }
+
+        private static bool SupportsFence(MAVLinkInterface port, uint sysid, byte compid)
+        {
+            try
+            {
+                return (port.MAVlist[sysid, compid].cs.capabilities & (uint)MAVLink.MAV_PROTOCOL_CAPABILITY.MISSION_FENCE) > 0;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private void SendPlanData(FleetRow row, System.Collections.Generic.IList<Locationwp> list, string source, JArray fence = null)
         {
             JObject home;
             JArray items;
@@ -150,6 +207,8 @@ namespace MissionPlanner.OpsGCS
                 ["items"] = items,
                 ["defaults"] = PlanDefaults()
             };
+            if (fence != null)
+                msg["fence"] = fence;
             PostPlan(msg);
         }
 
@@ -225,6 +284,24 @@ namespace MissionPlanner.OpsGCS
                         reply["losAntenna"] = new JObject { ["lat"] = hl, ["lon"] = hn, ["amsl"] = Math.Round(gAmsl, 1), ["mast"] = mast, ["mhz"] = mhz, ["fresnel"] = fres };
                     }
 
+                    // anti-UAV threat zones the page wants checked against the route
+                    var threats = new System.Collections.Generic.List<Tuple<Zone, double>>();
+                    var thrIn = m["threats"] as JArray;
+                    if (thrIn != null)
+                    {
+                        foreach (var tz in thrIn.OfType<JObject>())
+                        {
+                            var z = ZoneStore.FromJson(tz);
+                            if (z == null || z.Kind != ZoneKind.Threat || !z.IsCircle)
+                                continue;
+                            var g = SiteGround(z);
+                            if (g.HasValue)
+                                threats.Add(Tuple.Create(z, g.Value));
+                            else
+                                reply["threatPending"] = "terrain at a threat site is still loading (SRTM)";
+                        }
+                    }
+
                     reply["profile"] = new JArray(prof.Profile.Select(p =>
                     {
                         var o = new JObject
@@ -240,6 +317,18 @@ namespace MissionPlanner.OpsGCS
                             if (r.State != LosState.Clear)
                                 o["losAt"] = new JArray(Math.Round(r.WorstLat, 6), Math.Round(r.WorstLon, 6));
                         }
+
+                        JArray thr = null;
+                        foreach (var t in threats)
+                        {
+                            if (Viewshed.DistanceM(t.Item1.Lat, t.Item1.Lon, p.Lat, p.Lon) > t.Item1.Radius)
+                                continue;
+                            if (ZoneGeo.Exposure(t.Item1, t.Item2, p.Lat, p.Lon, p.Amsl, terrain).Exposed)
+                                (thr ?? (thr = new JArray())).Add(t.Item1.Id);
+                        }
+
+                        if (thr != null)
+                            o["thr"] = thr;
 
                         return o;
                     }));
@@ -288,6 +377,34 @@ namespace MissionPlanner.OpsGCS
                 return;
             }
 
+            // fence: written after the mission when the page sends zones, or cleared on request
+            System.Collections.Generic.List<Locationwp> fenceList = null;
+            var fence = m["fence"] as JObject;
+            var fenceOn = false;
+            double? fenceAlt = null;
+            if (fence != null)
+            {
+                try
+                {
+                    fenceList = FenceCodec.Build(fence["zones"] as JArray);
+                }
+                catch (ArgumentException ex)
+                {
+                    PlanResult("write", false, "Not written: fence " + ex.Message);
+                    return;
+                }
+
+                if (fenceList.Count == 0 && fence.Value<bool?>("clear") != true)
+                    fenceList = null;
+                fenceOn = fence.Value<bool?>("enable") ?? false;
+                fenceAlt = fence.Value<double?>("altMax");
+                if (fenceList != null && !SupportsFence(row.Port, row.Mav.sysid, row.Mav.compid))
+                {
+                    PlanResult("write", false, "Not written: " + row.Name + " does not take mission-protocol fences (needs ArduPilot 4.0 or later)");
+                    return;
+                }
+            }
+
             if (m.Value<bool?>("override") == true)
                 _alerts.Add(row.Name, HealthLevel.Caution, "Mission written with failed checks overridden (" + _role + ")");
 
@@ -306,7 +423,31 @@ namespace MissionPlanner.OpsGCS
                         .ConfigureAwait(false);
                     MainV2.instance.BeginInvokeIfRequired(() =>
                         _alerts.Add(name, HealthLevel.Ok, "Mission written: " + (list.Count - 1) + " items"));
-                    PlanResult("write", true, "Mission written to " + name + ": " + (list.Count - 1) + " items");
+                    var fenceNote = "";
+                    if (fenceList != null)
+                    {
+                        try
+                        {
+                            await mav_mission.upload(port, sysid, compid, MAVLink.MAV_MISSION_TYPE.FENCE, fenceList,
+                                (pct, text) => PostPlan(new JObject { ["type"] = "planProgress", ["op"] = "write", ["pct"] = pct, ["text"] = "Fence: " + text }))
+                                .ConfigureAwait(false);
+                            fenceNote = fenceList.Count == 0 ? "; fence removed" : "; fence written (" + fenceList.Count + " items)";
+                            if (fenceList.Count > 0 && fenceOn)
+                                fenceNote += await EnableFence(port, sysid, compid, fenceAlt).ConfigureAwait(false);
+                            var fn = fenceNote;
+                            MainV2.instance.BeginInvokeIfRequired(() => _alerts.Add(name, HealthLevel.Ok, fn.TrimStart(';', ' ')));
+                        }
+                        catch (Exception fex)
+                        {
+                            log.Error("OpsGCS fence write", fex);
+                            var why = (fex.InnerException ?? fex).Message;
+                            MainV2.instance.BeginInvokeIfRequired(() => _alerts.Add(name, HealthLevel.Warning, "Fence write failed: " + why));
+                            PlanResult("write", false, "Mission written to " + name + ", but the fence failed: " + why);
+                            return;
+                        }
+                    }
+
+                    PlanResult("write", true, "Mission written to " + name + ": " + (list.Count - 1) + " items" + fenceNote);
                 }
                 catch (Exception ex)
                 {

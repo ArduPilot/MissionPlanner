@@ -750,6 +750,13 @@
       if (p.los === 0) g += '<rect x="' + x0 + '" y="' + T + '" width="' + w + '" height="' + (B - T) + '" fill="#E5484D" fill-opacity=".14"/>';
       g += '<rect x="' + x0 + '" y="' + (B - 6) + '" width="' + w + '" height="6" fill="#E5484D" fill-opacity="' + (p.los === 0 ? '.95' : '.45') + '"/>';
     });
+    // within reach of an anti-UAV threat zone (range, height band and line of sight): magenta strip on top
+    if (o.thr) prof.forEach(function (p, i) {
+      if (!i || !p.thr || !p.thr.length) return;
+      var x0 = x(prof[i - 1].d), w = Math.max(2, x(p.d) - x0);
+      g += '<rect x="' + x0 + '" y="' + T + '" width="' + w + '" height="' + (B - T) + '" fill="#E05BB5" fill-opacity=".12"/>';
+      g += '<rect x="' + x0 + '" y="' + T + '" width="' + w + '" height="6" fill="#E05BB5" fill-opacity=".95"/>';
+    });
     g += '<polyline points="' + prof.map(function (p) { return x(p.d).toFixed(1) + ',' + y(p.amsl).toFixed(1); }).join(' ') + '" fill="none" stroke="#E0A832" stroke-width="2.5"/>';
     (o.marks || []).forEach(function (w) {
       if (o.skipHome !== false && w.seq === 0 && o.marks.length && !o.showHome) return;
@@ -866,7 +873,7 @@
   map.on('mouseout', function () { if (XY.on && !XY.pin) xyCross(null); });
   map.on('move zoom viewreset resize', function () { if (XY.on && XY.pin) xyCross(map.latLngToContainerPoint(XY.pin)); });
   map.on('click', function (e) {
-    if (!XY.on || xyAdding()) return;
+    if (!XY.on || xyAdding() || (Ops.zones && Ops.zones.drawing())) return;
     XY.pin = e.latlng.wrap();
     xyPinRender();
   });

@@ -53,14 +53,15 @@
       i: P.items.map(function (it) { return [it.cmd, it.frame, r(it.lat), r(it.lon), r(it.alt), r(it.p1), r(it.p2), r(it.p3), r(it.p4)]; }) });
   }
   function save() {
-    Ops.store('opsgcs.plan', JSON.stringify({ name: P.name, items: P.items, home: P.home, baseline: P.baseline, baselineFrom: P.baselineFrom, repoId: P.repoId, savedSig: P.savedSig }));
+    Ops.store('opsgcs.plan', JSON.stringify({ name: P.name, items: P.items, home: P.home, baseline: P.baseline, baselineFrom: P.baselineFrom, repoId: P.repoId, savedSig: P.savedSig,
+      fence: Ops.zones ? Ops.zones.fenceGet() : [] }));
   }
   // The planner starts empty every time. The previous session's draft is kept aside so the mission
   // library can bring it back; nothing is seeded from the vehicle until the operator presses Read.
   function startEmpty() {
     try {
       var d = JSON.parse(Ops.store('opsgcs.plan') || 'null');
-      if (d && Array.isArray(d.items) && (d.items.length || d.home)) {
+      if (d && Array.isArray(d.items) && (d.items.length || d.home || (d.fence && d.fence.length))) {
         d.keptUtc = new Date().toISOString();
         Ops.store('opsgcs.plan.last', JSON.stringify(d));
       }
@@ -79,6 +80,7 @@
     P.baseline = d.baseline || null; P.baselineFrom = d.baselineFrom || '';
     P.repoId = d.repoId || null; P.savedSig = d.savedSig || null;
     P.sel = -1; P.homeSel = false;
+    if (Ops.zones) Ops.zones.fenceSet(d.fence || []);
     changed();
     if (Ops.planFit) Ops.planFit();
     Ops.toast('Last session restored: ' + P.name + '. Ctrl+Z undoes it.');
@@ -88,13 +90,18 @@
       p1: +it.p1 || 0, p2: +it.p2 || 0, p3: +it.p3 || 0, p4: +it.p4 || 0 };
   }
 
-  function snapshot() { return JSON.stringify({ items: P.items, home: P.home, sel: P.sel, name: P.name }); }
+  function snapshot() {
+    return JSON.stringify({ items: P.items, home: P.home, sel: P.sel, name: P.name,
+      fence: Ops.zones ? Ops.zones.fenceGet() : null, shared: Ops.zones ? Ops.zones.sharedGet() : null });
+  }
   function pushUndo() { P.undo.push(snapshot()); if (P.undo.length > 100) P.undo.shift(); }
   function undo() {
     var s = P.undo.pop();
     if (!s) { Ops.toast('Nothing to undo'); return; }
     var d = JSON.parse(s);
     P.items = d.items; P.home = d.home; P.sel = d.sel; P.name = d.name; P.homeSel = false;
+    if (Ops.zones && d.fence) Ops.zones.fenceSet(d.fence);
+    if (Ops.zones && d.shared) Ops.zones.sharedSet(d.shared, true);
     changed();
   }
 
@@ -114,7 +121,8 @@
       if (!P.home) { P.prof = null; P.profRev = P.rev; render(); return; }
       var id = ++P.reqId;
       P.reqRev[id] = P.rev;
-      send({ type: 'planProfile', id: id, home: P.home, items: P.items, los: { mast: +P.los.mast || 0, mhz: +P.los.mhz || 0, fresnel: !!P.los.fresnel } });
+      send({ type: 'planProfile', id: id, home: P.home, items: P.items, los: { mast: +P.los.mast || 0, mhz: +P.los.mhz || 0, fresnel: !!P.los.fresnel },
+        threats: Ops.zones ? Ops.zones.threats() : [] });
     }, 220);
   }
   var retry = { rev: -1, n: 0, timer: null };
@@ -125,7 +133,7 @@
     P.profN = (P.profN || 0) + 1;
     if (m.minClearance) P.defaults.minClearance = m.minClearance;
     // SRTM tiles download on first use: ask again until terrain is complete (up to about 30 s)
-    if ((m.pending || m.terrainMissing > 0) && P.profRev === P.rev) {
+    if ((m.pending || m.threatPending || m.terrainMissing > 0) && P.profRev === P.rev) {
       if (retry.rev !== P.rev) { retry.rev = P.rev; retry.n = 0; }
       if (retry.n++ < 10) { clearTimeout(retry.timer); retry.timer = setTimeout(function () { if (retry.rev === P.rev) requestProfile(); }, 3000); }
     }
@@ -149,6 +157,7 @@
     if (hadDraft) pushUndo();
     P.items = (m.items || []).map(normItem);
     P.home = m.home || P.home;
+    if (fromVehicle && m.fence && Ops.zones) Ops.zones.fenceSet(m.fence);
     P.sel = P.items.length ? 0 : -1;
     P.homeSel = false;
     P.loadedOnce = true;
@@ -191,7 +200,9 @@
       ['Altitude', alts.length ? Math.min.apply(null, alts) + '–' + Math.max.apply(null, alts) + ' m ' + Object.keys(frames).join('/') : '--'],
       ['Lowest clearance', c.lowest != null ? Math.round(c.lowest) + ' m above terrain' : '--', c.lowest != null && c.lowest < P.defaults.minClearance ? 'caution' : null],
       ['Vehicle now', (v.armed ? 'ARMED · ' : 'disarmed · ') + (v.mode || '?').toUpperCase(), v.armed ? 'caution' : null]];
-    if (c.overridden) facts.push(['Checks', 'Failed terrain checks overridden', 'caution']);
+    var fence = Ops.zones ? Ops.zones.writeFence() : null;
+    if (fence) facts.push(['Fence', fence.summary, fence.clear ? 'caution' : null]);
+    if (c.overridden) facts.push(['Checks', 'Failed checks overridden', 'caution']);
     var key = v.key, items = JSON.parse(JSON.stringify(P.items)), home = JSON.parse(JSON.stringify(P.home)), override = c.overridden;
     if (home.alt == null) home.alt = homeAmsl();
     Ops.confirmHold({
@@ -200,7 +211,7 @@
       onConfirm: function () {
         P.lastWriteSig = sig(); P.lastWriteVeh = v.name; P.lastWriteText = toWaypoints(); P.lastWriteItems = P.items.length;
         P.busy = { op: 'write', pct: 0, text: 'Starting' };
-        send({ type: 'planWrite', key: key, home: home, items: items, override: override });
+        send({ type: 'planWrite', key: key, home: home, items: items, override: override, fence: fence ? fence.msg : null });
         render();
       }
     });
@@ -331,6 +342,8 @@
         if (prof.totalM) add('ok', 'Route ' + Ops.fmtDist(prof.totalM));
       }
     }
+
+    if (Ops.zones) overridable += Ops.zones.checks(add, { prof: P.prof && P.profRev === P.rev && !P.prof.error ? P.prof : null, home: P.home, items: P.items, flown: flownPos, vehicle: v });
 
     if (navs.length) {
       var first = P.items[0], last = P.items[P.items.length - 1];
@@ -474,6 +487,7 @@
     renderStatus();
     renderButtons(c);
     if (MP.open) renderMissions();
+    if (Ops.zones) Ops.zones.render();
   }
 
   function badSeqs(c) {
@@ -767,7 +781,7 @@
     }
   }
   map.on('click', function (e) {
-    if (Ops.screen() !== 'PLAN' || !P.addMode) return;
+    if (Ops.screen() !== 'PLAN' || !P.addMode || (Ops.zones && Ops.zones.drawing())) return;
     addAt(e.latlng);
   });
 
@@ -778,7 +792,7 @@
     var prof = P.prof && !P.prof.error ? P.prof : null; // keep showing the last one while a new one is computed
     Ops.profileSvg($('p-profile'), prof ? prof.profile : [], {
       marks: prof ? prof.wpMarks : [], legs: prof ? prof.legs : null, minClearance: P.defaults.minClearance,
-      selSeq: P.homeSel ? 0 : P.sel + 1, badSeq: badSeqs(c), labels: true, los: true,
+      selSeq: P.homeSel ? 0 : P.sel + 1, badSeq: badSeqs(c), labels: true, los: true, thr: true,
       empty: P.home ? 'Add waypoints to see planned altitude against terrain.' : 'Set home and add waypoints to see the altitude profile.'
     });
     $('p-prof-status').textContent = !P.home || !P.items.length ? '' : fresh ? (P.prof.terrainMissing ? 'terrain data incomplete' : 'terrain: SRTM') : 'updating…';
@@ -1080,6 +1094,9 @@
   }
   Ops.planFit = fit;
   Ops.planAddMode = function () { return !!P.addMode; };
+  Ops.planPushUndo = pushUndo;
+  Ops.planChanged = function (keepProfile) { changed(keepProfile); };
+  Ops.planMeta = function () { return { home: P.home, items: P.items, defaults: P.defaults, flown: flownPos, prof: P.prof && P.profRev === P.rev ? P.prof : null }; };
   /** Adds a waypoint or a target (DO_SET_ROI on the ground) after the selected item; used by the coordinate cursor. */
   Ops.planAddPoint = function (lat, lon, kind) {
     if (!P.home) {

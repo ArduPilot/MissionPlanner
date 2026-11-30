@@ -126,7 +126,11 @@ namespace MissionPlanner.OpsGCS
 
             var vehicles = new JArray();
             foreach (var r in rows)
-                vehicles.Add(VehicleJson(r));
+            {
+                var vj = VehicleJson(r);
+                ZoneJson(r, vj);
+                vehicles.Add(vj);
+            }
             st["vehicles"] = vehicles;
             st["links"] = LinksJson(rows);
 
@@ -480,7 +484,7 @@ namespace MissionPlanner.OpsGCS
                     break;
 
                 default:
-                    if (!HandleLinkMessage(type, m) && !HandleMissionMessage(type, m))
+                    if (!HandleLinkMessage(type, m) && !HandleMissionMessage(type, m) && !HandleZoneMessage(type, m))
                         HandlePlanMessage(type, m);
                     break;
             }

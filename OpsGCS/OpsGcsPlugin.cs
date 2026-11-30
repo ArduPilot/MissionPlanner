@@ -772,6 +772,7 @@ namespace MissionPlanner.OpsGCS
                         _alerts.ObserveMessage(r.Name, cs.messageHigh,
                             (int)cs.messageHighSeverity <= (int)MAVLink.MAV_SEVERITY.CRITICAL);
                 }
+                ZonesObserve(rows);
                 var activeRow = rows.FirstOrDefault(r => r.Active);
                 if (activeRow != null)
                 {

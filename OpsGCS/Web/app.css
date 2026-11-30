@@ -436,3 +436,68 @@ button,select{font:inherit;color:inherit}
 .planbar .pb-status{flex:1 1 80px;max-width:none;min-width:0}
 .planbar .spacer{flex:0 0 0}
 .pb-title{width:200px}
+
+/* ---------------------------------------------------------------- zones: fence, no-fly, threats */
+.i-pane[hidden],.z-only[hidden],.z-pane[hidden],.z-menu[hidden],.z-drawbar[hidden],.zonehits[hidden]{display:none!important}
+.ptabs{display:flex;border-bottom:1px solid var(--border)}
+.ptabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:11px 8px 9px;color:var(--muted);font:700 12px Inter,sans-serif;letter-spacing:.08em;cursor:pointer}
+.ptabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.ptabs button:hover{color:var(--text)}
+.z-pane{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.z-list{flex:1;overflow:auto;min-height:0;padding-bottom:6px}
+.z-grp{padding:6px 0 2px}
+.z-gh{padding:8px 14px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.z-row{display:grid;grid-template-columns:14px 1fr auto;gap:2px 8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:6px 14px 6px 11px;color:var(--text);cursor:pointer}
+.z-row:hover{background:var(--raised)}
+.z-row.sel{background:var(--raised2);border-left-color:var(--accent)}
+.z-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z-det{font-size:11px;color:var(--muted);white-space:nowrap}
+.z-st{grid-column:2/-1;font-size:11px;color:var(--soft)}
+.z-st.bad{color:var(--warning)}.z-st.warn{color:#E05BB5}
+.z-empty{padding:2px 14px 8px;color:var(--muted);font-size:12px}
+.zsw{width:12px;height:12px;border-radius:2px;border:2px solid}
+.zsw.k-fence-in{border-color:#4FA3F7;border-style:dashed}
+.zsw.k-fence-out{border-color:#F0883E;background:#F0883E33}
+.zsw.k-fence-return{border-color:#4FA3F7;border-radius:50%}
+.zsw.k-nfz{border-color:#E5484D;background:#E5484D44}
+.zsw.k-threat{border-color:#E05BB5;border-radius:50%;border-style:dotted}
+.z-actions{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border)}
+.z-actions .pbtn{flex:1;padding:0 8px}
+.z-menu{position:absolute;z-index:30;min-width:230px;background:var(--raised);border:1px solid var(--border);border-radius:4px;padding:4px;box-shadow:0 8px 24px #0008}
+.z-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:3px;padding:8px 10px;color:var(--text);font:13px Inter,sans-serif;cursor:pointer}
+.z-menu button:hover{background:var(--raised2)}
+.z-note{padding:6px 10px 4px;color:var(--muted);font-size:11px;line-height:1.35}
+.z-drawbar{margin:0 10px 10px;padding:10px 12px;background:var(--raised);border:1px solid var(--accent);border-radius:4px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.4}
+.z-drawbar span{color:var(--soft)}
+.z-drawbar .row{display:flex;gap:8px}
+.z-drawbar .pbtn{height:32px;flex:1}
+.z-edbtns{grid-column:1/-1;display:flex;gap:8px}
+.z-ed{border-bottom:1px solid var(--border);margin-bottom:4px}
+.z-edbtns .pbtn{flex:1;height:34px}
+.pbtn.danger{color:#F2A3A5;border-color:#5A2A2E}
+.pbtn.danger:hover{background:#3A1C20}
+.mapwrap.z-drawing .leaflet-container{cursor:crosshair}
+/* while drawing a zone every click goes to the map, even on top of waypoints, vehicles or other zones */
+.mapwrap.z-drawing .leaflet-marker-pane *,.mapwrap.z-drawing .leaflet-tooltip-pane *,.mapwrap.z-drawing .leaflet-zoneHandles-pane *,
+.mapwrap.z-drawing .leaflet-interactive,.mapwrap.z-drawing canvas{pointer-events:none!important}
+.ztip{background:#0B1017D9;border:0;box-shadow:none;color:var(--text);font:600 11px Inter,sans-serif;padding:2px 6px;border-radius:3px}
+.ztip:before{display:none}
+.ztip.k-nfz{color:#F2A3A5}.ztip.k-threat{color:#F0A8DA}.ztip.k-fence-in{color:#9CCBFB}.ztip.k-fence-out{color:#F6B582}
+.ztip.bad{background:#5A1C20E6;color:#fff}.ztip.warn{background:#4A1A3CE6;color:#fff}
+.ztip.sel{outline:1px solid var(--accent)}
+.zh{position:absolute;box-sizing:border-box;background:#0B1017;border:2px solid var(--accent)}
+.zh.v{width:12px;height:12px;margin:-6px 0 0 -6px}
+.zh.m{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;border-width:1.5px;opacity:.85}
+.zh.c{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%}
+.zh.r{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent)}
+.zret{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#0B1017;border:2px solid #4FA3F7;color:#9CCBFB;font:700 11px/16px Inter,sans-serif;text-align:center}
+.zcov{padding-left:24px}
+.zcov.off{display:none}
+.zcov .toggle{min-height:38px}
+.zcov-alt{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:600;margin:2px 0 6px 46px;white-space:nowrap}
+.zcov-alt input{width:64px;height:26px;background:var(--deep);border:1px solid var(--border);border-radius:3px;color:var(--text);padding:0 6px}
+.legend .z-leg{display:none}
+.legend.zn .z-leg{display:inline}
+.sw.zin{border:1.5px dashed #4FA3F7;height:10px}.sw.zout{background:#E5484D55;border:1.5px solid #E5484D;height:10px}.sw.zthr{background:#E05BB566;height:10px}
+.key-thr{background:#E05BB5}
+.zonehits{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:530;background:#3A1220F0;border:1px solid var(--warning);color:#fff;padding:8px 14px;border-radius:4px;font-weight:600;font-size:13px;line-height:1.5;max-width:60%}
