@@ -2216,7 +2216,7 @@ namespace MissionPlanner.ArduPilot.Mavlink
                     // only ack's
                     if (ftphead.opcode != FTPOpcode.kRspAck)
                         return true;
-                    if ((payload.offset - destoffset) >= size)
+                    if ((payload.offset - destoffset) + payload.data.Length >= size)
                     {
                         timeout.Complete = true;
                         return true;
