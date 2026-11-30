@@ -38,7 +38,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
 
         static nmea nmea = new nmea();
 
-        private string activeSeptentrioPort = null;
+        private string septentrioRtcmPorts = null;
 
         static DroneCAN.DroneCAN can = new DroneCAN.DroneCAN();
         // background thread
@@ -307,7 +307,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             {
                 threadrun = false;
                 comPort.Close();
-                activeSeptentrioPort = null;
+                septentrioRtcmPorts = null;
                 BUT_connect.Text = Strings.Connect;
                 chk_sendgga.Enabled = true;
                 try
@@ -590,7 +590,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
 
             try
             {
-                activeSeptentrioPort = await Utilities.Septentrio.ConfigureBaseReceiver(comPort);
+                septentrioRtcmPorts = await Utilities.Septentrio.ConfigureBaseReceiver(comPort);
                 await UpdateSeptentrioBasePosition();
                 await UpdateSeptentrioRTCMSettings();
 
@@ -1606,7 +1606,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
                     break;
             }
 
-            await Utilities.Septentrio.SetEnabledRTCM(comPort, level, signals, activeSeptentrioPort);
+            await Utilities.Septentrio.SetEnabledRTCM(comPort, level, signals, septentrioRtcmPorts);
 
             Settings.Instance["SerialInjectGPS_SeptentrioGPS"] = chk_septentriogps.Checked.ToString();
             Settings.Instance["SerialInjectGPS_SeptentrioGLONASS"] = chk_septentrioglonass.Checked.ToString();

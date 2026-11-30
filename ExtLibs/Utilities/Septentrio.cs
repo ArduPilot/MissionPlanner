@@ -79,8 +79,9 @@ namespace MissionPlanner.Utilities
 
         /// <summary>
         /// Configure the receiver connected on `receiverPort` as a base station.
+        /// RTCMv3 is output on the detected port (plain RTCMv3), and appended on the other default ports so their existing streams are kept.
         /// </summary>
-        /// <returns>The detected active port name or the default port string if auto-detection falls back.</returns>
+        /// <returns>All the ports that now output RTCMv3 (the detected port plus the other default ports, or the default port string if auto-detection falls back).</returns>
         /// <exception cref="FailedAckException" />
         /// <exception cref="IOException" />
         public static async Task<string> ConfigureBaseReceiver(ICommsSerial receiverPort)
@@ -92,15 +93,30 @@ namespace MissionPlanner.Utilities
             receiverPort.WriteTimeout = 200;
 
             string targetPorts = await ConfigureBaudAndDetectPort(receiverPort);
-            log.Info($"Target Septentrio port(s): {targetPorts}");
 
-            // Output RTCMv3 only on a detected port
-            // On fallback the connected port is unknown, so append RTCMv3 to keep other ports' streams
-            string rtcmOutput = targetPorts == DefaultPorts ? "+RTCMv3" : "RTCMv3";
+            log.Info(targetPorts == DefaultPorts
+                ? "Septentrio port not detected, falling back to the default ports"
+                : $"Detected Septentrio port: {targetPorts}");
 
             await SendAck(receiverPort, "setPVTMode,Static,All,Auto\n");
-            await SendAck(receiverPort, $"setDataInOut,{targetPorts},Auto,{rtcmOutput}\n");
 
+            // On fallback the connected port is unknown, so RTCMv3 is appended on every default port
+            string appendPorts = DefaultPorts;
+
+            if (targetPorts != DefaultPorts)
+            {
+                // Plain RTCMv3 on the detected port, so leftover SBF/NMEA streams stop using the link
+                await SendAck(receiverPort, $"setDataInOut,{targetPorts},Auto,RTCMv3\n");
+                // The other default ports keep their streams and gain RTCMv3, e.g. a telemetry radio on COM2
+                string detected = targetPorts;
+                appendPorts = string.Join("+", Array.FindAll(DefaultPorts.Split('+'), port => !port.Equals(detected, StringComparison.OrdinalIgnoreCase)));
+                targetPorts = detected + "+" + appendPorts;
+            }
+
+            await SendAck(receiverPort, $"setDataInOut,{appendPorts},Auto,+RTCMv3\n");
+            log.Info($"Septentrio RTCMv3 output enabled on: {targetPorts}");
+
+            // Every port that now outputs RTCMv3, so SetEnabledRTCM configures the same set
             return targetPorts;
         }
 
@@ -256,8 +272,8 @@ namespace MissionPlanner.Utilities
                             buffer.Remove(0, buffer.Length - 32);
                         }
 
-                        // Match a connection descriptor (e.g., COM1, USB1, IP10, IPS1, or BT01) at the start of a line, followed by '>'
-                        var match = Regex.Match(buffer.ToString(), @"(?:^|[\r\n])\s*\b([A-Z]{2,4}\d{1,2})>", RegexOptions.IgnoreCase);
+                        // Match a connection descriptor (e.g., COM1, USB1, IP10, IPS1, or BT01) on a new line, followed by '>'
+                        var match = Regex.Match(buffer.ToString(), @"[\r\n]\s*\b([A-Z]{2,4}\d{1,2})>", RegexOptions.IgnoreCase);
                         if (match.Success)
                         {
                             return match.Groups[1].Value;
