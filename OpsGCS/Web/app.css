@@ -501,3 +501,21 @@ button,select{font:inherit;color:inherit}
 .sw.zin{border:1.5px dashed #4FA3F7;height:10px}.sw.zout{background:#E5484D55;border:1.5px solid #E5484D;height:10px}.sw.zthr{background:#E05BB566;height:10px}
 .key-thr{background:#E05BB5}
 .zonehits{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:530;background:#3A1220F0;border:1px solid var(--warning);color:#fff;padding:8px 14px;border-radius:4px;font-weight:600;font-size:13px;line-height:1.5;max-width:60%}
+
+/* KML import */
+.z-imp-row{padding:0 14px 10px;display:flex}
+.z-imp-row .pbtn{flex:1}
+.zi-head{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+.zi-list{grid-column:1/-1;display:flex;flex-direction:column;max-height:46vh;overflow:auto;border:1px solid var(--border);border-radius:4px}
+.zi-row{display:grid;grid-template-columns:18px 1fr 132px;gap:2px 8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--border)}
+.zi-row:last-child{border-bottom:0}
+.zi-row.off .zi-name{color:var(--muted)}
+.zi-row input[type=checkbox]{height:auto;margin:0}
+.zi-name{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.zi-row select{height:28px;font-size:12px}
+.zi-det{grid-column:2/-1;font-size:11px;color:var(--muted);line-height:1.35}
+.zi-det .w{color:var(--warning)}
+.zi-sum{grid-column:1/-1;font-size:12px;color:var(--soft);line-height:1.4}
+.zi-sum .w{color:var(--warning)}
+.mapwrap.z-dropping:after{content:'Drop a KML or KMZ file to import zones';position:absolute;inset:12px;z-index:900;display:flex;align-items:center;justify-content:center;
+  border:2px dashed var(--accent);border-radius:8px;background:#0B1017B3;color:var(--text);font:600 15px Inter,sans-serif;pointer-events:none}

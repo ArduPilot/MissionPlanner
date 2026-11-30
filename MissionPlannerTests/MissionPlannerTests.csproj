@@ -31,6 +31,8 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <!-- ZipArchive, for the KMZ import tests -->
+    <Reference Include="System.IO.Compression" />
     <Reference Update="System">
       <HintPath>..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.dll</HintPath>
     </Reference>

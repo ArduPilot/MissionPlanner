@@ -150,6 +150,7 @@
   // ---------------------------------------------------------------- drawing
   function startDraw(kind, shape, presetId) {
     cancelDraw(true);
+    if (Z.imp) closeImport();
     Z.draw = { kind: kind, shape: shape, preset: presetId, pts: [], center: null, mouse: null };
     setTab('zones');
     map.doubleClickZoom.disable();
@@ -485,7 +486,7 @@
     document.querySelectorAll('.i-pane').forEach(function (el) { el.hidden = t !== 'items'; });
     document.querySelectorAll('.z-only').forEach(function (el) { el.hidden = t !== 'zones'; });
     $('z-pane').hidden = t !== 'zones';
-    if (t !== 'zones') { cancelDraw(true); menu(null); }
+    if (t !== 'zones') { cancelDraw(true); menu(null); if (Z.imp) { Z.imp = null; lyrImp.clearLayers(); impSig = ''; } }
     Ops.store('opsgcs.plan.tab', t);
     mapSig = ''; covSig = '';
     render();
@@ -580,6 +581,7 @@
       (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' autocomplete="off"></label>';
   }
   function renderEditor() {
+    if (Z.imp) { renderImport(); return; }
     var ed = $('z-editor'), z = Z.sel ? byId(Z.sel) : null;
     var key = JSON.stringify([z, Z.opt, z && z.kind === 'threat' ? Z.cov.cache[covKey(z)] : null]);
     if (key === edSig && ed.contains(document.activeElement)) return;
@@ -659,6 +661,12 @@
       Ops.toast(z.name + ' deleted. Ctrl+Z restores it.');
     };
   }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !Z.imp || Z.draw) return;
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+    closeImport();
+  });
   function saveOpt() { Ops.store('opsgcs.fence.opt', JSON.stringify(Z.opt)); edSig = ''; }
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Delete' || !Z.sel || Z.tab !== 'zones' || Ops.screen() !== 'PLAN') return;
@@ -690,6 +698,227 @@
   };
   $('zcov-alt').onkeydown = function (e) { if (e.key === 'Enter') this.blur(); };
 
+  // ---------------------------------------------------------------- KML / KMZ import
+  // The host parses the file (KMZ is a zip) and returns shapes; the page decides what each becomes.
+  var IMP_KINDS = {
+    polygon: ['nfz', 'fence-in', 'fence-out'],
+    circle: ['nfz', 'fence-in', 'fence-out', 'threat'],
+    point: ['threat', 'fence-return']
+  };
+  var IMP_AS = [['nfz', 'No-fly zones (shared)'], ['fence-in', 'Fence keep-in (this mission)'], ['fence-out', 'Fence keep-out (this mission)'], ['threat', 'Threats (shared)']];
+  var IMP_LBL = { nfz: 'No-fly', 'fence-in': 'Keep-in', 'fence-out': 'Keep-out', threat: 'Threat', 'fence-return': 'Return point' };
+  var FENCE_SOFT_MAX = 100; // corners; vehicle fence storage varies by board and firmware
+
+  function geoSig(z) {
+    var r = function (v) { return Math.round(v * 1e6); };
+    if (z.shape === 'polygon') return 'p' + z.points.map(function (p) { return r(p[0]) + ',' + r(p[1]); }).join(';');
+    if (z.shape === 'circle') return 'c' + r(z.lat) + ',' + r(z.lon) + ',' + Math.round(z.radius);
+    return 'x' + r(z.lat) + ',' + r(z.lon);
+  }
+  function impAllowed(it, kind) { return IMP_KINDS[it.shape].indexOf(kind) >= 0; }
+  function impDefault(it, as) { return impAllowed(it, as) ? as : IMP_KINDS[it.shape][0]; }
+
+  function openImport(m) {
+    var have = {};
+    all().forEach(function (z) {
+      have[geoSig(z)] = true;
+      if (z.shape !== 'polygon') have[geoSig({ shape: 'point', lat: z.lat, lon: z.lon })] = true; // a point imported earlier became a threat circle
+    });
+    var as = Z.impAs || 'nfz';
+    Z.imp = {
+      file: m.file, title: m.title, skipped: m.skipped || [], warnings: m.warnings || [], preset: Z.impPreset || 'custom',
+      items: (m.items || []).map(function (it, i) {
+        var dup = !!have[geoSig(it)];
+        return { i: i, src: it, on: !dup, dup: dup, kind: impDefault(it, as) };
+      })
+    };
+    cancelDraw(true); menu(null);
+    Z.sel = null;
+    if (Z.tab !== 'zones') setTab('zones');
+    edSig = ''; impSig = '';
+    render();
+    fitImport();
+  }
+  function closeImport() { Z.imp = null; edSig = ''; impSig = ''; lyrImp.clearLayers(); render(); }
+  function fitImport(only) {
+    var b = null;
+    Z.imp.items.forEach(function (x) {
+      if (only != null && x.i !== only) return;
+      var bb = x.src.shape === 'point' ? L.latLngBounds([x.src.lat, x.src.lon], [x.src.lat, x.src.lon]) : bounds(x.src);
+      b = b ? b.extend(bb) : bb;
+    });
+    if (b) map.fitBounds(b.pad(0.25), { maxZoom: 16 });
+  }
+
+  Ops.on('zonesImportResult', function (m) {
+    if (!m.ok) { Ops.toast(m.text || 'Import failed', 8000); return; }
+    if (!(m.items || []).length) {
+      Ops.toast('Nothing to import from ' + m.file + (m.skipped && m.skipped.length ? ': ' + m.skipped.join(', ') : '') +
+        (m.warnings && m.warnings.length ? '. ' + m.warnings.join(' ') : ''), 8000);
+      return;
+    }
+    openImport(m);
+  });
+
+  var lyrImp = L.layerGroup().addTo(map), impSig = '';
+  function renderImpMap() {
+    var s = Z.imp ? JSON.stringify([Z.imp.file, Z.imp.items.map(function (x) { return [x.on, x.kind]; }), Z.imp.preset]) : '';
+    if (s === impSig) return;
+    impSig = s;
+    lyrImp.clearLayers();
+    if (!Z.imp) return;
+    Z.imp.items.forEach(function (x) {
+      var it = x.src, c = x.on ? COL[x.kind] : '#8A96A8', o = { pane: 'zonePane', renderer: cv, color: c, weight: 2, dashArray: '6 5', opacity: x.on ? .95 : .5, fillColor: c, fillOpacity: x.on ? .1 : 0, interactive: true };
+      var sh;
+      if (it.shape === 'polygon') sh = L.polygon(it.holes ? [it.points].concat(it.holes) : it.points, o);
+      else if (it.shape === 'circle') sh = L.circle([it.lat, it.lon], Object.assign({ radius: it.radius }, o));
+      else if (x.kind === 'threat') sh = L.circle([it.lat, it.lon], Object.assign({ radius: preset(Z.imp.preset).range }, o));
+      else sh = L.circleMarker([it.lat, it.lon], Object.assign({ radius: 6 }, o));
+      sh.bindTooltip(esc(it.name), { permanent: true, direction: 'center', className: 'ztip k-' + x.kind, interactive: false }).addTo(lyrImp);
+      sh.on('click', function (e) { L.DomEvent.stopPropagation(e); x.on = !x.on; edSig = ''; render(); });
+    });
+  }
+
+  function impDetail(x) {
+    var it = x.src, d = [], w = [];
+    if (it.folder) d.push(it.folder);
+    if (it.shape === 'polygon') d.push(it.points.length + ' corners · ' + (area(it) / 1e6).toFixed(area(it) < 1e7 ? 2 : 1) + ' km²');
+    else if (it.shape === 'circle') d.push('circle r ' + Ops.fmtDist(it.radius));
+    else d.push(x.kind === 'threat' ? 'point → range ' + Ops.fmtDist(preset(Z.imp.preset).range) : 'point');
+    if (it.floor != null || it.ceiling != null) d.push(band(it));
+    (it.notes || []).forEach(function (n) { d.push(n); });
+    if (x.dup) w.push('already in the zones');
+    if (it.selfX) w.push('edges cross each other: fix it in the source' + (x.kind.indexOf('fence') === 0 ? '; the vehicle may reject the fence' : ''));
+    if (it.holes && it.holes.length) {
+      if (x.kind === 'fence-in') d.push(it.holes.length + ' hole' + (it.holes.length > 1 ? 's' : '') + ' → keep-out zone' + (it.holes.length > 1 ? 's' : ''));
+      else if (x.kind !== 'threat') w.push(it.holes.length + ' hole' + (it.holes.length > 1 ? 's' : '') + ' ignored: the zone is treated as solid');
+    }
+    if ((it.floor != null || it.ceiling != null) && x.kind.indexOf('fence') === 0) w.push('altitude band ignored: the vehicle fence is 2-D');
+    if ((it.floor != null || it.ceiling != null) && x.kind === 'threat') w.push('altitude band ignored: set the threat\'s engagement heights');
+    return esc(d.join(' · ')) + (w.length ? ' · <span class="w">' + esc(w.join(' · ')) + '</span>' : '');
+  }
+
+  function renderImport() {
+    var ed = $('z-editor'), I = Z.imp;
+    var key = JSON.stringify(['imp', I.file, I.items.map(function (x) { return [x.on, x.kind]; }), I.preset]);
+    if (key === edSig && ed.contains(document.activeElement)) return;
+    edSig = key;
+    $('z-ed-title').textContent = 'IMPORT · ' + (I.file || 'KML').toUpperCase();
+    var on = I.items.filter(function (x) { return x.on; });
+    var anyThreat = I.items.some(function (x) { return x.kind === 'threat'; });
+    var fenceCorners = Z.fence.reduce(function (a, z) { return a + (z.shape === 'polygon' ? z.points.length : z.shape === 'circle' ? 1 : 0); }, 0) +
+      on.reduce(function (a, x) {
+        if (x.kind !== 'fence-in' && x.kind !== 'fence-out') return a;
+        var n = x.src.shape === 'polygon' ? x.src.points.length : 1;
+        if (x.kind === 'fence-in' && x.src.holes) x.src.holes.forEach(function (hh) { n += hh.length; });
+        return a + n;
+      }, 0);
+    var h = '<div class="zi-head"><label class="full">IMPORT ALL AS<select id="zi-as">' +
+      IMP_AS.map(function (a) { return '<option value="' + a[0] + '"' + (a[0] === (Z.impAs || 'nfz') ? ' selected' : '') + '>' + esc(a[1]) + '</option>'; }).join('') + '</select></label>' +
+      (anyThreat ? '<label class="full">THREAT TYPE (points use its range)<select id="zi-preset">' + PRESETS.map(function (p) {
+        return '<option value="' + p.id + '"' + (p.id === I.preset ? ' selected' : '') + '>' + esc(p.n + ' · ' + Ops.fmtDist(p.range)) + '</option>';
+      }).join('') + '</select></label>' : '') + '</div>';
+    h += '<div class="zi-list">' + I.items.map(function (x) {
+      var it = x.src;
+      return '<div class="zi-row' + (x.on ? '' : ' off') + '" data-i="' + x.i + '"><input type="checkbox" data-on="' + x.i + '"' + (x.on ? ' checked' : '') + ' aria-label="Import ' + esc(it.name) + '">' +
+        '<span class="zi-name" data-zoom="' + x.i + '" title="Show on map">' + esc(it.name) + '</span>' +
+        '<select data-kind="' + x.i + '">' + IMP_KINDS[it.shape].map(function (k) { return '<option value="' + k + '"' + (k === x.kind ? ' selected' : '') + '>' + IMP_LBL[k] + '</option>'; }).join('') + '</select>' +
+        '<div class="zi-det">' + impDetail(x) + '</div></div>';
+    }).join('') + '</div>';
+    var sum = [], warn = [];
+    sum.push(on.length + ' of ' + I.items.length + ' shape' + (I.items.length > 1 ? 's' : '') + ' selected');
+    if (I.skipped.length) sum.push('not importable: ' + I.skipped.join(', '));
+    I.warnings.forEach(function (w) { warn.push(w); });
+    if (fenceCorners > FENCE_SOFT_MAX) warn.push('The fence would have ' + fenceCorners + ' corners. Vehicle fence storage is limited (often around ' + FENCE_SOFT_MAX + '): the write may be refused. Simplify the polygons in the source.');
+    if (on.filter(function (x) { return x.kind === 'fence-return'; }).length > 1) warn.push('A fence has one return point: only the last selected one is kept.');
+    if (on.some(function (x) { return x.kind === 'threat'; })) warn.push('Threat ranges and heights are notional until you set them from the intelligence picture.');
+    h += '<div class="zi-sum">' + esc(sum.join(' · ')) + (warn.length ? '<br><span class="w">' + warn.map(esc).join('<br>') + '</span>' : '') + '</div>';
+    h += '<div class="row z-edbtns"><button class="pbtn primary" id="zi-go"' + (on.length ? '' : ' disabled') + '>Import ' + on.length + '</button><button class="pbtn" id="zi-cancel">Cancel</button></div>' +
+      '<div class="hint">Click a shape on the map or its tick box to leave it out. Shared kinds go into ' + esc(Z.file || 'zones.json') + ' for every mission; fence kinds stay with this mission.</div>';
+    ed.innerHTML = h;
+    $('zi-as').onchange = function () {
+      Z.impAs = this.value;
+      I.items.forEach(function (x) { x.kind = impDefault(x.src, Z.impAs); });
+      edSig = ''; render();
+    };
+    if ($('zi-preset')) $('zi-preset').onchange = function () { I.preset = Z.impPreset = this.value; edSig = ''; render(); };
+    ed.querySelectorAll('[data-on]').forEach(function (el) {
+      el.onchange = function () { I.items[+el.dataset.on].on = el.checked; edSig = ''; render(); };
+    });
+    ed.querySelectorAll('[data-kind]').forEach(function (el) {
+      el.onchange = function () { I.items[+el.dataset.kind].kind = el.value; edSig = ''; render(); };
+    });
+    ed.querySelectorAll('[data-zoom]').forEach(function (el) { el.onclick = function () { fitImport(+el.dataset.zoom); }; });
+    $('zi-go').onclick = doImport;
+    $('zi-cancel').onclick = function () { closeImport(); Ops.toast('Import cancelled'); };
+  }
+
+  function doImport() {
+    var I = Z.imp, made = [], p = preset(I.preset), nShared = 0, nFence = 0;
+    I.items.filter(function (x) { return x.on; }).forEach(function (x) {
+      var it = x.src, z = { id: uid(), kind: x.kind, name: it.name };
+      if (x.kind === 'fence-return') { z.shape = 'point'; z.lat = it.lat; z.lon = it.lon; }
+      else if (it.shape === 'polygon') { z.shape = 'polygon'; z.points = it.points.map(function (q) { return [q[0], q[1]]; }); }
+      else { z.shape = 'circle'; z.lat = it.lat; z.lon = it.lon; z.radius = it.shape === 'circle' ? Math.max(20, Math.round(it.radius)) : p.range; }
+      if (x.kind === 'nfz') { z.floor = it.floor != null ? it.floor : null; z.ceiling = it.ceiling != null ? it.ceiling : null; z.enforce = false; }
+      if (x.kind === 'threat') { z.preset = p.id; z.siteH = 2; z.effCeil = p.ceil; z.effFloor = 0; z.los = true; z.notes = 'Imported from ' + I.file; }
+      made.push(z);
+      if (x.kind === 'fence-in' && it.holes) it.holes.forEach(function (hole, k) {
+        made.push({ id: uid(), kind: 'fence-out', shape: 'polygon', name: it.name + ' hole ' + (k + 1), points: hole.map(function (q) { return [q[0], q[1]]; }) });
+      });
+    });
+    var ret = made.filter(function (z) { return z.kind === 'fence-return'; });
+    if (ret.length > 1) made = made.filter(function (z) { return z.kind !== 'fence-return' || z === ret[ret.length - 1]; });
+    var file = I.file;
+    Z.imp = null; impSig = ''; lyrImp.clearLayers(); edSig = '';
+    edit(function () {
+      if (ret.length) Z.fence = Z.fence.filter(function (z) { return z.kind !== 'fence-return'; });
+      made.forEach(function (z) { if (isShared(z)) { Z.shared.push(z); nShared++; } else { Z.fence.push(z); nFence++; } });
+      Z.sel = null;
+    });
+    var b = null;
+    made.forEach(function (z) { b = b ? b.extend(bounds(z)) : bounds(z); });
+    if (b) map.fitBounds(b.pad(0.2), { maxZoom: 16 });
+    Ops.toast('Imported ' + made.length + ' zone' + (made.length > 1 ? 's' : '') + ' from ' + file +
+      (nShared ? ' · ' + nShared + ' shared' : '') + (nFence ? ' · ' + nFence + ' in this mission\'s fence' : '') + '. Ctrl+Z undoes it.', 5000);
+  }
+
+  $('z-import').onclick = function () { menu(null); send({ type: 'zonesImport' }); };
+
+  // drop a .kml/.kmz anywhere on the page while in PLAN; WebView2 would otherwise open the file in place of the app
+  function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0; }
+  var dropDepth = 0;
+  document.addEventListener('dragenter', function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (Ops.screen() === 'PLAN' && dropDepth++ === 0) $('mapwrap').classList.add('z-dropping');
+  });
+  document.addEventListener('dragleave', function (e) {
+    if (!hasFiles(e)) return;
+    if (--dropDepth <= 0) { dropDepth = 0; $('mapwrap').classList.remove('z-dropping'); }
+  });
+  document.addEventListener('dragover', function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = Ops.screen() === 'PLAN' ? 'copy' : 'none';
+  });
+  document.addEventListener('drop', function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dropDepth = 0;
+    $('mapwrap').classList.remove('z-dropping');
+    if (Ops.screen() !== 'PLAN') { Ops.toast('Open PLAN to import zones from a file'); return; }
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    if (!/\.km[lz]$/i.test(f.name)) { Ops.toast(f.name + ' is not a KML or KMZ file'); return; }
+    if (f.size > 20 * 1024 * 1024) { Ops.toast(f.name + ' is larger than 20 MB'); return; }
+    var rd = new FileReader();
+    rd.onload = function () { var u = String(rd.result); send({ type: 'zonesImportData', name: f.name, b64: u.slice(u.indexOf(',') + 1) }); };
+    rd.onerror = function () { Ops.toast('Could not read ' + f.name); };
+    rd.readAsDataURL(f);
+    if (e.dataTransfer.files.length > 1) Ops.toast('Importing the first file only (' + f.name + ')');
+  });
+
   // ---------------------------------------------------------------- FLY: what the host reports per vehicle
   Ops.onState(function (s) {
     var hits = [];
@@ -707,10 +936,11 @@
   function render() {
     renderToggles();
     renderMap();
+    renderImpMap();
     renderCov();
     if (Ops.screen() === 'PLAN') { renderList(); if (Z.tab === 'zones') renderEditor(); renderDrawbar(); }
   }
-  Ops.onScreen(function () { if (Ops.screen() !== 'PLAN') cancelDraw(true); mapSig = ''; covSig = ''; render(); });
+  Ops.onScreen(function () { if (Ops.screen() !== 'PLAN') { cancelDraw(true); if (Z.imp) { Z.imp = null; lyrImp.clearLayers(); impSig = ''; edSig = ''; } } mapSig = ''; covSig = ''; render(); });
 
   Ops.zones = {
     fenceGet: function () { return clone(Z.fence); },

@@ -173,7 +173,60 @@ window.OpsDemo = (function () {
     for (var k = 1; k < n; k++) { var f = k / n; if (terrain(z.lat + (la - z.lat) * f, z.lon + (lo - z.lon) * f) > z0 + (amsl - z0) * f) return false; }
     return true;
   }
+  // KML import: the host reads KML and KMZ; the demo reads plain KML only, with a sample for the Import button
+  function demoKml() {
+    var c = route[2], ring = function (la, lo, dl, dn) { return [[lo, la], [lo + dn, la], [lo + dn, la + dl], [lo, la + dl], [lo, la]].map(function (p) { return p[0] + ',' + p[1] + ',0'; }).join(' '); };
+    var circ = []; for (var a = 0; a <= 360; a += 10) { var q = dest(c[0] - 0.05, c[1] + 0.05, a, 1200); circ.push(q[1] + ',' + q[0] + ',0'); }
+    return '<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Sample airspace</name><Folder><name>Restricted</name>' +
+      '<Placemark><name>Range R-12</name><ExtendedData><Data name="lower"><value>SFC</value></Data><Data name="upper"><value>FL95</value></Data></ExtendedData>' +
+      '<Polygon><outerBoundaryIs><LinearRing><coordinates>' + ring(c[0] + 0.03, c[1] + 0.02, 0.025, 0.04) + '</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>' +
+      '<Placemark><name>Prison</name><Polygon><outerBoundaryIs><LinearRing><coordinates>' + circ.join(' ') + '</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Folder>' +
+      '<Folder><name>Ops box</name><Placemark><name>Ops area</name><Polygon><outerBoundaryIs><LinearRing><coordinates>' + ring(c[0] - 0.12, c[1] - 0.12, 0.24, 0.26) +
+      '</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>' + ring(c[0] - 0.01, c[1] - 0.09, 0.02, 0.03) + '</coordinates></LinearRing></innerBoundaryIs></Polygon></Placemark>' +
+      '<Placemark><name>Reported SAM</name><Point><coordinates>' + (c[1] - 0.06) + ',' + (c[0] + 0.07) + ',0</coordinates></Point></Placemark>' +
+      '<Placemark><name>Route in</name><LineString><coordinates>' + c[1] + ',' + c[0] + ' ' + (c[1] + 0.1) + ',' + (c[0] + 0.1) + '</coordinates></LineString></Placemark></Folder></Document></kml>';
+  }
+  function parseKml(text, file) {
+    var doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length || doc.documentElement.localName !== 'kml') return { type: 'zonesImportResult', ok: false, file: file, text: 'Could not import ' + file + ': not a KML document' };
+    var kids = function (e, n) { return Array.prototype.filter.call(e.children, function (x) { return x.localName === n; }); };
+    var val = function (e, n) { var k = kids(e, n)[0]; return k ? k.textContent.trim() : null; };
+    var coords = function (t) { return (t || '').trim().split(/\s+/).map(function (x) { var p = x.split(','); return [+p[1], +p[0]]; }).filter(function (p) { return isFinite(p[0]) && isFinite(p[1]); }); };
+    var clean = function (r) { if (r.length > 1 && r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1]) r.pop(); return r; };
+    var lim = function (v) { if (!v) return null; v = v.toUpperCase(); if (v === 'SFC' || v === 'GND' || v === 'UNL') return null; var fl = /^FL(\d+)$/.exec(v); return fl ? +fl[1] * 30.48 : parseFloat(v); };
+    var items = [], skipped = {};
+    Array.prototype.forEach.call(doc.getElementsByTagNameNS('*', 'Placemark'), function (pm) {
+      var name = val(pm, 'name') || 'Placemark', fe = pm.parentElement && pm.parentElement.localName === 'Folder' ? val(pm.parentElement, 'name') : null;
+      var ext = {}; Array.prototype.forEach.call(pm.getElementsByTagNameNS('*', 'Data'), function (d) { ext[d.getAttribute('name').toLowerCase()] = val(d, 'value'); });
+      var it = { name: name, folder: fe || undefined };
+      var poly = pm.getElementsByTagNameNS('*', 'Polygon')[0], pt = pm.getElementsByTagNameNS('*', 'Point')[0];
+      if (poly) {
+        var ob = poly.getElementsByTagNameNS('*', 'outerBoundaryIs')[0];
+        it.shape = 'polygon'; it.points = clean(coords(ob.getElementsByTagNameNS('*', 'coordinates')[0].textContent));
+        var holes = Array.prototype.map.call(poly.getElementsByTagNameNS('*', 'innerBoundaryIs'), function (ib) { return clean(coords(ib.getElementsByTagNameNS('*', 'coordinates')[0].textContent)); });
+        if (holes.length) it.holes = holes;
+        if (it.points.length >= 12 && !holes.length) { // circle detection, as the host does
+          var la = 0, lo = 0; it.points.forEach(function (p) { la += p[0]; lo += p[1]; }); la /= it.points.length; lo /= it.points.length;
+          var rs = it.points.map(function (p) { return dist(la, lo, p[0], p[1]); }), mr = rs.reduce(function (a, b) { return a + b; }, 0) / rs.length;
+          if (rs.every(function (r) { return Math.abs(r - mr) / mr < 0.02; })) { it = { name: name, folder: it.folder, shape: 'circle', lat: la, lon: lo, radius: Math.round(mr), notes: ['read as a circle (' + it.points.length + ' corners in the file)'] }; }
+        }
+        var f = lim(ext.lower || ext.floor), cc = lim(ext.upper || ext.ceiling);
+        if (f != null) it.floor = Math.round(f); if (cc != null) it.ceiling = Math.round(cc);
+        if (/^FL/i.test(ext.upper || '')) it.notes = (it.notes || []).concat(['ceiling "' + ext.upper + '": flight level read as pressure altitude']);
+      } else if (pt) { var q = coords(val(pt, 'coordinates'))[0]; it.shape = 'point'; it.lat = q[0]; it.lon = q[1]; }
+      else { var k = pm.getElementsByTagNameNS('*', 'LineString').length ? 'open line (path)' : 'placemark without a shape'; skipped[k] = (skipped[k] || 0) + 1; return; }
+      items.push(it);
+    });
+    return { type: 'zonesImportResult', ok: true, file: file, title: val(doc.documentElement.children[0], 'name'), items: items,
+      skipped: Object.keys(skipped).map(function (k) { return skipped[k] + ' ' + k; }), warnings: [] };
+  }
   function zones(m) {
+    if (m.type === 'zonesImport') return later(150, parseKml(demoKml(), 'sample-airspace.kml'));
+    if (m.type === 'zonesImportData') {
+      if (/\.kmz$/i.test(m.name)) return later(60, { type: 'zonesImportResult', ok: false, file: m.name, text: 'Could not import ' + m.name + ': KMZ needs the host (demo reads KML only)' });
+      var txt; try { txt = decodeURIComponent(escape(atob(m.b64))); } catch (e) { txt = ''; }
+      return later(60, parseKml(txt, m.name));
+    }
     if (m.type === 'zonesGet') return later(40, { type: 'zonesData', zones: dzones, rev: 1, file: 'Documents\\Mission Planner\\OpsGCS\\zones.json' });
     if (m.type === 'zonesSave') { dzones = JSON.parse(JSON.stringify(m.zones)); return later(40, { type: 'zonesData', zones: dzones, rev: 2, file: 'zones.json' }); }
     if (m.type === 'zoneCoverage') {

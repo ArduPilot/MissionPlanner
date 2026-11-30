@@ -109,6 +109,24 @@ Both layers are off by default. Each toggle is saved per user.
 > `"OpenMeteoUrl": "https://customer-api.open-meteo.com/v1/forecast"` and `"OpenMeteoApiKey"`.
 > The aviationweather.gov data API is public and needs no key.
 
+## Zones: KML / KMZ import (PLAN → ZONES)
+
+**Import KML / KMZ…** (or drop a .kml/.kmz on the PLAN map) reads zones from Google Earth or GIS exports.
+The host parses the file (`Core/KmlImport.cs`, unit-tested); the page shows a review in the right rail
+before anything changes.
+
+- **Read:** Polygon (outer ring; holes kept), LinearRing, closed LineString, Point, MultiGeometry parts.
+  KML 2.0–2.2 and gx namespaces. No DTDs or external entities. Limits: 20 MB file, 500 shapes, 5000 corners.
+- **Skipped and listed:** open lines, tracks, 3-D models, bad coordinates, rings under 3 corners.
+- **Circles:** a ring of 12+ corners within 2 % of one radius is read as a circle (one fence item, and a threat needs a circle).
+- **Altitude band (no-fly):** an extruded polygon at one absolute height gives its ceiling (AMSL);
+  ExtendedData `floor`/`lower`/… and `ceiling`/`upper`/… in m, ft, FL, SFC/GND, UNL. Heights above ground are reported and left out.
+- **Kinds:** import all as no-fly, fence keep-in, fence keep-out or threat, with a per-shape override.
+  Points become threats (preset range) or the fence return point. A keep-in's holes become keep-out zones;
+  for no-fly and keep-out the holes are ignored (zone treated as solid) and the review says so.
+- **Review warnings:** duplicates of existing zones (unticked), crossing edges, fence corner total over ~100, bands the 2-D fence cannot hold.
+- One undo step (Ctrl+Z). Messages: `zonesImport` (native file dialog), `zonesImportData {name, b64}` (drop) → `zonesImportResult {ok, file, title, items[], skipped[], warnings[]}`.
+
 ## Build
 
 Building needs Windows. Push to any `opsgcs/**` branch: the **OpsGCS Windows Build** workflow builds `MissionPlanner.sln`,

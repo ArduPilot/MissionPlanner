@@ -74,9 +74,85 @@ namespace MissionPlanner.OpsGCS
                 case "zoneCoverage":
                     ZoneCoverage(m);
                     return true;
+                case "zonesImport":
+                    ZonesImportDialog();
+                    return true;
+                case "zonesImportData":
+                    ZonesImportData((string)m["name"], (string)m["b64"]);
+                    return true;
             }
 
             return false;
+        }
+
+        // ------------------------------------------------------------------ KML / KMZ import
+
+        /// <summary>Native dialog, like the mission library: Windows scales it with Mission Planner.</summary>
+        private void ZonesImportDialog()
+        {
+            MainV2.instance.BeginInvokeIfRequired(() =>
+            {
+                using (var d = new System.Windows.Forms.OpenFileDialog
+                {
+                    Title = "Import zones from KML or KMZ",
+                    Filter = "Google Earth (*.kml;*.kmz)|*.kml;*.kmz|All files (*.*)|*.*"
+                })
+                {
+                    if (d.ShowDialog(MainV2.instance) != System.Windows.Forms.DialogResult.OK)
+                        return;
+                    var file = d.FileName;
+                    Task.Run(() =>
+                    {
+                        try
+                        {
+                            var len = new FileInfo(file).Length;
+                            if (len > KmlImport.MaxBytes)
+                                throw new InvalidDataException("the file is larger than " + KmlImport.MaxBytes / (1024 * 1024) + " MB");
+                            ZonesImportReply(Path.GetFileName(file), File.ReadAllBytes(file));
+                        }
+                        catch (Exception ex)
+                        {
+                            ZonesImportFail(Path.GetFileName(file), ex);
+                        }
+                    });
+                }
+            });
+        }
+
+        /// <summary>A file dropped on the PLAN map, sent by the page as base64.</summary>
+        private void ZonesImportData(string name, string b64)
+        {
+            name = Path.GetFileName(name ?? "dropped file");
+            Task.Run(() =>
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(b64) || b64.Length > KmlImport.MaxBytes / 3 * 4 + 8)
+                        throw new InvalidDataException("the file is empty or larger than " + KmlImport.MaxBytes / (1024 * 1024) + " MB");
+                    ZonesImportReply(name, Convert.FromBase64String(b64));
+                }
+                catch (Exception ex)
+                {
+                    ZonesImportFail(name, ex);
+                }
+            });
+        }
+
+        private void ZonesImportReply(string name, byte[] data)
+        {
+            var r = KmlImport.Read(data, name);
+            var o = KmlImport.ToJson(r, name);
+            o["type"] = "zonesImportResult";
+            o["ok"] = true;
+            PostPlan(o);
+        }
+
+        private void ZonesImportFail(string name, Exception ex)
+        {
+            log.Info("OpsGCS KML import " + name, ex);
+            var msg = ex is InvalidDataException || ex is IOException || ex is UnauthorizedAccessException || ex is FormatException
+                ? ex.Message : (ex.InnerException ?? ex).Message;
+            PostPlan(new JObject { ["type"] = "zonesImportResult", ["ok"] = false, ["file"] = name, ["text"] = "Could not import " + name + ": " + msg });
         }
 
         private JObject ZonesData()
