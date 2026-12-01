@@ -9148,7 +9148,7 @@ namespace BrightIdeasSoftware
             Cursor originalCursor = this.Cursor;
             try {
                 this.Cursor = Cursors.WaitCursor;
-                System.Diagnostics.Process.Start(args.Url);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(args.Url) { UseShellExecute = true });
             } catch (Win32Exception)
             {
                 Console.Beep();
