@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml;
 using System.Xml.Serialization;
+using UnixFileMode = SharpAdbClient.UnixFileMode;
 
 namespace MissionPlanner.Utilities
 {

@@ -6,6 +6,7 @@ using System.Reflection;
 using log4net;
 using MissionPlanner.MsgBox;
 using MissionPlanner.Utilities;
+using MethodInvoker = System.Windows.Forms.MethodInvoker;
 
 namespace MissionPlanner.Controls
 {
