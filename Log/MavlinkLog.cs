@@ -2,7 +2,6 @@
 using MissionPlanner.Controls;
 using MissionPlanner.Utilities;
 using System;
-using System.CodeDom.Compiler;
 using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
@@ -619,107 +618,28 @@ namespace MissionPlanner.Log
                 return;
             }
 
-            string code = @"
+            string field = "custom mavlink_custom_t";
 
-        public double stage(object inp) {
-            return getAltAboveHome((MAVLink.mavlink_gps_raw_int_t) inp);
-        }
+            options.Add("mavlink_custom_t.custom");
 
-        public double getAltAboveHome(MAVLink.mavlink_gps_raw_int_t gps)
-        {
-            if (customforusenumber == -1 && gps.fix_type != 2)
-                customforusenumber = gps.alt  / 1000.0f;
+            this.datappl[field] = new PointPairList();
 
-            return (gps.alt / 1000.0f) - customforusenumber;
-        }
-";
+            PointPairList result = (PointPairList) this.datappl[field];
 
-            // build the class using codedom
-            CodeGen.BuildClass(code);
-
-            // compile the class into an in-memory assembly.
-            // if it doesn't compile, show errors in the window
-            CompilerResults results = CodeGen.CompileAssembly();
-
-            if (results != null && results.CompiledAssembly != null)
-            {
-                string field = "custom mavlink_custom_t"; // reverse bellow
-
-                options.Add("mavlink_custom_t.custom");
-
-                this.datappl[field] = new PointPairList();
-
-
-                MethodInfo mi = RunCode(results);
-
-
-                // from here
-                PointPairList result = (PointPairList) this.datappl[field];
-
-                try
-                {
-                    if (temp == null)
-                        return;
-
-                    object assemblyInstance = results.CompiledAssembly.CreateInstance("ExpressionEvaluator.Calculator");
-
-                    foreach (DateTime time in temp.Keys)
-                    {
-                        XDate time2 = new XDate(time);
-                        result.Add(time2, (double) mi.Invoke(assemblyInstance, new object[] {temp[time]}));
-                    }
-                }
-                catch
-                {
-                }
-            }
-            else
-            {
-                CustomMessageBox.Show("Compile Failed");
+            if (temp == null)
                 return;
-            }
 
-            object answer = CodeGen.runCode(code);
-
-            Console.WriteLine(answer);
-        }
-
-        public MethodInfo RunCode(CompilerResults results)
-        {
-            Assembly executingAssembly = results.CompiledAssembly;
             try
             {
-                //cant call the entry method if the assembly is null
-                if (executingAssembly != null)
+                foreach (DateTime time in temp.Keys)
                 {
-                    object assemblyInstance = executingAssembly.CreateInstance("ExpressionEvaluator.Calculator");
-                    //Use reflection to call the static Main function
-
-                    Module[] modules = executingAssembly.GetModules(false);
-                    Type[] types = modules[0].GetTypes();
-
-                    //loop through each class that was defined and look for the first occurrance of the entry point method
-                    foreach (Type type in types)
-                    {
-                        MethodInfo[] mis = type.GetMethods();
-                        foreach (MethodInfo mi in mis)
-                        {
-                            if (mi.Name == "stage")
-                            {
-                                return mi;
-                                //object result = mi.Invoke(assemblyInstance, null);
-                                //return result.ToString();
-                            }
-                        }
-                    }
+                    var gps = (MAVLink.mavlink_gps_raw_int_t) temp[time];
+                    result.Add(new XDate(time), gps.alt / 1000.0f);
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine("Error: An exception occurred while executing the script\n{0}", ex);
             }
-
-            return null;
         }
 
         PointPairList GetValuesForField(string name)

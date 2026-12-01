@@ -264,37 +264,6 @@ namespace MissionPlanner.Plugin
                     {
                         log.Error(ex);
                     }
-
-
-                    try
-                    {
-                        //csharp 5 max
-
-                        // create a compiler
-                        var compiler = CodeGen.CreateCompiler();
-                        // get all the compiler parameters
-                        var parms = CodeGen.CreateCompilerParameters();
-                        // compile the code into an assembly
-                        var results = CodeGen.CompileCodeFile(compiler, parms, csFile);
-
-                        if (CodeGenRoslyn.lasterror != "")
-                            lock (ErrorInfo)
-                                ErrorInfo[csFile] = CodeGen.lasterror;
-
-                        InitPlugin(results?.CompiledAssembly, Path.GetFileName(csFile));
-
-                        if (results?.CompiledAssembly != null)
-                        {
-                            log.Info("CodeGen: " + csFile);
-                            if (Program.MONO)
-                                Thread.Sleep(2000);
-                            continue;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        log.Error(ex);
-                    }
                 }
 
                 MainV2.instance.BeginInvokeIfRequired(() =>
