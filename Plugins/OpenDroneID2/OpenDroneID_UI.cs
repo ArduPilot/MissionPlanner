@@ -352,7 +352,7 @@ namespace MissionPlanner.Controls
             addStatusMessage("REMOTE ID outgoing messages have been DIABLED");
             dev_mode_rm = true;
             myDID.Stop();
-            _thread_odid.Abort();
+            threadrun = false;
         }
 
         private void addStatusMessage(String msg)
