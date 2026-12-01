@@ -1056,6 +1056,9 @@ namespace MissionPlanner.Controls
         public Bitmap objBitmap = new Bitmap(1024, 1024, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         private int count = 0;
         private DateTime countdate = DateTime.Now;
+        // the first draw-time window holds the one-off setup of the first frame (0.3 to 2+ s on a
+        // software renderer), so it is not used to decide that OpenGL is too slow
+        private bool firstDrawWindow = true;
         private HUD graphicsObject;
         internal IGraphics graphicsObjectGDIP;
 
@@ -1392,8 +1395,9 @@ namespace MissionPlanner.Controls
             {
                 countdate = DateTime.Now;
                 Console.WriteLine("HUD " + count + " hz drawtime " + (huddrawtime / count) + " gl " + opengl);
-                if ((huddrawtime / count) > 1000)
+                if ((huddrawtime / count) > 1000 && !firstDrawWindow)
                     opengl = false;
+                firstDrawWindow = false;
 
                 count = 0;
                 huddrawtime = 0;
