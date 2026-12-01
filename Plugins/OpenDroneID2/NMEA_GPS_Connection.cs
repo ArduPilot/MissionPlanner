@@ -44,7 +44,8 @@ namespace MissionPlanner
         private NMEA_Viewer _nmeaViewer;
 
         System.Threading.Thread _thread;
-        static bool threadrun = false;
+        // one per started thread, so a thread that is still finishing cannot see a later start as its own
+        System.Threading.CancellationTokenSource _stop;
         DateTime _last_time_1 = DateTime.Now;
         DateTime _last_time_2 = DateTime.Now;
         DateTime _startup_time = DateTime.Now;
@@ -83,8 +84,10 @@ namespace MissionPlanner
             }
             catch { }*/
 
-            threadrun = true;
-            _thread = new System.Threading.Thread(new System.Threading.ThreadStart(mainloop))
+            _stop?.Cancel();
+            _stop = new System.Threading.CancellationTokenSource();
+            var stop = _stop.Token;
+            _thread = new System.Threading.Thread(() => mainloop(stop))
             {
                 IsBackground = true,
                 Name = "NMEA_Thread"
@@ -175,10 +178,9 @@ namespace MissionPlanner
             {
                 comPort.Close();
                 BUT_connect.Text = Strings.Connect;
-                threadrun = false;
+                _stop?.Cancel();
                 LBL_gpsStatus.Text = "Disconnected";
                 _thisData = new PointNMEA();
-                _thread.Abort();
             }
             else
             {
@@ -438,10 +440,9 @@ namespace MissionPlanner
 
         }
 
-        private void mainloop()
+        private void mainloop(System.Threading.CancellationToken stop)
         {
-            threadrun = true;
-            while (threadrun)
+            while (!stop.IsCancellationRequested)
             {
                 DateTime _now = DateTime.Now;
                 if ((comPort != null && comPort.IsOpen))
