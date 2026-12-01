@@ -53,6 +53,7 @@ using MissionPlanner.ArduPilot.Mavlink;
 using System.Drawing.Imaging;
 using SharpKml.Engine;
 using MissionPlanner.Controls.Waypoints;
+using MethodInvoker = System.Windows.Forms.MethodInvoker;
 
 namespace MissionPlanner.GCSViews
 {

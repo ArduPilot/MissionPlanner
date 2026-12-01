@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using log4net;
 using MissionPlanner.ArduPilot;
 using MissionPlanner.Controls;
+using MethodInvoker = System.Windows.Forms.MethodInvoker;
 
 namespace MissionPlanner.GCSViews.ConfigurationView
 {
