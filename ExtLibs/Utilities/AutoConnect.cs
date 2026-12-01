@@ -149,7 +149,7 @@ namespace MissionPlanner.Utilities
                                     {
                                         if (packet.msgid == (int)MAVLink.MAVLINK_MSG_ID.HEARTBEAT)
                                         {
-                                            NewMavlinkConnection?.BeginInvoke(null, serial, null, null);
+                                            RaiseNewMavlinkConnectionAsync(serial);
                                             return;
                                         }
                                     }
@@ -204,7 +204,7 @@ namespace MissionPlanner.Utilities
                                     {
                                         if (packet.msgid == (int)MAVLink.MAVLINK_MSG_ID.HEARTBEAT)
                                         {
-                                            NewMavlinkConnection?.BeginInvoke(null, serial, null, null);
+                                            RaiseNewMavlinkConnectionAsync(serial);
                                             return;
                                         }
                                     }
@@ -256,7 +256,7 @@ namespace MissionPlanner.Utilities
                                         {
                                             if (packet.msgid == (int)MAVLink.MAVLINK_MSG_ID.HEARTBEAT)
                                             {
-                                                NewMavlinkConnection?.BeginInvoke(null, serial, null, null);
+                                                RaiseNewMavlinkConnectionAsync(serial);
                                                 return;
                                             }
                                         }
@@ -313,8 +313,7 @@ namespace MissionPlanner.Utilities
 
                 if (connectionInfo.Direction == Direction.Outbound)
                 {
-                    NewVideoStream?.BeginInvoke(null,
-                        connectionInfos.First(a => a == connectionInfo).ConfigString, null, null);
+                    RaiseNewVideoStreamAsync(connectionInfos.First(a => a == connectionInfo).ConfigString);
                     return;
                 }
             }
@@ -334,9 +333,9 @@ namespace MissionPlanner.Utilities
                 if (client != null)
                     client.Close();
 
-                NewVideoStream?.BeginInvoke(null,
+                RaiseNewVideoStreamAsync(
                     connectionInfos.First(a => a.Enabled && a.Port == port && a.Protocol == ProtocolType.Tcp && a.Direction == Direction.Inbound)
-                        .ConfigString, null, null);
+                        .ConfigString);
             }
             catch (Exception ex)
             {
@@ -357,9 +356,9 @@ namespace MissionPlanner.Utilities
                 if (client != null)
                     client.Close();
 
-                NewVideoStream?.BeginInvoke(null,
+                RaiseNewVideoStreamAsync(
                     connectionInfos.First(a => a.Enabled && a.Port == port && a.Protocol == ProtocolType.Udp)
-                        .ConfigString, null, null);
+                        .ConfigString);
             }
             catch (Exception ex)
             {
@@ -372,6 +371,44 @@ namespace MissionPlanner.Utilities
 
         public static void RaiseNewVideoStream(object E, string s) => NewVideoStream?.Invoke(E, s);
         public static void RaiseNewMavlinkConnection(object E, ICommsSerial s) => NewMavlinkConnection?.Invoke(E, s);
+
+        // Delegate.BeginInvoke throws ArgumentException for an event with more than one subscriber,
+        // and PlatformNotSupportedException on .NET.
+        private static void RaiseNewVideoStreamAsync(string gststring)
+        {
+            var handler = NewVideoStream;
+            if (handler == null)
+                return;
+            Task.Run(() =>
+            {
+                try
+                {
+                    handler(null, gststring);
+                }
+                catch (Exception ex)
+                {
+                    log.Error(ex);
+                }
+            });
+        }
+
+        private static void RaiseNewMavlinkConnectionAsync(ICommsSerial serial)
+        {
+            var handler = NewMavlinkConnection;
+            if (handler == null)
+                return;
+            Task.Run(() =>
+            {
+                try
+                {
+                    handler(null, serial);
+                }
+                catch (Exception ex)
+                {
+                    log.Error(ex);
+                }
+            });
+        }
 
         private static void clientdataMAVLink(IAsyncResult ar)
         {
@@ -402,7 +439,7 @@ namespace MissionPlanner.Utilities
                     commsSerial = udpclient;
                 }               
 
-                NewMavlinkConnection?.BeginInvoke(null, commsSerial, null, null);
+                RaiseNewMavlinkConnectionAsync(commsSerial);
             }
             catch (Exception ex)
             {
