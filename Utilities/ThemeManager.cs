@@ -22,8 +22,19 @@ namespace MissionPlanner.Utilities
     {
         public String strColorItemName { get; set; }
         
-        [XmlElement(Type = typeof(XmlColor))]
+        [XmlIgnore]
         public Color clrColor { get; set; }
+
+        // XmlSerializer on .NET does not apply XmlColor's implicit conversions, so the
+        // <clrColor> element is read and written through an XmlColor property instead
+        [XmlElement("clrColor")]
+        [System.ComponentModel.Browsable(false)]
+        public XmlColor clrColorXml
+        {
+            get { return new XmlColor(clrColor); }
+            set { clrColor = value == null ? Color.Black : value.ToColor(); }
+        }
+
         public String strVariableName { get; set; }
     }
 
