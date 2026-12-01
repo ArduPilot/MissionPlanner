@@ -29,7 +29,10 @@ namespace MissionPlanner.Controls
         internal string _status = "";
 
         public bool Running = false;
-        private Thread BGThread;
+
+        // guarded by locker: the worker is inside DoWork / a forced cancel closed the dialog without it
+        private bool inDoWork;
+        private bool abandoned;
 
 
         // This is the event that will be raised on the BG thread
@@ -62,8 +65,6 @@ namespace MissionPlanner.Controls
         {
             Running = true;
             log.Info("RunBackgroundOperation");
-
-            BGThread = Thread.CurrentThread;
 
             try
             {
@@ -108,18 +109,22 @@ namespace MissionPlanner.Controls
             try
             {
                 log.Info("DoWork");
+                lock (locker)
+                    inDoWork = true;
                 if (this.DoWork != null) this.DoWork(this);
                 log.Info("DoWork Done");
             }
             catch(Exception e)
             {
+                if (WorkerAbandoned())
+                    return;
+
                 // The background operation thew an exception.
                 // Examine the work args, if there is an error, then display that and the exception details
                 // Otherwise display 'Unexpected error' and exception details
                 timer1.Stop();
                 if (doWorkArgs.CancelRequested && doWorkArgs.CancelAcknowledged)
                 {
-                    // must be actioned inside the catch, as this thread was just aborted
                     Running = false;
                     this.BeginInvoke((MethodInvoker)this.Close);
                     return;
@@ -131,6 +136,9 @@ namespace MissionPlanner.Controls
                     return;
                 }
             }
+
+            if (WorkerAbandoned())
+                return;
 
             // stop the timer
             timer1.Stop();
@@ -177,6 +185,21 @@ namespace MissionPlanner.Controls
 
             ShowDone();
             Running = false;
+        }
+
+        // The dialog may already be closed and disposed after a forced cancel; then the worker must not touch it
+        private bool WorkerAbandoned()
+        {
+            lock (locker)
+            {
+                inDoWork = false;
+                if (!abandoned)
+                    return false;
+            }
+
+            log.Info("Worker finished after a forced cancel closed the dialog");
+            Running = false;
+            return true;
         }
 
         // Called as a possible last operation of the bg thread that was cancelled
@@ -338,12 +361,20 @@ namespace MissionPlanner.Controls
 
             if (doWorkArgs != null && doWorkArgs.CancelRequested && doWorkArgs.ForceExit)
             {
-                if (BGThread != null && BGThread.IsAlive)
+                bool close;
+                lock (locker)
                 {
-                    try
-                    {
-                        BGThread.Abort();
-                    } catch { }
+                    close = inDoWork && !abandoned;
+                    if (close)
+                        abandoned = true;
+                }
+
+                // a thread cannot be aborted on .NET, so close now and let the worker finish on its own
+                if (close)
+                {
+                    log.Info("Forced cancel, closing without waiting for the worker");
+                    timer1.Stop();
+                    this.Close();
                 }
             }
         }

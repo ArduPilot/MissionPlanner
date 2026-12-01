@@ -62,6 +62,13 @@ namespace MissionPlanner.Utilities
                         ConfigurationManager.AppSettings["UpdateLocation"]);
                 }
 
+                // the progress dialog closes on Cancel without waiting for this thread, so check before applying
+                if (frmProgressReporter != null && frmProgressReporter.doWorkArgs.CancelRequested)
+                {
+                    log.Info("Update cancelled, not starting the updater");
+                    return;
+                }
+
                 var process = new Process();
                 string exePath = Path.GetDirectoryName(Application.ExecutablePath);
                 if (MONO)
@@ -99,6 +106,10 @@ namespace MissionPlanner.Utilities
 
                 if (frmProgressReporter != null)
                     frmProgressReporter.BeginInvoke((Action)delegate { Application.Exit(); });
+            }
+            catch (Exception ex) when (frmProgressReporter != null && frmProgressReporter.doWorkArgs.CancelRequested)
+            {
+                log.Info("Update cancelled", ex);
             }
             catch (AggregateException ex)
             {
