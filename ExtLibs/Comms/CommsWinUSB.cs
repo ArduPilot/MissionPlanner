@@ -279,6 +279,9 @@ namespace MissionPlanner.Comms
                     BytesToRead = 0;
                 }
 
+                // the read loop runs only while isOpen is set, so it must be set before the thread starts
+                isOpen = true;
+
                 stopReadThread = false;
                 readThread = new Thread(ReadThreadWorker)
                 {
@@ -287,7 +290,6 @@ namespace MissionPlanner.Comms
                 };
                 readThread.Start();
 
-                isOpen = true;
                 log.Info("WinUSB device opened successfully");
             }
             catch (Exception ex)
