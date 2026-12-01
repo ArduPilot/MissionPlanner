@@ -57,7 +57,7 @@ namespace MissionPlanner.Comms
 
         // Background read thread
         private Thread readThread;
-        private bool stopReadThread;
+        private volatile bool stopReadThread;
 
         // Pipe references for read/write
         private USBPipe inPipe;
@@ -640,7 +640,7 @@ namespace MissionPlanner.Comms
                 }
                 catch (Exception ex)
                 {
-                    if (isOpen)
+                    if (isOpen && !stopReadThread)
                     {
                         log.Error("WinUSB read thread error", ex);
                         Thread.Sleep(100);
@@ -812,11 +812,11 @@ namespace MissionPlanner.Comms
                 stopReadThread = true;
                 if (readThread != null && readThread.IsAlive)
                 {
+                    // inPipe.Read has no timeout, so it only returns when data arrives or the pipe is aborted
+                    try { inPipe?.Abort(); }
+                    catch { }
                     if (!readThread.Join(1000))
-                    {
-                        try { readThread.Abort(); }
-                        catch { }
-                    }
+                        log.Warn("WinUSB read thread did not stop, closing the device anyway");
                 }
 
                 // Close USB device

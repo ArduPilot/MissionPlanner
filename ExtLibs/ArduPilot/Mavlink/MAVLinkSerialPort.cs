@@ -30,6 +30,8 @@ namespace MissionPlanner.Comms
 
         Thread bgdata;
 
+        volatile bool running = true;
+
         public int BaudRate
         {
             set
@@ -81,7 +83,7 @@ namespace MissionPlanner.Comms
         {
             try
             {
-                while (true)
+                while (running)
                 {
                     GetData();
                     System.Threading.Thread.Sleep(5);
@@ -96,8 +98,7 @@ namespace MissionPlanner.Comms
         {
             log.Info("Destroy");
 
-            if (bgdata != null && bgdata.IsAlive)
-                bgdata.Abort();
+            running = false;
             //mavint.UnSubscribeToPacketType(subscription);
         }
 
@@ -182,9 +183,7 @@ namespace MissionPlanner.Comms
         public void Close()
         {
             open = false;
-
-            if (bgdata.IsAlive)
-                bgdata.Abort();
+            running = false;
 
             log.Info("Close");
             mavint.SendSerialControl(port, 0, null, 0, true);
