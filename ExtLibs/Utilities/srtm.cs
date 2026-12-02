@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -321,15 +322,15 @@ namespace MissionPlanner.Utilities
                             }
                             else if (line.StartsWith("xllcorner"))
                             {
-                                left = float.Parse(line.Substring(line.IndexOf(' ')));
+                                left = float.Parse(line.Substring(line.IndexOf(' ')), CultureInfo.InvariantCulture);
                             }
                             else if (line.StartsWith("yllcorner"))
                             {
-                                top = float.Parse(line.Substring(line.IndexOf(' ')));
+                                top = float.Parse(line.Substring(line.IndexOf(' ')), CultureInfo.InvariantCulture);
                             }
                             else if (line.StartsWith("cellsize"))
                             {
-                                cellsize = float.Parse(line.Substring(line.IndexOf(' ')));
+                                cellsize = float.Parse(line.Substring(line.IndexOf(' ')), CultureInfo.InvariantCulture);
                             }
                             else if (line.StartsWith("NODATA_value"))
                             {

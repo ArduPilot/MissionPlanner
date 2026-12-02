@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -220,7 +221,7 @@ namespace MissionPlanner.Log
                         foreach (var value in item.Value.Distinct())
                         {
                             e.setArgumentValue(item.Key + "" + value,
-                                double.Parse(line.items[dflog.FindMessageOffset(item.Key, value)]));
+                                double.Parse(line.items[dflog.FindMessageOffset(item.Key, value)], CultureInfo.InvariantCulture));
                         }
                     }
 
@@ -252,21 +253,21 @@ namespace MissionPlanner.Log
                 {
                     if (item.msgtype == "ATT")
                     {
-                        ATT.Roll = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Roll")]);
-                        ATT.Pitch = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Pitch")]);
-                        ATT.Yaw = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Yaw")]);
+                        ATT.Roll = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Roll")], CultureInfo.InvariantCulture);
+                        ATT.Pitch = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Pitch")], CultureInfo.InvariantCulture);
+                        ATT.Yaw = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Yaw")], CultureInfo.InvariantCulture);
                     }
                     else if (item.msgtype == "IMU")
                     {
-                        IMU.AccX = double.Parse(item.items[dflog.FindMessageOffset("IMU", "AccX")]);
-                        IMU.AccY = double.Parse(item.items[dflog.FindMessageOffset("IMU", "AccY")]);
-                        IMU.AccZ = double.Parse(item.items[dflog.FindMessageOffset("IMU", "AccZ")]);
+                        IMU.AccX = double.Parse(item.items[dflog.FindMessageOffset("IMU", "AccX")], CultureInfo.InvariantCulture);
+                        IMU.AccY = double.Parse(item.items[dflog.FindMessageOffset("IMU", "AccY")], CultureInfo.InvariantCulture);
+                        IMU.AccZ = double.Parse(item.items[dflog.FindMessageOffset("IMU", "AccZ")], CultureInfo.InvariantCulture);
                     }
                     else if (item.msgtype == "IMU2")
                     {
-                        IMU.AccX = double.Parse(item.items[dflog.FindMessageOffset("IMU2", "AccX")]);
-                        IMU.AccY = double.Parse(item.items[dflog.FindMessageOffset("IMU2", "AccY")]);
-                        IMU.AccZ = double.Parse(item.items[dflog.FindMessageOffset("IMU2", "AccZ")]);
+                        IMU.AccX = double.Parse(item.items[dflog.FindMessageOffset("IMU2", "AccX")], CultureInfo.InvariantCulture);
+                        IMU.AccY = double.Parse(item.items[dflog.FindMessageOffset("IMU2", "AccY")], CultureInfo.InvariantCulture);
+                        IMU.AccZ = double.Parse(item.items[dflog.FindMessageOffset("IMU2", "AccZ")], CultureInfo.InvariantCulture);
                     }
 
                     if (expression.Contains(".x"))
@@ -291,9 +292,9 @@ namespace MissionPlanner.Log
 
                     if (item.msgtype == "GPS")
                     {
-                        GPS.Spd = double.Parse(item.items[dflog.FindMessageOffset("GPS", "Spd")]);
-                        GPS.GCrs = double.Parse(item.items[dflog.FindMessageOffset("GPS", "GCrs")]);
-                        GPS.VZ = double.Parse(item.items[dflog.FindMessageOffset("GPS", "VZ")]);
+                        GPS.Spd = double.Parse(item.items[dflog.FindMessageOffset("GPS", "Spd")], CultureInfo.InvariantCulture);
+                        GPS.GCrs = double.Parse(item.items[dflog.FindMessageOffset("GPS", "GCrs")], CultureInfo.InvariantCulture);
+                        GPS.VZ = double.Parse(item.items[dflog.FindMessageOffset("GPS", "VZ")], CultureInfo.InvariantCulture);
                     }
 
                     if (expression.Contains(".x"))
@@ -318,9 +319,9 @@ namespace MissionPlanner.Log
 
                     if (item.msgtype == "GPS2")
                     {
-                        GPS.Spd = double.Parse(item.items[dflog.FindMessageOffset("GPS2", "Spd")]);
-                        GPS.GCrs = double.Parse(item.items[dflog.FindMessageOffset("GPS2", "GCrs")]);
-                        GPS.VZ = double.Parse(item.items[dflog.FindMessageOffset("GPS2", "VZ")]);
+                        GPS.Spd = double.Parse(item.items[dflog.FindMessageOffset("GPS2", "Spd")], CultureInfo.InvariantCulture);
+                        GPS.GCrs = double.Parse(item.items[dflog.FindMessageOffset("GPS2", "GCrs")], CultureInfo.InvariantCulture);
+                        GPS.VZ = double.Parse(item.items[dflog.FindMessageOffset("GPS2", "VZ")], CultureInfo.InvariantCulture);
                     }
 
                     if (expression.Contains(".x"))
@@ -348,7 +349,7 @@ namespace MissionPlanner.Log
 
                     foreach (var item in logdata.GetEnumeratorType(type))
                     {
-                        answer.Add(item, degrees(double.Parse(item.items[dflog.FindMessageOffset(type, field)])));
+                        answer.Add(item, degrees(double.Parse(item.items[dflog.FindMessageOffset(type, field)], CultureInfo.InvariantCulture)));
                     }
                 }
             }
@@ -387,7 +388,7 @@ namespace MissionPlanner.Log
                             var ans = logdata.GetUnit(key, value);
                             string unit = ans.Item1;
                             double multiplier = ans.Item2;
-                            work[a] = double.Parse(item.items[offset]) * multiplier;
+                            work[a] = double.Parse(item.items[offset], CultureInfo.InvariantCulture) * multiplier;
                         }
 
 
@@ -422,8 +423,8 @@ namespace MissionPlanner.Log
                             if (idx1 == -1 || idx2 == -1)
                                 break;
                             answer.Add(item,
-                                double.Parse(item.items[idx1]) *
-                                double.Parse(item.items[idx2]));
+                                double.Parse(item.items[idx1], CultureInfo.InvariantCulture) *
+                                double.Parse(item.items[idx2], CultureInfo.InvariantCulture));
                         }
                     }
                 }
@@ -449,8 +450,8 @@ namespace MissionPlanner.Log
                             if(idx1 == -1 || idx2 == -1)
                                 break;
                             answer.Add(item,
-                                double.Parse(item.items[idx1]) -
-                                double.Parse(item.items[idx2]));
+                                double.Parse(item.items[idx1], CultureInfo.InvariantCulture) -
+                                double.Parse(item.items[idx2], CultureInfo.InvariantCulture));
                         }
                     }
                 }
@@ -476,18 +477,18 @@ namespace MissionPlanner.Log
                 {
                     if (item.msgtype.StartsWith("MAG") && (item.instance == "" || item.instance == "0"))
                     {
-                        MAG.MagX = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "MagX")]);
-                        MAG.MagY = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "MagY")]);
-                        MAG.MagZ = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "MagZ")]);
-                        MAG.OfsX = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "OfsX")]);
-                        MAG.OfsY = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "OfsY")]);
-                        MAG.OfsZ = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "OfsZ")]);
+                        MAG.MagX = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "MagX")], CultureInfo.InvariantCulture);
+                        MAG.MagY = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "MagY")], CultureInfo.InvariantCulture);
+                        MAG.MagZ = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "MagZ")], CultureInfo.InvariantCulture);
+                        MAG.OfsX = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "OfsX")], CultureInfo.InvariantCulture);
+                        MAG.OfsY = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "OfsY")], CultureInfo.InvariantCulture);
+                        MAG.OfsZ = double.Parse(item.items[dflog.FindMessageOffset(item.msgtype, "OfsZ")], CultureInfo.InvariantCulture);
                     }
                     else if (item.msgtype == "ATT" && (item.instance == "" || item.instance == "0"))
                     {
-                        ATT.Roll = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Roll")]);
-                        ATT.Pitch = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Pitch")]);
-                        ATT.Yaw = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Yaw")]);
+                        ATT.Roll = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Roll")], CultureInfo.InvariantCulture);
+                        ATT.Pitch = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Pitch")], CultureInfo.InvariantCulture);
+                        ATT.Yaw = double.Parse(item.items[dflog.FindMessageOffset("ATT", "Yaw")], CultureInfo.InvariantCulture);
                     }
 
                     answer.Add(item, mag_heading_df(MAG, ATT));

@@ -4,6 +4,7 @@ using MissionPlanner.Comms;
 using MissionPlanner.Utilities;
 using SkiaSharp;
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -102,9 +103,9 @@ namespace MissionPlanner.Log
                                     continue;
 
                                 var status =
-                                    double.Parse(item.items[colbuf.dflog.FindMessageOffset(item.msgtype, "Status")]);
-                                var lat = double.Parse(item.items[colbuf.dflog.FindMessageOffset(item.msgtype, "Lat")]);
-                                var lon = double.Parse(item.items[colbuf.dflog.FindMessageOffset(item.msgtype, "Lng")]);
+                                    double.Parse(item.items[colbuf.dflog.FindMessageOffset(item.msgtype, "Status")], CultureInfo.InvariantCulture);
+                                var lat = double.Parse(item.items[colbuf.dflog.FindMessageOffset(item.msgtype, "Lat")], CultureInfo.InvariantCulture);
+                                var lon = double.Parse(item.items[colbuf.dflog.FindMessageOffset(item.msgtype, "Lng")], CultureInfo.InvariantCulture);
 
                                 if (lat == 0 || lon == 0 || status < 3)
                                     continue;

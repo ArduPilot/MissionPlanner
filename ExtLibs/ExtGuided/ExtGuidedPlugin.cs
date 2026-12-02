@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -61,9 +62,9 @@ using MissionPlanner.Utilities;
                     Host.comPort.setGuidedModeWP(
                         new Locationwp()
                         {
-                            alt = float.Parse(loc[2]),
-                            lat = double.Parse(loc[0]),
-                            lng = double.Parse(loc[1]),
+                            alt = float.Parse(loc[2], CultureInfo.InvariantCulture),
+                            lat = double.Parse(loc[0], CultureInfo.InvariantCulture),
+                            lng = double.Parse(loc[1], CultureInfo.InvariantCulture),
                         }
                     );
 

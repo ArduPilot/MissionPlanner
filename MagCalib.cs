@@ -4,6 +4,7 @@ using MissionPlanner.Utilities;
 using netDxf.Entities;
 using netDxf.Tables;
 using System;
+using System.Globalization;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -844,13 +845,13 @@ namespace MissionPlanner
 
                     if (indexmagx != -1 && indexoffsetx != -1)
                     {
-                        float magx = float.Parse(line.items[indexmagx]);
-                        float magy = float.Parse(line.items[indexmagy]);
-                        float magz = float.Parse(line.items[indexmagz]);
+                        float magx = float.Parse(line.items[indexmagx], CultureInfo.InvariantCulture);
+                        float magy = float.Parse(line.items[indexmagy], CultureInfo.InvariantCulture);
+                        float magz = float.Parse(line.items[indexmagz], CultureInfo.InvariantCulture);
 
-                        float offsetx = float.Parse(line.items[indexoffsetx]);
-                        float offsety = float.Parse(line.items[indexoffsety]);
-                        float offsetz = float.Parse(line.items[indexoffsetz]);
+                        float offsetx = float.Parse(line.items[indexoffsetx], CultureInfo.InvariantCulture);
+                        float offsety = float.Parse(line.items[indexoffsety], CultureInfo.InvariantCulture);
+                        float offsetz = float.Parse(line.items[indexoffsetz], CultureInfo.InvariantCulture);
 
                         //offsetx = offsety = offsetz = 0;
 
