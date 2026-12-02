@@ -177,6 +177,12 @@
     <AndroidNativeLibrary Include="lib\armeabi-v7a\libardurover.so" />
     <AndroidNativeLibrary Include="lib\armeabi-v7a\libardusub.so" />
     <AndroidNativeLibrary Include="lib\x86\libarducopter.so" />
+    <!-- GStreamer 1.28 needs the libc++ of NDK r29; GDAL ships an older one, and the first copy in
+         the APK wins. The newer libc++_shared is backward compatible -->
+    <AndroidNativeLibrary Include="lib\arm64-v8a\libc++_shared.so" />
+    <AndroidNativeLibrary Include="lib\armeabi-v7a\libc++_shared.so" />
+    <AndroidNativeLibrary Include="lib\x86\libc++_shared.so" />
+    <AndroidNativeLibrary Include="lib\x86_64\libc++_shared.so" />
     <None Include="Resources\AboutResources.txt" />
     <None Include="Assets\AboutAssets.txt" />
     <None Include="Properties\AndroidManifest.xml" />
