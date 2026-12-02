@@ -188,9 +188,9 @@
     </PackageReference>
     <PackageReference Include="Flurl" version="3.0.2" targetFramework="net462" />
     <PackageReference Include="Flurl.Http" version="3.2.0" targetFramework="net462" />
-    <PackageReference Include="GDAL" Version="2.3.2" />
+    <PackageReference Include="GDAL" Version="3.12.1" />
     <PackageReference Include="GDAL.Native">
-      <Version>2.3.2</Version>
+      <Version>3.12.1</Version>
     </PackageReference>
     <PackageReference Include="GeoidHeightsDotNet">
       <Version>1.0.1</Version>
