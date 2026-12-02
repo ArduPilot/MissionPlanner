@@ -26,9 +26,14 @@ namespace MissionPlanner.GCSViews.ConfigurationView
                 return;
             }
 
-            // get the detected id's
-            var id1 = MainV2.comPort.MAV.param["GPS_CAN_NODEID1"];
-            var id2 = MainV2.comPort.MAV.param["GPS_CAN_NODEID2"];
+            // get the detected id's (GPS_CAN_NODEID1/2 on older firmware)
+            var id1 = MainV2.comPort.MAV.param[new[] { "GPS1_CAN_NODEID", "GPS_CAN_NODEID1" }];
+            var id2 = MainV2.comPort.MAV.param[new[] { "GPS2_CAN_NODEID", "GPS_CAN_NODEID2" }];
+            if (id1 == null || id2 == null)
+            {
+                this.Enabled = false;
+                return;
+            }
 
             // get the override id's
             var id1ovr = MainV2.comPort.MAV.param["GPS1_CAN_OVRIDE"];
