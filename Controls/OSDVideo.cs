@@ -182,6 +182,26 @@ namespace MissionPlanner.Controls
 
         private void StartCapture()
         {
+            try
+            {
+                BuildCaptureGraph();
+            }
+            catch (Exception ex)
+            {
+                // runs on its own thread, where an unhandled exception closes Mission Planner
+                Console.WriteLine(ex);
+                try
+                {
+                    BeginInvoke((Action)(() => CustomMessageBox.Show("Can not play the video file: " + ex.Message, Strings.ERROR)));
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        private void BuildCaptureGraph()
+        {
             int hr;
 
             ISampleGrabber sampGrabber = null;
