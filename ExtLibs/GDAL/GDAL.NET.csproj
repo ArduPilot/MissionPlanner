@@ -16,7 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="GDAL" Version="2.3.2" Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <PackageReference Include="GDAL" Version="3.12.1" Condition="'$(TargetFramework)' != 'netstandard2.0'">
      
     </PackageReference>
     <PackageReference Include="log4net" Version="2.0.13" />

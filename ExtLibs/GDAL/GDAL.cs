@@ -68,6 +68,8 @@ namespace GDAL
                 log.InfoFormat("GDAL static ctor - SpatialReference");
                 WGS84srs = new SpatialReference(null);
                 WGS84srs.ImportFromEPSG(4326);
+                // GDAL 3 uses lat/lon order for EPSG:4326 by default; the code below expects lon/lat
+                WGS84srs.SetAxisMappingStrategy(AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
             }
             catch (Exception ex)
             {
@@ -566,7 +568,7 @@ namespace GDAL
             //Extrac srs from input feature   
             string inputShapeSrs;
             SpatialReference spatialRefrence = layer.GetSpatialRef();
-            spatialRefrence.ExportToWkt(out inputShapeSrs);
+            spatialRefrence.ExportToWkt(out inputShapeSrs, null);
             //Assign input feature srs to outpur raster  
             outputDataset.SetProjection(inputShapeSrs);
             //Geotransform  
