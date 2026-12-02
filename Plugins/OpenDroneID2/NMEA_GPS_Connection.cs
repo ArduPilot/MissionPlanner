@@ -174,9 +174,13 @@ namespace MissionPlanner
 
         private void doGPSConnect()
         {
-            if (comPort != null && comPort.IsOpen)
+            // TCP Host waiting for its client is not open yet, but still has to be stoppable
+            if ((comPort != null && comPort.IsOpen) || listener != null)
             {
                 comPort.Close();
+                listener?.Stop();
+                listener = null;
+
                 BUT_connect.Text = Strings.Connect;
                 _stop?.Cancel();
                 LBL_gpsStatus.Text = "Disconnected";
@@ -242,7 +246,13 @@ namespace MissionPlanner
                     return;
                 }
 
-                if (comPort != null && comPort.IsOpen)
+                if (listener != null)
+                {
+                    LBL_gpsStatus.Text = "Waiting for a client on TCP port 14551";
+
+                    start();
+                }
+                else if (comPort != null && comPort.IsOpen)
                 {
                     Console.WriteLine("Moving Base COM Port Opened at port " + comPort.PortName);
                     LBL_gpsStatus.Text = "Connected to " + comPort.PortName + ". Waiting for fix";
@@ -338,7 +348,7 @@ namespace MissionPlanner
                             _thisData.fix_type = (int.Parse(items[6]));
 
                             _thisData.sats = (int.Parse(items[7]));
-                            _thisData.hdop = (float.Parse(items[8]));
+                            _thisData.hdop = (float.Parse(items[8], CultureInfo.InvariantCulture));
 
                             last_gps_msg.Restart();
                             udpate_gps_text();
@@ -465,7 +475,7 @@ namespace MissionPlanner
                 {
                     try
                     {
-                        if (_now.AddSeconds(-300) < _startup_time && _now > _last_time_2.AddSeconds(1.0 / _update_rate_hz_2))
+                        if (listener == null && _now.AddSeconds(-300) < _startup_time && _now > _last_time_2.AddSeconds(1.0 / _update_rate_hz_2))
                         {
                             // Check GPS
                             autoConnectGPS();
