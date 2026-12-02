@@ -1189,4 +1189,14 @@
   <ItemGroup>
     <EmbeddedResource Include="Plugins\example23-switch.resx" />
   </ItemGroup>
+  <!-- GDAL.Native ships an old VC++ runtime. Loaded into MP it would also serve the GStreamer
+       plugins, which are built with 14.44; both use the system runtime instead -->
+  <Target Name="DropGdalVcRuntime" BeforeTargets="CopyGDALInteropFiles">
+    <ItemGroup>
+      <GDALInteropFiles Remove="@(GDALInteropFiles)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^(msvcp140.*|vcruntime140.*|concrt140)$', RegexOptions.IgnoreCase))" />
+      <!-- copies from earlier builds; CopyGDALInteropFiles never deletes -->
+      <GdalVcRuntimeLeftovers Include="$(OutDir)gdal\x64\msvcp140*.dll;$(OutDir)gdal\x64\vcruntime140*.dll;$(OutDir)gdal\x64\concrt140.dll;$(OutDir)gdal\x86\msvcp140*.dll;$(OutDir)gdal\x86\vcruntime140*.dll;$(OutDir)gdal\x86\concrt140.dll" />
+    </ItemGroup>
+    <Delete Files="@(GdalVcRuntimeLeftovers)" />
+  </Target>
 </Project>
