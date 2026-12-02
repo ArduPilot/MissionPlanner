@@ -48,7 +48,8 @@ namespace MissionPlannerTests.Mavlink
             Assert.AreEqual(1234567, Param("P", 1234567).Value);
             Assert.AreEqual(-0.000123, Param("P", -0.000123).Value, 1e-12);
             Assert.AreEqual(0, Param("P", 0).Value);
-            Assert.AreEqual("0.8", Param("P", 0.8).ToString());
+            // ToString is for display and uses the current culture: compare with how 0.8 itself prints
+            Assert.AreEqual(0.8.ToString(), Param("P", 0.8).ToString());
 
             // exactly the value set, so it compares equal with a param file
             for (int i = -1000; i <= 1000; i++)
