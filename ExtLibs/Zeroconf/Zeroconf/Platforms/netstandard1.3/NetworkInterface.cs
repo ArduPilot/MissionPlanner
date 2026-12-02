@@ -60,6 +60,10 @@ namespace Zeroconf
             if (adapter.NetworkInterfaceType == NetworkInterfaceType.Loopback)
                 return; // strip out loopback addresses
 
+            // on .NET GetIPv4Properties throws for an adapter without IPv4 instead of returning null
+            if (!adapter.Supports(NetworkInterfaceComponent.IPv4))
+                return;
+
             var p = adapter.GetIPProperties().GetIPv4Properties();
             if (null == p)
                 return; // IPv4 is not configured on this adapter
@@ -184,6 +188,7 @@ namespace Zeroconf
                                       .Where(a => a.SupportsMulticast)
                                       .Where(a => a.OperationalStatus == OperationalStatus.Up)
                                       .Where(a => a.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                                      .Where(a => a.Supports(NetworkInterfaceComponent.IPv4))
                                       .Where(a => a.GetIPProperties().GetIPv4Properties() != null)
                                       .Where(a => a.GetIPProperties().UnicastAddresses.Any(ua => ua.Address.AddressFamily == AddressFamily.InterNetwork))
                                       .Select(inter => ListenForAnnouncementsAsync(inter, callback, cancellationToken)));

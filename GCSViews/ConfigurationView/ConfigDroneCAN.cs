@@ -48,6 +48,8 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             cmb_networkinterface.DataSource = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
                 .Where(inter => inter.SupportsMulticast &&
                     inter.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up &&
+                    // on .NET GetIPv4Properties throws for an adapter without IPv4 instead of returning null
+                    inter.Supports(NetworkInterfaceComponent.IPv4) &&
                     inter.GetIPProperties().GetIPv4Properties() != null).ToList();
 
             cmb_networkinterface.DisplayMember = "Description";
@@ -1516,7 +1518,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             BusInUse = bus;
             but_filter.Enabled = false;
 
-            var p = inter.GetIPProperties().GetIPv4Properties();
+            var p = inter.Supports(NetworkInterfaceComponent.IPv4) ? inter.GetIPProperties().GetIPv4Properties() : null;
             if (p == null)
             {
                 CustomMessageBox.Show("No IPv4 properties found");
