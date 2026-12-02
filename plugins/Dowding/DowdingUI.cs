@@ -61,9 +61,13 @@ namespace Dowding
             txt_trackerlong.Text = Settings.Instance["Dowding_trackerlng"];
             txt_trackerhae.Text = Settings.Instance["Dowding_trackerhae"];
 
-            HomeLoc.Lat = Settings.Instance.GetDouble("Dowding_trackerlat");
-            HomeLoc.Lng = Settings.Instance.GetDouble("Dowding_trackerlng");
-            HomeLoc.Alt = Settings.Instance.GetDouble("Dowding_trackerhae");
+            // saved with InvariantCulture below, GetDouble would parse them with the current culture
+            double.TryParse(Settings.Instance["Dowding_trackerlat"], NumberStyles.Any, CultureInfo.InvariantCulture, out var trackerlat);
+            double.TryParse(Settings.Instance["Dowding_trackerlng"], NumberStyles.Any, CultureInfo.InvariantCulture, out var trackerlng);
+            double.TryParse(Settings.Instance["Dowding_trackerhae"], NumberStyles.Any, CultureInfo.InvariantCulture, out var trackerhae);
+            HomeLoc.Lat = trackerlat;
+            HomeLoc.Lng = trackerlng;
+            HomeLoc.Alt = trackerhae;
 
             CMB_serialport.Items.Clear();
             CMB_serialport.Items.AddRange(SerialPort.GetPortNames());

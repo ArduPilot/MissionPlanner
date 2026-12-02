@@ -32,7 +32,7 @@ namespace MissionPlanner.Log
             foreach (var item in items)
             {
                 double ans = 0;
-                if (double.TryParse(items[i], out ans))
+                if (double.TryParse(items[i], NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out ans))
                 {
                     cell[i] = new MLDouble(null, new double[] { ans }, 1);
                     i++;

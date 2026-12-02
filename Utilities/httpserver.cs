@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using SharpKml.Base;
 using SharpKml.Dom;
 using System;
+using System.Globalization;
 using System.Drawing;
 using System.IO;
 using System.Net;
@@ -907,9 +908,9 @@ namespace MissionPlanner.Utilities
                         {
                             Locationwp gwp = new Locationwp()
                             {
-                                lat = double.Parse(match.Groups[1].Value),
-                                lng = double.Parse(match.Groups[2].Value),
-                                alt = float.Parse(match.Groups[3].Value)
+                                lat = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture),
+                                lng = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture),
+                                alt = float.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture)
                             };
                             try
                             {
@@ -956,9 +957,9 @@ namespace MissionPlanner.Utilities
                         {
                             Locationwp gwp = new Locationwp()
                             {
-                                lat = double.Parse(match.Groups[1].Value),
-                                lng = double.Parse(match.Groups[2].Value),
-                                alt = float.Parse(match.Groups[3].Value)
+                                lat = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture),
+                                lng = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture),
+                                alt = float.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture)
                             };
                             try
                             {
