@@ -1,0 +1,19 @@
+<Project>
+  <!-- Opt-in .NET 10 desktop build (ArduPilot/MissionPlanner#3804, step 3):
+         msbuild -restore -p:TargetNet10=true MissionPlanner.sln
+       adds net10.0-windows to the projects that target .NET Framework; the exe goes to
+       bin\<config>\net10. Without the property nothing changes: net472 stays the release build
+       and the one Mono runs. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- WFO1000: public control properties without designer serialization attributes (266 in the
+         existing controls). It only concerns what the WinForms designer writes to *.Designer.cs,
+         not the build output, and the default it asks to state explicitly is what they use now. -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+  <!-- part of .NET Framework, a separate package on .NET -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows' and '$(MSBuildProjectName)' == 'MissionPlanner'">
+    <PackageReference Include="System.Speech" Version="10.0.0" />
+  </ItemGroup>
+</Project>

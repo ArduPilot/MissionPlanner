@@ -83,6 +83,36 @@ jobs:
             ChangeLog.txt
 
 
+  buildNet10:
+    name: Build net10.0-windows (opt-in)
+    runs-on: windows-latest
+    # the .NET 10 desktop target is opt-in (#3804); it does not gate the net472 release build
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v2
+        with:
+          submodules: true
+          fetch-depth: 10
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $msbuildPath = Split-Path (& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -find MSBuild\Current\Bin\amd64\MSBuild.exe | Select-Object -First 1) -Parent
+          $env:PATH = $msbuildPath + ';' + $env:PATH
+          msbuild -v:m -restore -t:Build -p:Configuration=Release -p:TargetNet10=true MissionPlanner.sln
+
+      - name: MAVLink protocol regression tests (net10.0-windows)
+        shell: pwsh
+        run: |
+          dotnet test MissionPlannerTests/MissionPlannerTests.csproj --configuration Release -p:TargetNet10=true --framework net10.0-windows --filter "FullyQualifiedName~Sysid32Tests|FullyQualifiedName~CameraSettingsTests|FullyQualifiedName~MavlinkCodecTests|FullyQualifiedName~MavlinkParamTests|FullyQualifiedName~DataFlashLogTests"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MissionPlannerNet10
+          path: bin\Release\net10
+
   buildDebug:
     name: Build Debug
     runs-on: windows-latest
