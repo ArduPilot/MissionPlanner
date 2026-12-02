@@ -1414,7 +1414,10 @@ namespace MissionPlanner.Utilities
         {
             log.InfoFormat("GStreamer parse {0}", stringpipeline);
             var pipeline = NativeMethods.gst_parse_launch(stringpipeline, out IntPtr error);
-            if (error != IntPtr.Zero)
+            // with a recoverable parse error (e.g. an unknown element in the middle) there is still a
+            // pipeline, which then fails at once: run it, but do not restart it
+            var parseError = error != IntPtr.Zero;
+            if (parseError)
             {
                 LastError = NativeMethods.TakeGError(error);
                 log.Error("gst_parse_launch: " + LastError);
@@ -1447,7 +1450,7 @@ namespace MissionPlanner.Utilities
                 {
                     // the reason is on the bus
                     PopBus(bus, 0);
-                    return true;
+                    return !parseError;
                 }
 
                 var firstFrame = true;
@@ -1487,7 +1490,7 @@ namespace MissionPlanner.Utilities
 
                     var ended = PopBus(bus, appsink == IntPtr.Zero ? GST_SECOND / 10 : 0);
                     if (ended != null)
-                        return ended.Value;
+                        return ended.Value && !parseError;
                 }
 
                 return false;
