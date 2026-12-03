@@ -7,10 +7,6 @@
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <!-- WFO1000: public control properties without designer serialization attributes (266 in the
-         existing controls). It only concerns what the WinForms designer writes to *.Designer.cs,
-         not the build output, and the default it asks to state explicitly is what they use now. -->
-    <NoWarn>$(NoWarn);WFO1000</NoWarn>
   </PropertyGroup>
   <!-- part of .NET Framework, a separate package on .NET -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows' and '$(MSBuildProjectName)' == 'MissionPlanner'">
