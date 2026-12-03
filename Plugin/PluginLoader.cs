@@ -258,11 +258,12 @@ namespace MissionPlanner.Plugin
                         log.Info("CodeGenRoslyn: " + csFile);
                         if (Program.MONO)
                             Thread.Sleep(2000);
-                        continue;
                     }
                     catch (Exception ex)
                     {
                         log.Error(ex);
+                        lock (ErrorInfo)
+                            ErrorInfo[csFile] = ex.Message;
                     }
                 }
 
