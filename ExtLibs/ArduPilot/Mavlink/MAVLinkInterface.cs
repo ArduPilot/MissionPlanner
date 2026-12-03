@@ -3731,7 +3731,9 @@ Mission Planner waits for 2 valid heartbeat packets before connecting
                             }
                             else
                             {
-                                textoutput = textoutput + field.Name + delimeter + fieldValue.ToString() + delimeter;
+                                // invariant: with "," as the delimiter (tlog to CSV) a decimal comma split every value in two
+                                textoutput = textoutput + field.Name + delimeter +
+                                             Convert.ToString(fieldValue, System.Globalization.CultureInfo.InvariantCulture) + delimeter;
                             }
                         }
 
