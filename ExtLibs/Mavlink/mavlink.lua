@@ -117,6 +117,7 @@ messageName = {
     [5] = 'CHANGE_OPERATOR_CONTROL',
     [6] = 'CHANGE_OPERATOR_CONTROL_ACK',
     [7] = 'AUTH_KEY',
+    [8] = 'LINK_NODE_STATUS',
     [11] = 'SET_MODE',
     [20] = 'PARAM_REQUEST_READ',
     [21] = 'PARAM_REQUEST_LIST',
@@ -165,6 +166,7 @@ messageName = {
     [75] = 'COMMAND_INT',
     [76] = 'COMMAND_LONG',
     [77] = 'COMMAND_ACK',
+    [80] = 'COMMAND_CANCEL',
     [81] = 'MANUAL_SETPOINT',
     [82] = 'SET_ATTITUDE_TARGET',
     [83] = 'ATTITUDE_TARGET',
@@ -279,6 +281,7 @@ messageName = {
     [295] = 'AIRSPEED',
     [296] = 'GLOBAL_POSITION_SENSOR',
     [299] = 'WIFI_CONFIG_AP',
+    [300] = 'PROTOCOL_VERSION',
     [301] = 'AIS_VESSEL',
     [310] = 'UAVCAN_NODE_STATUS',
     [311] = 'UAVCAN_NODE_INFO',
@@ -306,6 +309,7 @@ messageName = {
     [387] = 'CANFD_FRAME',
     [388] = 'CAN_FILTER_MODIFY',
     [390] = 'ONBOARD_COMPUTER_STATUS',
+    [420] = 'RADIO_RC_CHANNELS',
     [9000] = 'WHEEL_DISTANCE',
     [9005] = 'WINCH_STATUS',
     [12900] = 'OPEN_DRONE_ID_BASIC_ID',
@@ -319,10 +323,10 @@ messageName = {
     [12919] = 'OPEN_DRONE_ID_SYSTEM_UPDATE',
     [12920] = 'HYGROMETER_SENSOR',
     [53] = 'MISSION_CHECKSUM',
-    [420] = 'RADIO_RC_CHANNELS',
     [435] = 'AVAILABLE_MODES',
     [436] = 'CURRENT_MODE',
     [437] = 'AVAILABLE_MODES_MONITOR',
+    [421] = 'RC_CHANNELS_OVERRIDE_V2',
     [441] = 'GNSS_INTEGRITY',
     [513] = 'RANGING_BEACON',
     [42000] = 'ICAROUS_HEARTBEAT',
@@ -339,9 +343,6 @@ messageName = {
     [33] = 'GLOBAL_POSITION_INT',
     [148] = 'AUTOPILOT_VERSION',
     [17000] = 'TEST_TYPES',
-    [220] = 'NAV_FILTER_BIAS',
-    [221] = 'RADIO_CALIBRATION',
-    [222] = 'UALBERTA_SYS_STATUS',
     [10001] = 'UAVIONIX_ADSB_OUT_CFG',
     [10002] = 'UAVIONIX_ADSB_OUT_DYNAMIC',
     [10003] = 'UAVIONIX_ADSB_TRANSCEIVER_HEALTH_REPORT',
@@ -374,19 +375,16 @@ messageName = {
     [50005] = 'CUBEPILOT_FIRMWARE_UPDATE_RESP',
     [52000] = 'AIRLINK_AUTH',
     [52001] = 'AIRLINK_AUTH_RESPONSE',
+    [52501] = 'CONTROL_LOADING_AXIS',
+    [52502] = 'MOTION_PLATFORM_STATE',
+    [52503] = 'REXROTH_MOTION_PLATFORM',
+    [52504] = 'MOTION_CUE_EXTRA',
+    [52505] = 'EYE_TRACKING_DATA',
+    [52600] = 'LED_STRIP_CONFIG',
+    [52601] = 'LED_STRIP_STATE',
 }
 
 local enumEntryName = {
-    ["ACCELCAL_VEHICLE_POS"] = {
-        [1] = "ACCELCAL_VEHICLE_POS_LEVEL",
-        [2] = "ACCELCAL_VEHICLE_POS_LEFT",
-        [3] = "ACCELCAL_VEHICLE_POS_RIGHT",
-        [4] = "ACCELCAL_VEHICLE_POS_NOSEDOWN",
-        [5] = "ACCELCAL_VEHICLE_POS_NOSEUP",
-        [6] = "ACCELCAL_VEHICLE_POS_BACK",
-        [16777215] = "ACCELCAL_VEHICLE_POS_SUCCESS",
-        [16777216] = "ACCELCAL_VEHICLE_POS_FAILED",
-    },
     ["MAV_CMD"] = {
         [16] = "MAV_CMD_NAV_WAYPOINT",
         [17] = "MAV_CMD_NAV_LOITER_UNLIM",
@@ -397,7 +395,6 @@ local enumEntryName = {
         [22] = "MAV_CMD_NAV_TAKEOFF",
         [23] = "MAV_CMD_NAV_LAND_LOCAL",
         [24] = "MAV_CMD_NAV_TAKEOFF_LOCAL",
-        [25] = "MAV_CMD_NAV_FOLLOW",
         [30] = "MAV_CMD_NAV_CONTINUE_AND_CHANGE_ALT",
         [31] = "MAV_CMD_NAV_LOITER_TO_ALT",
         [32] = "MAV_CMD_DO_FOLLOW",
@@ -473,12 +470,12 @@ local enumEntryName = {
         [243] = "MAV_CMD_PREFLIGHT_UAVCAN",
         [245] = "MAV_CMD_PREFLIGHT_STORAGE",
         [246] = "MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN",
-        [252] = "MAV_CMD_OVERRIDE_GOTO",
         [260] = "MAV_CMD_OBLIQUE_SURVEY",
         [262] = "MAV_CMD_DO_SET_STANDARD_MODE",
         [300] = "MAV_CMD_MISSION_START",
         [310] = "MAV_CMD_ACTUATOR_TEST",
         [311] = "MAV_CMD_CONFIGURE_ACTUATOR",
+        [393] = "MAV_CMD_DUMMY_ALL",
         [400] = "MAV_CMD_COMPONENT_ARM_DISARM",
         [401] = "MAV_CMD_RUN_PREARM_CHECKS",
         [405] = "MAV_CMD_ILLUMINATOR_ON_OFF",
@@ -606,6 +603,16 @@ local enumEntryName = {
         [60070] = "MAV_CMD_PRS_SET_ARM_ALTI",
         [60071] = "MAV_CMD_PRS_GET_ARM_ALTI",
         [60072] = "MAV_CMD_PRS_SHUTDOWN",
+    },
+    ["ACCELCAL_VEHICLE_POS"] = {
+        [1] = "ACCELCAL_VEHICLE_POS_LEVEL",
+        [2] = "ACCELCAL_VEHICLE_POS_LEFT",
+        [3] = "ACCELCAL_VEHICLE_POS_RIGHT",
+        [4] = "ACCELCAL_VEHICLE_POS_NOSEDOWN",
+        [5] = "ACCELCAL_VEHICLE_POS_NOSEUP",
+        [6] = "ACCELCAL_VEHICLE_POS_BACK",
+        [16777215] = "ACCELCAL_VEHICLE_POS_SUCCESS",
+        [16777216] = "ACCELCAL_VEHICLE_POS_FAILED",
     },
     ["SCRIPTING_CMD"] = {
         [0] = "SCRIPTING_CMD_REPL_START",
@@ -929,6 +936,7 @@ local enumEntryName = {
         [24] = "PLANE_MODE_THERMAL",
         [25] = "PLANE_MODE_LOITER_ALT_QLAND",
         [26] = "PLANE_MODE_AUTOLAND",
+        [27] = "PLANE_MODE_GLIDE",
     },
     ["COPTER_MODE"] = {
         [0] = "COPTER_MODE_STABILIZE",
@@ -1040,12 +1048,6 @@ local enumEntryName = {
         [4096] = "HL_FAILURE_FLAG_ESTIMATOR",
         [8192] = "HL_FAILURE_FLAG_MISSION",
     },
-    ["MAV_GOTO"] = {
-        [0] = "MAV_GOTO_DO_HOLD",
-        [1] = "MAV_GOTO_DO_CONTINUE",
-        [2] = "MAV_GOTO_HOLD_AT_CURRENT_POSITION",
-        [3] = "MAV_GOTO_HOLD_AT_SPECIFIED_POSITION",
-    },
     ["MAV_MODE"] = {
         [0] = "MAV_MODE_PREFLIGHT",
         [64] = "MAV_MODE_MANUAL_DISARMED",
@@ -1096,6 +1098,12 @@ local enumEntryName = {
     ["MAV_SYS_STATUS_SENSOR_EXTENDED"] = {
         [1] = "MAV_SYS_STATUS_RECOVERY_SYSTEM",
         [2] = "MAV_SYS_STATUS_SENSOR_LEAK",
+        [4] = "MAV_SYS_STATUS_SENSOR_3D_GYRO3",
+        [8] = "MAV_SYS_STATUS_SENSOR_3D_ACCEL3",
+        [16] = "MAV_SYS_STATUS_SENSOR_3D_GYRO4",
+        [32] = "MAV_SYS_STATUS_SENSOR_3D_ACCEL4",
+        [64] = "MAV_SYS_STATUS_SENSOR_3D_MAG3",
+        [128] = "MAV_SYS_STATUS_SENSOR_3D_MAG4",
     },
     ["MAV_FRAME"] = {
         [0] = "MAV_FRAME_GLOBAL",
@@ -1289,6 +1297,20 @@ local enumEntryName = {
         [4] = "ORBIT_YAW_BEHAVIOUR_RC_CONTROLLED",
         [5] = "ORBIT_YAW_BEHAVIOUR_UNCHANGED",
     },
+    ["WIFI_CONFIG_AP_RESPONSE"] = {
+        [0] = "WIFI_CONFIG_AP_RESPONSE_UNDEFINED",
+        [1] = "WIFI_CONFIG_AP_RESPONSE_ACCEPTED",
+        [2] = "WIFI_CONFIG_AP_RESPONSE_REJECTED",
+        [3] = "WIFI_CONFIG_AP_RESPONSE_MODE_ERROR",
+        [4] = "WIFI_CONFIG_AP_RESPONSE_SSID_ERROR",
+        [5] = "WIFI_CONFIG_AP_RESPONSE_PASSWORD_ERROR",
+    },
+    ["WIFI_CONFIG_AP_MODE"] = {
+        [0] = "WIFI_CONFIG_AP_MODE_UNDEFINED",
+        [1] = "WIFI_CONFIG_AP_MODE_AP",
+        [2] = "WIFI_CONFIG_AP_MODE_STATION",
+        [3] = "WIFI_CONFIG_AP_MODE_DISABLED",
+    },
     ["ACTUATOR_CONFIGURATION"] = {
         [0] = "ACTUATOR_CONFIGURATION_NONE",
         [1] = "ACTUATOR_CONFIGURATION_BEEP",
@@ -1344,11 +1366,6 @@ local enumEntryName = {
         [3] = "PARAM_RESET_SENSOR_DEFAULT",
         [4] = "PARAM_RESET_ALL_DEFAULT",
     },
-    ["PREFLIGHT_STORAGE_MISSION_ACTION"] = {
-        [0] = "MISSION_READ_PERSISTENT",
-        [1] = "MISSION_WRITE_PERSISTENT",
-        [2] = "MISSION_RESET_DEFAULT",
-    },
     ["REBOOT_SHUTDOWN_ACTION"] = {
         [0] = "REBOOT_SHUTDOWN_ACTION_NONE",
         [1] = "REBOOT_SHUTDOWN_ACTION_REBOOT",
@@ -1356,6 +1373,7 @@ local enumEntryName = {
         [3] = "REBOOT_SHUTDOWN_ACTION_REBOOT_TO_BOOTLOADER",
         [4] = "REBOOT_SHUTDOWN_ACTION_POWER_ON",
         [5] = "REBOOT_SHUTDOWN_ACTION_REBOOT_TO_MASS_STORAGE",
+        [6] = "REBOOT_SHUTDOWN_ACTION_REBOOT_TO_ROM_BOOTLOADER",
     },
     ["REBOOT_SHUTDOWN_CONDITIONS"] = {
         [0] = "REBOOT_SHUTDOWN_CONDITIONS_SAFETY_INTERLOCKED",
@@ -1414,6 +1432,9 @@ local enumEntryName = {
         [3] = "MAV_PARAM_ERROR_PERMISSION_DENIED",
         [4] = "MAV_PARAM_ERROR_COMPONENT_NOT_FOUND",
         [5] = "MAV_PARAM_ERROR_READ_ONLY",
+        [6] = "MAV_PARAM_ERROR_TYPE_UNSUPPORTED",
+        [7] = "MAV_PARAM_ERROR_TYPE_MISMATCH",
+        [8] = "MAV_PARAM_ERROR_READ_FAIL",
     },
     ["MAV_PARAM_EXT_TYPE"] = {
         [1] = "MAV_PARAM_EXT_TYPE_UINT8",
@@ -1435,8 +1456,11 @@ local enumEntryName = {
         [3] = "MAV_RESULT_UNSUPPORTED",
         [4] = "MAV_RESULT_FAILED",
         [5] = "MAV_RESULT_IN_PROGRESS",
+        [6] = "MAV_RESULT_CANCELLED",
         [7] = "MAV_RESULT_COMMAND_LONG_ONLY",
         [8] = "MAV_RESULT_COMMAND_INT_ONLY",
+        [9] = "MAV_RESULT_COMMAND_UNSUPPORTED_MAV_FRAME",
+        [10] = "MAV_RESULT_NOT_IN_CONTROL",
     },
     ["MAV_MISSION_RESULT"] = {
         [0] = "MAV_MISSION_ACCEPTED",
@@ -1479,7 +1503,17 @@ local enumEntryName = {
         [1] = "SERIAL_CONTROL_DEV_TELEM2",
         [2] = "SERIAL_CONTROL_DEV_GPS1",
         [3] = "SERIAL_CONTROL_DEV_GPS2",
+        [4] = "SERIAL_CONTROL_DEV_TELEM3",
+        [5] = "SERIAL_CONTROL_DEV_TELEM4",
         [10] = "SERIAL_CONTROL_DEV_SHELL",
+        [20] = "SERIAL_CONTROL_DEV_ESC0",
+        [21] = "SERIAL_CONTROL_DEV_ESC1",
+        [22] = "SERIAL_CONTROL_DEV_ESC2",
+        [23] = "SERIAL_CONTROL_DEV_ESC3",
+        [24] = "SERIAL_CONTROL_DEV_ESC4",
+        [25] = "SERIAL_CONTROL_DEV_ESC5",
+        [26] = "SERIAL_CONTROL_DEV_ESC6",
+        [27] = "SERIAL_CONTROL_DEV_ESC7",
         [100] = "SERIAL_CONTROL_SERIAL0",
         [101] = "SERIAL_CONTROL_SERIAL1",
         [102] = "SERIAL_CONTROL_SERIAL2",
@@ -1806,6 +1840,7 @@ local enumEntryName = {
         [2] = "VIDEO_STREAM_TYPE_TCP_MPEG",
         [3] = "VIDEO_STREAM_TYPE_MPEG_TS",
         [4] = "VIDEO_STREAM_TYPE_WHEP",
+        [5] = "VIDEO_STREAM_TYPE_SRT",
     },
     ["VIDEO_STREAM_ENCODING"] = {
         [0] = "VIDEO_STREAM_ENCODING_UNKNOWN",
@@ -1878,6 +1913,10 @@ local enumEntryName = {
         [0] = "RC_SUB_TYPE_SPEKTRUM_DSM2",
         [1] = "RC_SUB_TYPE_SPEKTRUM_DSMX",
         [2] = "RC_SUB_TYPE_SPEKTRUM_DSMX8",
+    },
+    ["RADIO_RC_CHANNELS_FLAGS"] = {
+        [1] = "RADIO_RC_CHANNELS_FLAGS_FAILSAFE",
+        [2] = "RADIO_RC_CHANNELS_FLAGS_OUTDATED",
     },
     ["ENGINE_CONTROL_OPTIONS"] = {
         [1] = "ENGINE_CONTROL_OPTIONS_ALLOW_START_WHILE_DISARMED",
@@ -2227,6 +2266,13 @@ local enumEntryName = {
         [103] = "FAILURE_UNIT_SYSTEM_AVOIDANCE",
         [104] = "FAILURE_UNIT_SYSTEM_RC_SIGNAL",
         [105] = "FAILURE_UNIT_SYSTEM_MAVLINK_SIGNAL",
+        [106] = "FAILURE_UNIT_SYSTEM_ESC",
+        [107] = "FAILURE_UNIT_SYSTEM_TRAFFIC_AVOIDANCE",
+        [150] = "FAILURE_UNIT_DATALINK_LTE",
+        [151] = "FAILURE_UNIT_DATALINK_WIFI",
+        [152] = "FAILURE_UNIT_DATALINK_TELEM_RADIO",
+        [200] = "FAILURE_UNIT_BUS_CAN",
+        [201] = "FAILURE_UNIT_BUS_I2C",
     },
     ["FAILURE_TYPE"] = {
         [0] = "FAILURE_TYPE_OK",
@@ -2237,6 +2283,7 @@ local enumEntryName = {
         [5] = "FAILURE_TYPE_SLOW",
         [6] = "FAILURE_TYPE_DELAYED",
         [7] = "FAILURE_TYPE_INTERMITTENT",
+        [8] = "FAILURE_TYPE_DRIFT",
     },
     ["NAV_VTOL_LAND_OPTIONS"] = {
         [0] = "NAV_VTOL_LAND_OPTIONS_DEFAULT",
@@ -2247,7 +2294,7 @@ local enumEntryName = {
         [1] = "MAV_WINCH_STATUS_HEALTHY",
         [2] = "MAV_WINCH_STATUS_FULLY_RETRACTED",
         [4] = "MAV_WINCH_STATUS_MOVING",
-        [8] = "MAV_WINCH_STATUS_CLUTCH_ENGAGED",
+        [8] = "MAV_WINCH_STATUS_CLUTCH_DISENGAGED",
     },
     ["MAG_CAL_STATUS"] = {
         [0] = "MAG_CAL_NOT_STARTED",
@@ -2328,6 +2375,7 @@ local enumEntryName = {
         [13] = "MAV_FTP_OPCODE_RENAME",
         [14] = "MAV_FTP_OPCODE_CALCFILECRC",
         [15] = "MAV_FTP_OPCODE_BURSTREADFILE",
+        [16] = "MAV_FTP_OPCODE_LISTDIRECTORYWITHTIME",
         [128] = "MAV_FTP_OPCODE_ACK",
         [129] = "MAV_FTP_OPCODE_NAK",
     },
@@ -2385,14 +2433,17 @@ local enumEntryName = {
         [4] = "GLOBAL_POSITION_SRC_TERRAIN",
         [5] = "GLOBAL_POSITION_SRC_MAGNETIC",
         [6] = "GLOBAL_POSITION_SRC_ESTIMATOR",
+        [7] = "GLOBAL_POSITION_SRC_LEO",
     },
     ["GLOBAL_POSITION_FLAGS"] = {
         [1] = "GLOBAL_POSITION_UNHEALTHY",
         [2] = "GLOBAL_POSITION_PRIMARY",
     },
-    ["RADIO_RC_CHANNELS_FLAGS"] = {
-        [1] = "RADIO_RC_CHANNELS_FLAGS_FAILSAFE",
-        [2] = "RADIO_RC_CHANNELS_FLAGS_OUTDATED",
+    ["FOLLOW_TARGET_CAP_FLAGS"] = {
+        [1] = "FOLLOW_TARGET_CAP_FLAGS_POS",
+        [2] = "FOLLOW_TARGET_CAP_FLAGS_VEL",
+        [4] = "FOLLOW_TARGET_CAP_FLAGS_ACCEL",
+        [8] = "FOLLOW_TARGET_CAP_FLAGS_ATT_RATES",
     },
     ["MAV_MODE_PROPERTY"] = {
         [1] = "MAV_MODE_PROPERTY_ADVANCED",
@@ -2474,6 +2525,8 @@ local enumEntryName = {
         [18] = "MAV_AUTOPILOT_SMARTAP",
         [19] = "MAV_AUTOPILOT_AIRRAILS",
         [20] = "MAV_AUTOPILOT_REFLEX",
+        [21] = "MAV_AUTOPILOT_FLIX",
+        [22] = "MAV_AUTOPILOT_BETAFLIGHT",
     },
     ["MAV_TYPE"] = {
         [0] = "MAV_TYPE_GENERIC",
@@ -2495,12 +2548,12 @@ local enumEntryName = {
         [16] = "MAV_TYPE_FLAPPING_WING",
         [17] = "MAV_TYPE_KITE",
         [18] = "MAV_TYPE_ONBOARD_CONTROLLER",
-        [19] = "MAV_TYPE_VTOL_DUOROTOR",
-        [20] = "MAV_TYPE_VTOL_QUADROTOR",
+        [19] = "MAV_TYPE_VTOL_TAILSITTER_DUOROTOR",
+        [20] = "MAV_TYPE_VTOL_TAILSITTER_QUADROTOR",
         [21] = "MAV_TYPE_VTOL_TILTROTOR",
-        [22] = "MAV_TYPE_VTOL_RESERVED2",
-        [23] = "MAV_TYPE_VTOL_RESERVED3",
-        [24] = "MAV_TYPE_VTOL_RESERVED4",
+        [22] = "MAV_TYPE_VTOL_FIXEDROTOR",
+        [23] = "MAV_TYPE_VTOL_TAILSITTER",
+        [24] = "MAV_TYPE_VTOL_TILTWING",
         [25] = "MAV_TYPE_VTOL_RESERVED5",
         [26] = "MAV_TYPE_GIMBAL",
         [27] = "MAV_TYPE_ADSB",
@@ -2525,6 +2578,7 @@ local enumEntryName = {
         [46] = "MAV_TYPE_GROUND_QUADRUPED",
         [47] = "MAV_TYPE_VTOL_GYRODYNE",
         [48] = "MAV_TYPE_GRIPPER",
+        [49] = "MAV_TYPE_RADIO",
     },
     ["MAV_MODE_FLAG"] = {
         [1] = "MAV_MODE_FLAG_CUSTOM_MODE_ENABLED",
@@ -2641,6 +2695,9 @@ local enumEntryName = {
         [103] = "MAV_COMP_ID_CAMERA4",
         [104] = "MAV_COMP_ID_CAMERA5",
         [105] = "MAV_COMP_ID_CAMERA6",
+        [110] = "MAV_COMP_ID_RADIO",
+        [111] = "MAV_COMP_ID_RADIO2",
+        [112] = "MAV_COMP_ID_RADIO3",
         [140] = "MAV_COMP_ID_SERVO1",
         [141] = "MAV_COMP_ID_SERVO2",
         [142] = "MAV_COMP_ID_SERVO3",
@@ -2728,24 +2785,6 @@ local enumEntryName = {
         [128] = "FIRMWARE_VERSION_TYPE_BETA",
         [192] = "FIRMWARE_VERSION_TYPE_RC",
         [255] = "FIRMWARE_VERSION_TYPE_OFFICIAL",
-    },
-    ["UALBERTA_AUTOPILOT_MODE"] = {
-        [1] = "MODE_MANUAL_DIRECT",
-        [2] = "MODE_MANUAL_SCALED",
-        [3] = "MODE_AUTO_PID_ATT",
-        [4] = "MODE_AUTO_PID_VEL",
-        [5] = "MODE_AUTO_PID_POS",
-    },
-    ["UALBERTA_NAV_MODE"] = {
-        [1] = "NAV_AHRS_INIT",
-        [2] = "NAV_AHRS",
-        [3] = "NAV_INS_GPS_INIT",
-        [4] = "NAV_INS_GPS",
-    },
-    ["UALBERTA_PILOT_MODE"] = {
-        [1] = "PILOT_MANUAL",
-        [2] = "PILOT_AUTO",
-        [3] = "PILOT_ROTO",
     },
     ["UAVIONIX_ADSB_OUT_DYNAMIC_STATE"] = {
         [1] = "UAVIONIX_ADSB_OUT_DYNAMIC_STATE_INTENT_CHANGE",
@@ -2971,6 +3010,55 @@ local enumEntryName = {
         [0] = "AIRLINK_ERROR_LOGIN_OR_PASS",
         [1] = "AIRLINK_AUTH_OK",
     },
+    ["MARSH_TYPE"] = {
+        [100] = "MARSH_TYPE_MANAGER",
+        [101] = "MARSH_TYPE_FLIGHT_MODEL",
+        [102] = "MARSH_TYPE_CONTROLS",
+        [103] = "MARSH_TYPE_VISUALISATION",
+        [104] = "MARSH_TYPE_INSTRUMENTS",
+        [105] = "MARSH_TYPE_MOTION_PLATFORM",
+        [106] = "MARSH_TYPE_GSEAT",
+        [107] = "MARSH_TYPE_EYE_TRACKER",
+        [108] = "MARSH_TYPE_CONTROL_LOADING",
+        [109] = "MARSH_TYPE_VIBRATION_SOURCE",
+        [110] = "MARSH_TYPE_PILOT_TARGET",
+        [111] = "MARSH_TYPE_EXPERIMENT_DIRECTOR",
+    },
+    ["MARSH_MODE_FLAGS"] = {
+        [16777216] = "MARSH_MODE_SINGLE_MESSAGE",
+        [33554432] = "MARSH_MODE_ALL_MESSAGES",
+    },
+    ["CONTROL_AXIS"] = {
+        [0] = "CONTROL_AXIS_ROLL",
+        [1] = "CONTROL_AXIS_PITCH",
+        [2] = "CONTROL_AXIS_THRUST",
+        [3] = "CONTROL_AXIS_YAW",
+    },
+    ["MARSH_MANUAL_SETPOINT_MODE"] = {
+        [0] = "MARSH_MANUAL_SETPOINT_MODE_TARGET",
+        [1] = "MARSH_MANUAL_SETPOINT_MODE_TRIM",
+    },
+    ["MOTION_PLATFORM_MODE"] = {
+        [0] = "MOTION_PLATFORM_MODE_UNKNOWN",
+        [1] = "MOTION_PLATFORM_MODE_UNINITIALIZED",
+        [2] = "MOTION_PLATFORM_MODE_OFF",
+        [3] = "MOTION_PLATFORM_MODE_SETTLED",
+        [4] = "MOTION_PLATFORM_MODE_NEUTRAL",
+        [5] = "MOTION_PLATFORM_MODE_FROZEN",
+        [6] = "MOTION_PLATFORM_MODE_ENGAGED",
+    },
+    ["MOTION_PLATFORM_HEALTH"] = {
+        [0] = "MOTION_PLATFORM_HEALTH_OK",
+        [1] = "MOTION_PLATFORM_HEALTH_WARNING",
+        [2] = "MOTION_PLATFORM_HEALTH_ERROR",
+        [3] = "MOTION_PLATFORM_HEALTH_CRITICAL",
+    },
+    ["LED_CONFIG_MODE"] = {
+        [0] = "LED_CONFIG_MODE_ALL",
+        [1] = "LED_CONFIG_MODE_INDEX",
+        [2] = "LED_CONFIG_MODE_FOLLOW_FLIGHT_MODE",
+        [3] = "LED_CONFIG_MODE_CLEAR",
+    },
 }
 f.magic = ProtoField.uint8("mavlink_proto.magic", "Magic value / version", base.HEX, protocolVersions)
 f.length = ProtoField.uint8("mavlink_proto.length", "Payload length")
@@ -2991,44 +3079,44 @@ f.cmd_MAV_CMD_NAV_WAYPOINT_param1 = ProtoField.new("param1: Hold (float)", "mavl
 f.cmd_MAV_CMD_NAV_WAYPOINT_param2 = ProtoField.new("param2: Accept Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param2", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_WAYPOINT_param3 = ProtoField.new("param3: Pass Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param3", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_WAYPOINT_param4 = ProtoField.new("param4: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_WAYPOINT_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_WAYPOINT_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_WAYPOINT_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_WAYPOINT_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_WAYPOINT_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_WAYPOINT_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_WAYPOINT_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param3 = ProtoField.new("param3: Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param3", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param4 = ProtoField.new("param4: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_UNLIM_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_UNLIM_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_LOITER_TURNS_param1 = ProtoField.new("param1: Turns (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_LOITER_TURNS_param3 = ProtoField.new("param3: Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param3", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TURNS_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TURNS_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TURNS_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TURNS_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TURNS_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TURNS_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TURNS_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_LOITER_TIME_param1 = ProtoField.new("param1: Time (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_LOITER_TIME_param3 = ProtoField.new("param3: Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param3", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TIME_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TIME_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TIME_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TIME_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TIME_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TIME_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TIME_param7", ftypes.FLOAT, nil)
 
 
 f.cmd_MAV_CMD_NAV_LAND_param1 = ProtoField.new("param1: Abort Alt (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_LAND_param2 = ProtoField.new("param2: Land Mode (PRECISION_LAND_MODE)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param2", ftypes.UINT32, enumEntryName.PRECISION_LAND_MODE)
 f.cmd_MAV_CMD_NAV_LAND_param4 = ProtoField.new("param4: Yaw Angle (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LAND_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LAND_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LAND_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LAND_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LAND_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LAND_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_TAKEOFF_param1 = ProtoField.new("param1: Pitch (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_TAKEOFF_param3 = ProtoField.new("param3: Flags (NAV_TAKEOFF_FLAGS)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param3", ftypes.UINT32, nil)
 f.cmd_MAV_CMD_NAV_TAKEOFF_param3_flagNAV_TAKEOFF_FLAGS_HORIZONTAL_POSITION_NOT_REQUIRED = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param3.NAV_TAKEOFF_FLAGS_HORIZONTAL_POSITION_NOT_REQUIRED", "NAV_TAKEOFF_FLAGS_HORIZONTAL_POSITION_NOT_REQUIRED", 2, nil, 1)
 f.cmd_MAV_CMD_NAV_TAKEOFF_param3_flagNAV_TAKEOFF_FLAGS_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param3.NAV_TAKEOFF_FLAGS_ENUM_END", "NAV_TAKEOFF_FLAGS_ENUM_END", 2, nil, 2)
 f.cmd_MAV_CMD_NAV_TAKEOFF_param4 = ProtoField.new("param4: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_TAKEOFF_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_TAKEOFF_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_TAKEOFF_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_TAKEOFF_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_TAKEOFF_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_TAKEOFF_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_LAND_LOCAL_param1 = ProtoField.new("param1: Target (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_LOCAL_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_LAND_LOCAL_param2 = ProtoField.new("param2: Offset (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LAND_LOCAL_param2", ftypes.FLOAT, nil)
@@ -3045,25 +3133,15 @@ f.cmd_MAV_CMD_NAV_TAKEOFF_LOCAL_param5 = ProtoField.new("param5: Y Position (flo
 f.cmd_MAV_CMD_NAV_TAKEOFF_LOCAL_param6 = ProtoField.new("param6: X Position (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_LOCAL_param6", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_TAKEOFF_LOCAL_param7 = ProtoField.new("param7: Z Position (float)", "mavlink_proto.cmd_MAV_CMD_NAV_TAKEOFF_LOCAL_param7", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_NAV_FOLLOW_param1 = ProtoField.new("param1: Following (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FOLLOW_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_FOLLOW_param2 = ProtoField.new("param2: Ground Speed (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FOLLOW_param2", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_FOLLOW_param3 = ProtoField.new("param3: Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FOLLOW_param3", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_FOLLOW_param4 = ProtoField.new("param4: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FOLLOW_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_FOLLOW_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FOLLOW_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_FOLLOW_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FOLLOW_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_FOLLOW_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FOLLOW_param7", ftypes.FLOAT, nil)
-
 f.cmd_MAV_CMD_NAV_CONTINUE_AND_CHANGE_ALT_param1 = ProtoField.new("param1: Action (float)", "mavlink_proto.cmd_MAV_CMD_NAV_CONTINUE_AND_CHANGE_ALT_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_CONTINUE_AND_CHANGE_ALT_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_CONTINUE_AND_CHANGE_ALT_param7", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1 = ProtoField.new("param1: Heading Required (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1 = ProtoField.new("param1: Heading Required (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param2 = ProtoField.new("param2: Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param2", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param4 = ProtoField.new("param4: Xtrack Location (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_DO_FOLLOW_param1 = ProtoField.new("param1: System ID (float)", "mavlink_proto.cmd_MAV_CMD_DO_FOLLOW_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_FOLLOW_param4 = ProtoField.new("param4: Altitude Mode (float)", "mavlink_proto.cmd_MAV_CMD_DO_FOLLOW_param4", ftypes.FLOAT, nil)
@@ -3094,9 +3172,9 @@ f.cmd_MAV_CMD_DO_FIGURE_EIGHT_param6 = ProtoField.new("param6: Longitude/Y (floa
 f.cmd_MAV_CMD_DO_FIGURE_EIGHT_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_DO_FIGURE_EIGHT_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param1 = ProtoField.new("param1: Arc Angle (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ARC_WAYPOINT_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_ROI_param1 = ProtoField.new("param1: ROI Mode (MAV_ROI)", "mavlink_proto.cmd_MAV_CMD_NAV_ROI_param1", ftypes.UINT32, enumEntryName.MAV_ROI)
 f.cmd_MAV_CMD_NAV_ROI_param2 = ProtoField.new("param2: WP Index (float)", "mavlink_proto.cmd_MAV_CMD_NAV_ROI_param2", ftypes.FLOAT, nil)
@@ -3123,20 +3201,18 @@ f.cmd_MAV_CMD_NAV_ALTITUDE_WAIT_param3 = ProtoField.new("param3: Wiggle Time (fl
 
 f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param2 = ProtoField.new("param2: Transition Heading (VTOL_TRANSITION_HEADING)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param2", ftypes.UINT32, enumEntryName.VTOL_TRANSITION_HEADING)
 f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param4 = ProtoField.new("param4: Yaw Angle (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_TAKEOFF_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_VTOL_LAND_param1 = ProtoField.new("param1: Land Options (NAV_VTOL_LAND_OPTIONS)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param1", ftypes.UINT32, enumEntryName.NAV_VTOL_LAND_OPTIONS)
 f.cmd_MAV_CMD_NAV_VTOL_LAND_param3 = ProtoField.new("param3: Approach Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param3", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_VTOL_LAND_param4 = ProtoField.new("param4: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_VTOL_LAND_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_VTOL_LAND_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_VTOL_LAND_param7 = ProtoField.new("param7: Ground Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_VTOL_LAND_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_VTOL_LAND_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_VTOL_LAND_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_VTOL_LAND_param7", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_NAV_DELAY_param1 = ProtoField.new("param1: Delay (float)", "mavlink_proto.cmd_MAV_CMD_NAV_DELAY_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_DELAY_param2 = ProtoField.new("param2: Hour (float)", "mavlink_proto.cmd_MAV_CMD_NAV_DELAY_param2", ftypes.FLOAT, nil)
@@ -3144,9 +3220,9 @@ f.cmd_MAV_CMD_NAV_DELAY_param3 = ProtoField.new("param3: Minute (float)", "mavli
 f.cmd_MAV_CMD_NAV_DELAY_param4 = ProtoField.new("param4: Second (float)", "mavlink_proto.cmd_MAV_CMD_NAV_DELAY_param4", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param1 = ProtoField.new("param1: Max Descent (float)", "mavlink_proto.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_NAV_PAYLOAD_PLACE_param7", ftypes.FLOAT, nil)
 
 
 f.cmd_MAV_CMD_CONDITION_DELAY_param1 = ProtoField.new("param1: Delay (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_DELAY_param1", ftypes.FLOAT, nil)
@@ -3159,9 +3235,7 @@ f.cmd_MAV_CMD_CONDITION_DISTANCE_param1 = ProtoField.new("param1: Distance (floa
 f.cmd_MAV_CMD_CONDITION_YAW_param1 = ProtoField.new("param1: Angle (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_YAW_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_CONDITION_YAW_param2 = ProtoField.new("param2: Angular Speed (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_YAW_param2", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_CONDITION_YAW_param3 = ProtoField.new("param3: Direction (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_YAW_param3", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_CONDITION_YAW_param4 = ProtoField.new("param4: Relative (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_CONDITION_YAW_param4", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_CONDITION_YAW_param4_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_CONDITION_YAW_param4.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_CONDITION_YAW_param4_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_CONDITION_YAW_param4.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_CONDITION_YAW_param4 = ProtoField.new("param4: Relative (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_CONDITION_YAW_param4", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 
 f.cmd_MAV_CMD_DO_SET_MODE_param1 = ProtoField.new("param1: Mode (MAV_MODE_FLAG)", "mavlink_proto.cmd_MAV_CMD_DO_SET_MODE_param1", ftypes.UINT32, nil)
@@ -3183,9 +3257,7 @@ f.cmd_MAV_CMD_DO_CHANGE_SPEED_param1 = ProtoField.new("param1: Speed Type (SPEED
 f.cmd_MAV_CMD_DO_CHANGE_SPEED_param2 = ProtoField.new("param2: Speed (float)", "mavlink_proto.cmd_MAV_CMD_DO_CHANGE_SPEED_param2", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_CHANGE_SPEED_param3 = ProtoField.new("param3: Throttle (float)", "mavlink_proto.cmd_MAV_CMD_DO_CHANGE_SPEED_param3", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_DO_SET_HOME_param1 = ProtoField.new("param1: Use Current (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_HOME_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_SET_HOME_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_HOME_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_SET_HOME_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_HOME_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_SET_HOME_param1 = ProtoField.new("param1: Use Current (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_HOME_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_DO_SET_HOME_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_HOME_param5", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_SET_HOME_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_HOME_param6", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_SET_HOME_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_HOME_param7", ftypes.FLOAT, nil)
@@ -3240,22 +3312,18 @@ f.cmd_MAV_CMD_DO_REPOSITION_param2_flagMAV_DO_REPOSITION_FLAGS_CHANGE_MODE = Pro
 f.cmd_MAV_CMD_DO_REPOSITION_param2_flagMAV_DO_REPOSITION_FLAGS_RELATIVE_YAW = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param2.MAV_DO_REPOSITION_FLAGS_RELATIVE_YAW", "MAV_DO_REPOSITION_FLAGS_RELATIVE_YAW", 2, nil, 2)
 f.cmd_MAV_CMD_DO_REPOSITION_param3 = ProtoField.new("param3: Radius (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param3", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_REPOSITION_param4 = ProtoField.new("param4: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_REPOSITION_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_REPOSITION_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_REPOSITION_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_DO_REPOSITION_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_DO_REPOSITION_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_DO_REPOSITION_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_DO_REPOSITION_param7", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1 = ProtoField.new("param1: Continue (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1 = ProtoField.new("param1: Continue (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
-f.cmd_MAV_CMD_DO_SET_REVERSE_param1 = ProtoField.new("param1: Reverse (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_REVERSE_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_SET_REVERSE_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_REVERSE_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_SET_REVERSE_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_REVERSE_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_SET_REVERSE_param1 = ProtoField.new("param1: Reverse (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_REVERSE_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param1 = ProtoField.new("param1: Gimbal device ID (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param7", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param5", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param6", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_LOCATION_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_DO_SET_ROI_WPNEXT_OFFSET_param1 = ProtoField.new("param1: Gimbal device ID (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_WPNEXT_OFFSET_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_SET_ROI_WPNEXT_OFFSET_param5 = ProtoField.new("param5: Pitch Offset (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_ROI_WPNEXT_OFFSET_param5", ftypes.FLOAT, nil)
@@ -3293,23 +3361,15 @@ f.cmd_MAV_CMD_DO_DIGICAM_CONTROL_param6 = ProtoField.new("param6: Command Identi
 f.cmd_MAV_CMD_DO_DIGICAM_CONTROL_param7 = ProtoField.new("param7: Shot ID (float)", "mavlink_proto.cmd_MAV_CMD_DO_DIGICAM_CONTROL_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param1 = ProtoField.new("param1: Mode (MAV_MOUNT_MODE)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param1", ftypes.UINT32, enumEntryName.MAV_MOUNT_MODE)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2 = ProtoField.new("param2: Stabilize Roll (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3 = ProtoField.new("param3: Stabilize Pitch (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4 = ProtoField.new("param4: Stabilize Yaw (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2 = ProtoField.new("param2: Stabilize Roll (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2", ftypes.UINT32, enumEntryName.MAV_BOOL)
+f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3 = ProtoField.new("param3: Stabilize Pitch (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3", ftypes.UINT32, enumEntryName.MAV_BOOL)
+f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4 = ProtoField.new("param4: Stabilize Yaw (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_DO_MOUNT_CONTROL_param7 = ProtoField.new("param7: Mode (MAV_MOUNT_MODE)", "mavlink_proto.cmd_MAV_CMD_DO_MOUNT_CONTROL_param7", ftypes.UINT32, enumEntryName.MAV_MOUNT_MODE)
 
 f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param1 = ProtoField.new("param1: Distance (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param2 = ProtoField.new("param2: Shutter (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param2", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3 = ProtoField.new("param3: Trigger (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3 = ProtoField.new("param3: Trigger (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param4 = ProtoField.new("param4: Target Camera ID (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param4", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_DO_FENCE_ENABLE_param1 = ProtoField.new("param1: Enable (float)", "mavlink_proto.cmd_MAV_CMD_DO_FENCE_ENABLE_param1", ftypes.FLOAT, nil)
@@ -3328,16 +3388,12 @@ f.cmd_MAV_CMD_DO_MOTOR_TEST_param4 = ProtoField.new("param4: Timeout (float)", "
 f.cmd_MAV_CMD_DO_MOTOR_TEST_param5 = ProtoField.new("param5: Motor Count (float)", "mavlink_proto.cmd_MAV_CMD_DO_MOTOR_TEST_param5", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_MOTOR_TEST_param6 = ProtoField.new("param6: Test Order (MOTOR_TEST_ORDER)", "mavlink_proto.cmd_MAV_CMD_DO_MOTOR_TEST_param6", ftypes.UINT32, enumEntryName.MOTOR_TEST_ORDER)
 
-f.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1 = ProtoField.new("param1: Inverted (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1 = ProtoField.new("param1: Inverted (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_DO_GRIPPER_param1 = ProtoField.new("param1: Gripper ID (float)", "mavlink_proto.cmd_MAV_CMD_DO_GRIPPER_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_GRIPPER_param2 = ProtoField.new("param2: Action (GRIPPER_ACTIONS)", "mavlink_proto.cmd_MAV_CMD_DO_GRIPPER_param2", ftypes.UINT32, enumEntryName.GRIPPER_ACTIONS)
 
-f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2 = ProtoField.new("param2: Axis (AUTOTUNE_AXIS)", "mavlink_proto.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2", ftypes.UINT32, nil)
 f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2_flagAUTOTUNE_AXIS_ROLL = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2.AUTOTUNE_AXIS_ROLL", "AUTOTUNE_AXIS_ROLL", 3, nil, 1)
 f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2_flagAUTOTUNE_AXIS_PITCH = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2.AUTOTUNE_AXIS_PITCH", "AUTOTUNE_AXIS_PITCH", 3, nil, 2)
@@ -3345,9 +3401,7 @@ f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2_flagAUTOTUNE_AXIS_YAW = ProtoField.bool(
 
 f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param1 = ProtoField.new("param1: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param2 = ProtoField.new("param2: Speed (float)", "mavlink_proto.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param2", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3 = ProtoField.new("param3: Angle (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3 = ProtoField.new("param3: Angle (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_INTERVAL_param1 = ProtoField.new("param1: Trigger Cycle (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_INTERVAL_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_INTERVAL_param2 = ProtoField.new("param2: Shutter Integration (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_CAM_TRIGG_INTERVAL_param2", ftypes.FLOAT, nil)
@@ -3378,28 +3432,20 @@ f.cmd_MAV_CMD_DO_GUIDED_LIMITS_param2 = ProtoField.new("param2: Min Altitude (fl
 f.cmd_MAV_CMD_DO_GUIDED_LIMITS_param3 = ProtoField.new("param3: Max Altitude (float)", "mavlink_proto.cmd_MAV_CMD_DO_GUIDED_LIMITS_param3", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_GUIDED_LIMITS_param4 = ProtoField.new("param4: Horiz. Move Limit (float)", "mavlink_proto.cmd_MAV_CMD_DO_GUIDED_LIMITS_param4", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1 = ProtoField.new("param1: Start Engine (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
-f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2 = ProtoField.new("param2: Cold Start (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1 = ProtoField.new("param1: Start Engine (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
+f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2 = ProtoField.new("param2: Cold Start (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param3 = ProtoField.new("param3: Height Delay (float)", "mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param3", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param4 = ProtoField.new("param4: Options (ENGINE_CONTROL_OPTIONS)", "mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param4", ftypes.UINT32, nil)
 f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param4_flagENGINE_CONTROL_OPTIONS_ALLOW_START_WHILE_DISARMED = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param4.ENGINE_CONTROL_OPTIONS_ALLOW_START_WHILE_DISARMED", "ENGINE_CONTROL_OPTIONS_ALLOW_START_WHILE_DISARMED", 2, nil, 1)
 f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param4_flagENGINE_CONTROL_OPTIONS_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_ENGINE_CONTROL_param4.ENGINE_CONTROL_OPTIONS_ENUM_END", "ENGINE_CONTROL_OPTIONS_ENUM_END", 2, nil, 2)
 
 f.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param1 = ProtoField.new("param1: Number (float)", "mavlink_proto.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2 = ProtoField.new("param2: Reset Mission (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2 = ProtoField.new("param2: Reset Mission (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 
 f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param1 = ProtoField.new("param1: Gyro Temperature (float)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param2 = ProtoField.new("param2: Magnetometer (PREFLIGHT_CALIBRATION_MAGNETOMETER)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param2", ftypes.UINT32, enumEntryName.PREFLIGHT_CALIBRATION_MAGNETOMETER)
-f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3 = ProtoField.new("param3: Ground Pressure (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3 = ProtoField.new("param3: Ground Pressure (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param4 = ProtoField.new("param4: Remote Control (float)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param4", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param5 = ProtoField.new("param5: Accelerometer (PREFLIGHT_CALIBRATION_ACCELEROMETER)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param5", ftypes.UINT32, enumEntryName.PREFLIGHT_CALIBRATION_ACCELEROMETER)
 f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param6 = ProtoField.new("param6: Compmot or Airspeed (float)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param6", ftypes.FLOAT, nil)
@@ -3416,7 +3462,6 @@ f.cmd_MAV_CMD_PREFLIGHT_SET_SENSOR_OFFSETS_param7 = ProtoField.new("param7: 6th 
 f.cmd_MAV_CMD_PREFLIGHT_UAVCAN_param1 = ProtoField.new("param1: Actuator ID (float)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_UAVCAN_param1", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param1 = ProtoField.new("param1: Parameter Storage (PREFLIGHT_STORAGE_PARAMETER_ACTION)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_STORAGE_param1", ftypes.UINT32, enumEntryName.PREFLIGHT_STORAGE_PARAMETER_ACTION)
-f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param2 = ProtoField.new("param2: Mission Storage (PREFLIGHT_STORAGE_MISSION_ACTION)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_STORAGE_param2", ftypes.UINT32, enumEntryName.PREFLIGHT_STORAGE_MISSION_ACTION)
 f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param3 = ProtoField.new("param3: Logging Rate (float)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_STORAGE_param3", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param1 = ProtoField.new("param1: Autopilot (REBOOT_SHUTDOWN_ACTION)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param1", ftypes.UINT32, enumEntryName.REBOOT_SHUTDOWN_ACTION)
@@ -3424,14 +3469,6 @@ f.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param2 = ProtoField.new("param2: Compani
 f.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param3 = ProtoField.new("param3: Component Action (REBOOT_SHUTDOWN_ACTION)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param3", ftypes.UINT32, enumEntryName.REBOOT_SHUTDOWN_ACTION)
 f.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param4 = ProtoField.new("param4: Component ID (float)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param4", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param6 = ProtoField.new("param6: Conditions (REBOOT_SHUTDOWN_CONDITIONS)", "mavlink_proto.cmd_MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN_param6", ftypes.UINT32, enumEntryName.REBOOT_SHUTDOWN_CONDITIONS)
-
-f.cmd_MAV_CMD_OVERRIDE_GOTO_param1 = ProtoField.new("param1: Continue (MAV_GOTO)", "mavlink_proto.cmd_MAV_CMD_OVERRIDE_GOTO_param1", ftypes.UINT32, enumEntryName.MAV_GOTO)
-f.cmd_MAV_CMD_OVERRIDE_GOTO_param2 = ProtoField.new("param2: Position (MAV_GOTO)", "mavlink_proto.cmd_MAV_CMD_OVERRIDE_GOTO_param2", ftypes.UINT32, enumEntryName.MAV_GOTO)
-f.cmd_MAV_CMD_OVERRIDE_GOTO_param3 = ProtoField.new("param3: Frame (MAV_FRAME)", "mavlink_proto.cmd_MAV_CMD_OVERRIDE_GOTO_param3", ftypes.UINT32, enumEntryName.MAV_FRAME)
-f.cmd_MAV_CMD_OVERRIDE_GOTO_param4 = ProtoField.new("param4: Yaw (float)", "mavlink_proto.cmd_MAV_CMD_OVERRIDE_GOTO_param4", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_OVERRIDE_GOTO_param5 = ProtoField.new("param5: Latitude/X (float)", "mavlink_proto.cmd_MAV_CMD_OVERRIDE_GOTO_param5", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_OVERRIDE_GOTO_param6 = ProtoField.new("param6: Longitude/Y (float)", "mavlink_proto.cmd_MAV_CMD_OVERRIDE_GOTO_param6", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_OVERRIDE_GOTO_param7 = ProtoField.new("param7: Altitude/Z (float)", "mavlink_proto.cmd_MAV_CMD_OVERRIDE_GOTO_param7", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_OBLIQUE_SURVEY_param1 = ProtoField.new("param1: Distance (float)", "mavlink_proto.cmd_MAV_CMD_OBLIQUE_SURVEY_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_OBLIQUE_SURVEY_param2 = ProtoField.new("param2: Shutter (float)", "mavlink_proto.cmd_MAV_CMD_OBLIQUE_SURVEY_param2", ftypes.FLOAT, nil)
@@ -3452,15 +3489,12 @@ f.cmd_MAV_CMD_ACTUATOR_TEST_param5 = ProtoField.new("param5: Output Function (AC
 f.cmd_MAV_CMD_CONFIGURE_ACTUATOR_param1 = ProtoField.new("param1: Configuration (ACTUATOR_CONFIGURATION)", "mavlink_proto.cmd_MAV_CMD_CONFIGURE_ACTUATOR_param1", ftypes.UINT32, enumEntryName.ACTUATOR_CONFIGURATION)
 f.cmd_MAV_CMD_CONFIGURE_ACTUATOR_param5 = ProtoField.new("param5: Output Function (ACTUATOR_OUTPUT_FUNCTION)", "mavlink_proto.cmd_MAV_CMD_CONFIGURE_ACTUATOR_param5", ftypes.UINT32, enumEntryName.ACTUATOR_OUTPUT_FUNCTION)
 
-f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1 = ProtoField.new("param1: Arm (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+
+f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1 = ProtoField.new("param1: Arm (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param2 = ProtoField.new("param2: Force (float)", "mavlink_proto.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param2", ftypes.FLOAT, nil)
 
 
-f.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_DO_ILLUMINATOR_CONFIGURE_param1 = ProtoField.new("param1: Mode (ILLUMINATOR_MODE)", "mavlink_proto.cmd_MAV_CMD_DO_ILLUMINATOR_CONFIGURE_param1", ftypes.UINT32, enumEntryName.ILLUMINATOR_MODE)
 f.cmd_MAV_CMD_DO_ILLUMINATOR_CONFIGURE_param2 = ProtoField.new("param2: Brightness (float)", "mavlink_proto.cmd_MAV_CMD_DO_ILLUMINATOR_CONFIGURE_param2", ftypes.FLOAT, nil)
@@ -3471,6 +3505,7 @@ f.cmd_MAV_CMD_DO_ILLUMINATOR_CONFIGURE_param4 = ProtoField.new("param4: Strobe D
 f.cmd_MAV_CMD_INJECT_FAILURE_param1 = ProtoField.new("param1: Failure unit (FAILURE_UNIT)", "mavlink_proto.cmd_MAV_CMD_INJECT_FAILURE_param1", ftypes.UINT32, enumEntryName.FAILURE_UNIT)
 f.cmd_MAV_CMD_INJECT_FAILURE_param2 = ProtoField.new("param2: Failure type (FAILURE_TYPE)", "mavlink_proto.cmd_MAV_CMD_INJECT_FAILURE_param2", ftypes.UINT32, enumEntryName.FAILURE_TYPE)
 f.cmd_MAV_CMD_INJECT_FAILURE_param3 = ProtoField.new("param3: Instance (float)", "mavlink_proto.cmd_MAV_CMD_INJECT_FAILURE_param3", ftypes.FLOAT, nil)
+f.cmd_MAV_CMD_INJECT_FAILURE_param4 = ProtoField.new("param4: Instance bitmask (float)", "mavlink_proto.cmd_MAV_CMD_INJECT_FAILURE_param4", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_START_RX_PAIR_param1 = ProtoField.new("param1: RC Type (RC_TYPE)", "mavlink_proto.cmd_MAV_CMD_START_RX_PAIR_param1", ftypes.UINT32, enumEntryName.RC_TYPE)
 f.cmd_MAV_CMD_START_RX_PAIR_param2 = ProtoField.new("param2: RC Sub Type (RC_SUB_TYPE)", "mavlink_proto.cmd_MAV_CMD_START_RX_PAIR_param2", ftypes.UINT32, enumEntryName.RC_SUB_TYPE)
@@ -3489,46 +3524,26 @@ f.cmd_MAV_CMD_REQUEST_MESSAGE_param5 = ProtoField.new("param5: Req Param 4 (floa
 f.cmd_MAV_CMD_REQUEST_MESSAGE_param6 = ProtoField.new("param6: Req Param 5 (float)", "mavlink_proto.cmd_MAV_CMD_REQUEST_MESSAGE_param6", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_REQUEST_MESSAGE_param7 = ProtoField.new("param7: Response Target (float)", "mavlink_proto.cmd_MAV_CMD_REQUEST_MESSAGE_param7", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1 = ProtoField.new("param1: Protocol (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1 = ProtoField.new("param1: Protocol (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
-f.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1 = ProtoField.new("param1: Version (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1 = ProtoField.new("param1: Version (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
-f.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1 = ProtoField.new("param1: Capabilities (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1 = ProtoField.new("param1: Capabilities (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
-f.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1 = ProtoField.new("param1: Settings (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1 = ProtoField.new("param1: Settings (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param1 = ProtoField.new("param1: Storage ID (float)", "mavlink_proto.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2 = ProtoField.new("param2: Information (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2 = ProtoField.new("param2: Information (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_STORAGE_FORMAT_param1 = ProtoField.new("param1: Storage ID (float)", "mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_STORAGE_FORMAT_param2 = ProtoField.new("param2: Format (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param2", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_STORAGE_FORMAT_param2_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param2.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_STORAGE_FORMAT_param2_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param2.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
-f.cmd_MAV_CMD_STORAGE_FORMAT_param3 = ProtoField.new("param3: Reset Image Log (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param3", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_STORAGE_FORMAT_param3_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param3.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_STORAGE_FORMAT_param3_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param3.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_STORAGE_FORMAT_param2 = ProtoField.new("param2: Format (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param2", ftypes.UINT32, enumEntryName.MAV_BOOL)
+f.cmd_MAV_CMD_STORAGE_FORMAT_param3 = ProtoField.new("param3: Reset Image Log (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_STORAGE_FORMAT_param3", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
-f.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1 = ProtoField.new("param1: Capture Status (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1 = ProtoField.new("param1: Capture Status (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
-f.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1 = ProtoField.new("param1: Flight Information (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1 = ProtoField.new("param1: Flight Information (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
-f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1 = ProtoField.new("param1: Reset (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1 = ProtoField.new("param1: Reset (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param2 = ProtoField.new("param2: Target Camera ID (float)", "mavlink_proto.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param2", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_SET_CAMERA_MODE_param1 = ProtoField.new("param1: id (float)", "mavlink_proto.cmd_MAV_CMD_SET_CAMERA_MODE_param1", ftypes.FLOAT, nil)
@@ -3643,9 +3658,7 @@ f.cmd_MAV_CMD_LOGGING_START_param1 = ProtoField.new("param1: Format (float)", "m
 f.cmd_MAV_CMD_AIRFRAME_CONFIGURATION_param1 = ProtoField.new("param1: Landing Gear ID (float)", "mavlink_proto.cmd_MAV_CMD_AIRFRAME_CONFIGURATION_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_AIRFRAME_CONFIGURATION_param2 = ProtoField.new("param2: Landing Gear Position (float)", "mavlink_proto.cmd_MAV_CMD_AIRFRAME_CONFIGURATION_param2", ftypes.FLOAT, nil)
 
-f.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1 = ProtoField.new("param1: Enable (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1", ftypes.UINT32, enumEntryName.MAV_BOOL)
 
 f.cmd_MAV_CMD_PANORAMA_CREATE_param1 = ProtoField.new("param1: Horizontal Angle (float)", "mavlink_proto.cmd_MAV_CMD_PANORAMA_CREATE_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_PANORAMA_CREATE_param2 = ProtoField.new("param2: Vertical Angle (float)", "mavlink_proto.cmd_MAV_CMD_PANORAMA_CREATE_param2", ftypes.FLOAT, nil)
@@ -3653,6 +3666,7 @@ f.cmd_MAV_CMD_PANORAMA_CREATE_param3 = ProtoField.new("param3: Horizontal Speed 
 f.cmd_MAV_CMD_PANORAMA_CREATE_param4 = ProtoField.new("param4: Vertical Speed (float)", "mavlink_proto.cmd_MAV_CMD_PANORAMA_CREATE_param4", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_DO_VTOL_TRANSITION_param1 = ProtoField.new("param1: State (MAV_VTOL_STATE)", "mavlink_proto.cmd_MAV_CMD_DO_VTOL_TRANSITION_param1", ftypes.UINT32, enumEntryName.MAV_VTOL_STATE)
+f.cmd_MAV_CMD_DO_VTOL_TRANSITION_param2 = ProtoField.new("param2: Immediate (float)", "mavlink_proto.cmd_MAV_CMD_DO_VTOL_TRANSITION_param2", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_ARM_AUTHORIZATION_REQUEST_param1 = ProtoField.new("param1: System ID (float)", "mavlink_proto.cmd_MAV_CMD_ARM_AUTHORIZATION_REQUEST_param1", ftypes.FLOAT, nil)
 
@@ -3662,9 +3676,7 @@ f.cmd_MAV_CMD_SET_GUIDED_SUBMODE_CIRCLE_param5 = ProtoField.new("param5: Latitud
 f.cmd_MAV_CMD_SET_GUIDED_SUBMODE_CIRCLE_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_SET_GUIDED_SUBMODE_CIRCLE_param6", ftypes.FLOAT, nil)
 
 f.cmd_MAV_CMD_CONDITION_GATE_param1 = ProtoField.new("param1: Geometry (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param1", ftypes.FLOAT, nil)
-f.cmd_MAV_CMD_CONDITION_GATE_param2 = ProtoField.new("param2: UseAltitude (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param2", ftypes.UINT32, nil)
-f.cmd_MAV_CMD_CONDITION_GATE_param2_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param2.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.cmd_MAV_CMD_CONDITION_GATE_param2_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param2.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.cmd_MAV_CMD_CONDITION_GATE_param2 = ProtoField.new("param2: UseAltitude (MAV_BOOL)", "mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param2", ftypes.UINT32, enumEntryName.MAV_BOOL)
 f.cmd_MAV_CMD_CONDITION_GATE_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param5", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_CONDITION_GATE_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param6", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_CONDITION_GATE_param7 = ProtoField.new("param7: Altitude (float)", "mavlink_proto.cmd_MAV_CMD_CONDITION_GATE_param7", ftypes.FLOAT, nil)
@@ -6057,14 +6069,32 @@ f.SYS_STATUS_errors_count2 = ProtoField.new("errors_count2 (uint16_t)", "mavlink
 f.SYS_STATUS_errors_count3 = ProtoField.new("errors_count3 (uint16_t)", "mavlink_proto.SYS_STATUS_errors_count3", ftypes.UINT16, nil)
 f.SYS_STATUS_errors_count4 = ProtoField.new("errors_count4 (uint16_t)", "mavlink_proto.SYS_STATUS_errors_count4", ftypes.UINT16, nil)
 f.SYS_STATUS_onboard_control_sensors_present_extended = ProtoField.new("onboard_control_sensors_present_extended (MAV_SYS_STATUS_SENSOR_EXTENDED)", "mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended", ftypes.UINT32, nil)
-f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_RECOVERY_SYSTEM = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_RECOVERY_SYSTEM", "MAV_SYS_STATUS_RECOVERY_SYSTEM", 2, nil, 1)
-f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_LEAK = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_LEAK", "MAV_SYS_STATUS_SENSOR_LEAK", 2, nil, 2)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_RECOVERY_SYSTEM = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_RECOVERY_SYSTEM", "MAV_SYS_STATUS_RECOVERY_SYSTEM", 8, nil, 1)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_LEAK = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_LEAK", "MAV_SYS_STATUS_SENSOR_LEAK", 8, nil, 2)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_3D_GYRO3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_3D_GYRO3", "MAV_SYS_STATUS_SENSOR_3D_GYRO3", 8, nil, 4)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_3D_ACCEL3", "MAV_SYS_STATUS_SENSOR_3D_ACCEL3", 8, nil, 8)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_3D_GYRO4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_3D_GYRO4", "MAV_SYS_STATUS_SENSOR_3D_GYRO4", 8, nil, 16)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_3D_ACCEL4", "MAV_SYS_STATUS_SENSOR_3D_ACCEL4", 8, nil, 32)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_3D_MAG3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_3D_MAG3", "MAV_SYS_STATUS_SENSOR_3D_MAG3", 8, nil, 64)
+f.SYS_STATUS_onboard_control_sensors_present_extended_flagMAV_SYS_STATUS_SENSOR_3D_MAG4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_present_extended.MAV_SYS_STATUS_SENSOR_3D_MAG4", "MAV_SYS_STATUS_SENSOR_3D_MAG4", 8, nil, 128)
 f.SYS_STATUS_onboard_control_sensors_enabled_extended = ProtoField.new("onboard_control_sensors_enabled_extended (MAV_SYS_STATUS_SENSOR_EXTENDED)", "mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended", ftypes.UINT32, nil)
-f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_RECOVERY_SYSTEM = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_RECOVERY_SYSTEM", "MAV_SYS_STATUS_RECOVERY_SYSTEM", 2, nil, 1)
-f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_LEAK = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_LEAK", "MAV_SYS_STATUS_SENSOR_LEAK", 2, nil, 2)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_RECOVERY_SYSTEM = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_RECOVERY_SYSTEM", "MAV_SYS_STATUS_RECOVERY_SYSTEM", 8, nil, 1)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_LEAK = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_LEAK", "MAV_SYS_STATUS_SENSOR_LEAK", 8, nil, 2)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_3D_GYRO3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_3D_GYRO3", "MAV_SYS_STATUS_SENSOR_3D_GYRO3", 8, nil, 4)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_3D_ACCEL3", "MAV_SYS_STATUS_SENSOR_3D_ACCEL3", 8, nil, 8)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_3D_GYRO4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_3D_GYRO4", "MAV_SYS_STATUS_SENSOR_3D_GYRO4", 8, nil, 16)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_3D_ACCEL4", "MAV_SYS_STATUS_SENSOR_3D_ACCEL4", 8, nil, 32)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_3D_MAG3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_3D_MAG3", "MAV_SYS_STATUS_SENSOR_3D_MAG3", 8, nil, 64)
+f.SYS_STATUS_onboard_control_sensors_enabled_extended_flagMAV_SYS_STATUS_SENSOR_3D_MAG4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_enabled_extended.MAV_SYS_STATUS_SENSOR_3D_MAG4", "MAV_SYS_STATUS_SENSOR_3D_MAG4", 8, nil, 128)
 f.SYS_STATUS_onboard_control_sensors_health_extended = ProtoField.new("onboard_control_sensors_health_extended (MAV_SYS_STATUS_SENSOR_EXTENDED)", "mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended", ftypes.UINT32, nil)
-f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_RECOVERY_SYSTEM = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_RECOVERY_SYSTEM", "MAV_SYS_STATUS_RECOVERY_SYSTEM", 2, nil, 1)
-f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_LEAK = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_LEAK", "MAV_SYS_STATUS_SENSOR_LEAK", 2, nil, 2)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_RECOVERY_SYSTEM = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_RECOVERY_SYSTEM", "MAV_SYS_STATUS_RECOVERY_SYSTEM", 8, nil, 1)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_LEAK = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_LEAK", "MAV_SYS_STATUS_SENSOR_LEAK", 8, nil, 2)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_3D_GYRO3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_3D_GYRO3", "MAV_SYS_STATUS_SENSOR_3D_GYRO3", 8, nil, 4)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_3D_ACCEL3", "MAV_SYS_STATUS_SENSOR_3D_ACCEL3", 8, nil, 8)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_3D_GYRO4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_3D_GYRO4", "MAV_SYS_STATUS_SENSOR_3D_GYRO4", 8, nil, 16)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_3D_ACCEL4", "MAV_SYS_STATUS_SENSOR_3D_ACCEL4", 8, nil, 32)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_3D_MAG3 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_3D_MAG3", "MAV_SYS_STATUS_SENSOR_3D_MAG3", 8, nil, 64)
+f.SYS_STATUS_onboard_control_sensors_health_extended_flagMAV_SYS_STATUS_SENSOR_3D_MAG4 = ProtoField.bool("mavlink_proto.SYS_STATUS_onboard_control_sensors_health_extended.MAV_SYS_STATUS_SENSOR_3D_MAG4", "MAV_SYS_STATUS_SENSOR_3D_MAG4", 8, nil, 128)
 
 f.SYSTEM_TIME_time_unix_usec = ProtoField.new("time_unix_usec (uint64_t)", "mavlink_proto.SYSTEM_TIME_time_unix_usec", ftypes.UINT64, nil)
 f.SYSTEM_TIME_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.SYSTEM_TIME_time_boot_ms", ftypes.UINT32, nil)
@@ -6085,8 +6115,28 @@ f.CHANGE_OPERATOR_CONTROL_ACK_ack = ProtoField.new("ack (uint8_t)", "mavlink_pro
 
 f.AUTH_KEY_key = ProtoField.new("key (char)", "mavlink_proto.AUTH_KEY_key", ftypes.STRING, nil)
 
+f.LINK_NODE_STATUS_timestamp = ProtoField.new("timestamp (uint64_t)", "mavlink_proto.LINK_NODE_STATUS_timestamp", ftypes.UINT64, nil)
+f.LINK_NODE_STATUS_tx_buf = ProtoField.new("tx_buf (uint8_t)", "mavlink_proto.LINK_NODE_STATUS_tx_buf", ftypes.UINT8, nil)
+f.LINK_NODE_STATUS_rx_buf = ProtoField.new("rx_buf (uint8_t)", "mavlink_proto.LINK_NODE_STATUS_rx_buf", ftypes.UINT8, nil)
+f.LINK_NODE_STATUS_tx_rate = ProtoField.new("tx_rate (uint32_t)", "mavlink_proto.LINK_NODE_STATUS_tx_rate", ftypes.UINT32, nil)
+f.LINK_NODE_STATUS_rx_rate = ProtoField.new("rx_rate (uint32_t)", "mavlink_proto.LINK_NODE_STATUS_rx_rate", ftypes.UINT32, nil)
+f.LINK_NODE_STATUS_rx_parse_err = ProtoField.new("rx_parse_err (uint16_t)", "mavlink_proto.LINK_NODE_STATUS_rx_parse_err", ftypes.UINT16, nil)
+f.LINK_NODE_STATUS_tx_overflows = ProtoField.new("tx_overflows (uint16_t)", "mavlink_proto.LINK_NODE_STATUS_tx_overflows", ftypes.UINT16, nil)
+f.LINK_NODE_STATUS_rx_overflows = ProtoField.new("rx_overflows (uint16_t)", "mavlink_proto.LINK_NODE_STATUS_rx_overflows", ftypes.UINT16, nil)
+f.LINK_NODE_STATUS_messages_sent = ProtoField.new("messages_sent (uint32_t)", "mavlink_proto.LINK_NODE_STATUS_messages_sent", ftypes.UINT32, nil)
+f.LINK_NODE_STATUS_messages_received = ProtoField.new("messages_received (uint32_t)", "mavlink_proto.LINK_NODE_STATUS_messages_received", ftypes.UINT32, nil)
+f.LINK_NODE_STATUS_messages_lost = ProtoField.new("messages_lost (uint32_t)", "mavlink_proto.LINK_NODE_STATUS_messages_lost", ftypes.UINT32, nil)
+
 f.SET_MODE_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.SET_MODE_target_system", ftypes.UINT8, nil)
-f.SET_MODE_base_mode = ProtoField.new("base_mode (MAV_MODE)", "mavlink_proto.SET_MODE_base_mode", ftypes.UINT8, enumEntryName.MAV_MODE)
+f.SET_MODE_base_mode = ProtoField.new("base_mode (MAV_MODE_FLAG)", "mavlink_proto.SET_MODE_base_mode", ftypes.UINT8, nil)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_CUSTOM_MODE_ENABLED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED", "MAV_MODE_FLAG_CUSTOM_MODE_ENABLED", 8, nil, 1)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_TEST_ENABLED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_TEST_ENABLED", "MAV_MODE_FLAG_TEST_ENABLED", 8, nil, 2)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_AUTO_ENABLED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_AUTO_ENABLED", "MAV_MODE_FLAG_AUTO_ENABLED", 8, nil, 4)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_GUIDED_ENABLED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_GUIDED_ENABLED", "MAV_MODE_FLAG_GUIDED_ENABLED", 8, nil, 8)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_STABILIZE_ENABLED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_STABILIZE_ENABLED", "MAV_MODE_FLAG_STABILIZE_ENABLED", 8, nil, 16)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_HIL_ENABLED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_HIL_ENABLED", "MAV_MODE_FLAG_HIL_ENABLED", 8, nil, 32)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_MANUAL_INPUT_ENABLED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_MANUAL_INPUT_ENABLED", "MAV_MODE_FLAG_MANUAL_INPUT_ENABLED", 8, nil, 64)
+f.SET_MODE_base_mode_flagMAV_MODE_FLAG_SAFETY_ARMED = ProtoField.bool("mavlink_proto.SET_MODE_base_mode.MAV_MODE_FLAG_SAFETY_ARMED", "MAV_MODE_FLAG_SAFETY_ARMED", 8, nil, 128)
 f.SET_MODE_custom_mode = ProtoField.new("custom_mode (uint32_t)", "mavlink_proto.SET_MODE_custom_mode", ftypes.UINT32, nil)
 
 f.PARAM_REQUEST_READ_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.PARAM_REQUEST_READ_target_system", ftypes.UINT8, nil)
@@ -6698,6 +6748,10 @@ f.COMMAND_ACK_progress = ProtoField.new("progress (uint8_t)", "mavlink_proto.COM
 f.COMMAND_ACK_result_param2 = ProtoField.new("result_param2 (int32_t)", "mavlink_proto.COMMAND_ACK_result_param2", ftypes.INT32, nil)
 f.COMMAND_ACK_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.COMMAND_ACK_target_system", ftypes.UINT8, nil)
 f.COMMAND_ACK_target_component = ProtoField.new("target_component (uint8_t)", "mavlink_proto.COMMAND_ACK_target_component", ftypes.UINT8, nil)
+
+f.COMMAND_CANCEL_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.COMMAND_CANCEL_target_system", ftypes.UINT8, nil)
+f.COMMAND_CANCEL_target_component = ProtoField.new("target_component (uint8_t)", "mavlink_proto.COMMAND_CANCEL_target_component", ftypes.UINT8, nil)
+f.COMMAND_CANCEL_command = ProtoField.new("command (MAV_CMD)", "mavlink_proto.COMMAND_CANCEL_command", ftypes.UINT16, enumEntryName.MAV_CMD)
 
 f.MANUAL_SETPOINT_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.MANUAL_SETPOINT_time_boot_ms", ftypes.UINT32, nil)
 f.MANUAL_SETPOINT_roll = ProtoField.new("roll (float)", "mavlink_proto.MANUAL_SETPOINT_roll", ftypes.FLOAT, nil)
@@ -8494,7 +8548,11 @@ f.SCALED_PRESSURE3_temperature = ProtoField.new("temperature (int16_t)", "mavlin
 f.SCALED_PRESSURE3_temperature_press_diff = ProtoField.new("temperature_press_diff (int16_t)", "mavlink_proto.SCALED_PRESSURE3_temperature_press_diff", ftypes.INT16, nil)
 
 f.FOLLOW_TARGET_timestamp = ProtoField.new("timestamp (uint64_t)", "mavlink_proto.FOLLOW_TARGET_timestamp", ftypes.UINT64, nil)
-f.FOLLOW_TARGET_est_capabilities = ProtoField.new("est_capabilities (uint8_t)", "mavlink_proto.FOLLOW_TARGET_est_capabilities", ftypes.UINT8, nil)
+f.FOLLOW_TARGET_est_capabilities = ProtoField.new("est_capabilities (FOLLOW_TARGET_CAP_FLAGS)", "mavlink_proto.FOLLOW_TARGET_est_capabilities", ftypes.UINT8, nil)
+f.FOLLOW_TARGET_est_capabilities_flagFOLLOW_TARGET_CAP_FLAGS_POS = ProtoField.bool("mavlink_proto.FOLLOW_TARGET_est_capabilities.FOLLOW_TARGET_CAP_FLAGS_POS", "FOLLOW_TARGET_CAP_FLAGS_POS", 4, nil, 1)
+f.FOLLOW_TARGET_est_capabilities_flagFOLLOW_TARGET_CAP_FLAGS_VEL = ProtoField.bool("mavlink_proto.FOLLOW_TARGET_est_capabilities.FOLLOW_TARGET_CAP_FLAGS_VEL", "FOLLOW_TARGET_CAP_FLAGS_VEL", 4, nil, 2)
+f.FOLLOW_TARGET_est_capabilities_flagFOLLOW_TARGET_CAP_FLAGS_ACCEL = ProtoField.bool("mavlink_proto.FOLLOW_TARGET_est_capabilities.FOLLOW_TARGET_CAP_FLAGS_ACCEL", "FOLLOW_TARGET_CAP_FLAGS_ACCEL", 4, nil, 4)
+f.FOLLOW_TARGET_est_capabilities_flagFOLLOW_TARGET_CAP_FLAGS_ATT_RATES = ProtoField.bool("mavlink_proto.FOLLOW_TARGET_est_capabilities.FOLLOW_TARGET_CAP_FLAGS_ATT_RATES", "FOLLOW_TARGET_CAP_FLAGS_ATT_RATES", 4, nil, 8)
 f.FOLLOW_TARGET_lat = ProtoField.new("lat (int32_t)", "mavlink_proto.FOLLOW_TARGET_lat", ftypes.INT32, nil)
 f.FOLLOW_TARGET_lon = ProtoField.new("lon (int32_t)", "mavlink_proto.FOLLOW_TARGET_lon", ftypes.INT32, nil)
 f.FOLLOW_TARGET_alt = ProtoField.new("alt (float)", "mavlink_proto.FOLLOW_TARGET_alt", ftypes.FLOAT, nil)
@@ -8593,9 +8651,7 @@ f.LANDING_TARGET_q_1 = ProtoField.new("q[1] (float)", "mavlink_proto.LANDING_TAR
 f.LANDING_TARGET_q_2 = ProtoField.new("q[2] (float)", "mavlink_proto.LANDING_TARGET_q_2", ftypes.FLOAT, nil)
 f.LANDING_TARGET_q_3 = ProtoField.new("q[3] (float)", "mavlink_proto.LANDING_TARGET_q_3", ftypes.FLOAT, nil)
 f.LANDING_TARGET_type = ProtoField.new("type (LANDING_TARGET_TYPE)", "mavlink_proto.LANDING_TARGET_type", ftypes.UINT8, enumEntryName.LANDING_TARGET_TYPE)
-f.LANDING_TARGET_position_valid = ProtoField.new("position_valid (MAV_BOOL)", "mavlink_proto.LANDING_TARGET_position_valid", ftypes.UINT8, nil)
-f.LANDING_TARGET_position_valid_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.LANDING_TARGET_position_valid.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.LANDING_TARGET_position_valid_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.LANDING_TARGET_position_valid.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.LANDING_TARGET_position_valid = ProtoField.new("position_valid (MAV_BOOL)", "mavlink_proto.LANDING_TARGET_position_valid", ftypes.UINT8, enumEntryName.MAV_BOOL)
 
 f.FENCE_STATUS_breach_status = ProtoField.new("breach_status (uint8_t)", "mavlink_proto.FENCE_STATUS_breach_status", ftypes.UINT8, nil)
 f.FENCE_STATUS_breach_count = ProtoField.new("breach_count (uint16_t)", "mavlink_proto.FENCE_STATUS_breach_count", ftypes.UINT16, nil)
@@ -8688,7 +8744,7 @@ f.GPS_INPUT_ignore_flags_flagGPS_INPUT_IGNORE_FLAG_HORIZONTAL_ACCURACY = ProtoFi
 f.GPS_INPUT_ignore_flags_flagGPS_INPUT_IGNORE_FLAG_VERTICAL_ACCURACY = ProtoField.bool("mavlink_proto.GPS_INPUT_ignore_flags.GPS_INPUT_IGNORE_FLAG_VERTICAL_ACCURACY", "GPS_INPUT_IGNORE_FLAG_VERTICAL_ACCURACY", 8, nil, 128)
 f.GPS_INPUT_time_week_ms = ProtoField.new("time_week_ms (uint32_t)", "mavlink_proto.GPS_INPUT_time_week_ms", ftypes.UINT32, nil)
 f.GPS_INPUT_time_week = ProtoField.new("time_week (uint16_t)", "mavlink_proto.GPS_INPUT_time_week", ftypes.UINT16, nil)
-f.GPS_INPUT_fix_type = ProtoField.new("fix_type (uint8_t)", "mavlink_proto.GPS_INPUT_fix_type", ftypes.UINT8, nil)
+f.GPS_INPUT_fix_type = ProtoField.new("fix_type (GPS_FIX_TYPE)", "mavlink_proto.GPS_INPUT_fix_type", ftypes.UINT8, enumEntryName.GPS_FIX_TYPE)
 f.GPS_INPUT_lat = ProtoField.new("lat (int32_t)", "mavlink_proto.GPS_INPUT_lat", ftypes.INT32, nil)
 f.GPS_INPUT_lon = ProtoField.new("lon (int32_t)", "mavlink_proto.GPS_INPUT_lon", ftypes.INT32, nil)
 f.GPS_INPUT_alt = ProtoField.new("alt (float)", "mavlink_proto.GPS_INPUT_alt", ftypes.FLOAT, nil)
@@ -9532,9 +9588,7 @@ f.CAMERA_IMAGE_CAPTURED_q_1 = ProtoField.new("q[1] (float)", "mavlink_proto.CAME
 f.CAMERA_IMAGE_CAPTURED_q_2 = ProtoField.new("q[2] (float)", "mavlink_proto.CAMERA_IMAGE_CAPTURED_q_2", ftypes.FLOAT, nil)
 f.CAMERA_IMAGE_CAPTURED_q_3 = ProtoField.new("q[3] (float)", "mavlink_proto.CAMERA_IMAGE_CAPTURED_q_3", ftypes.FLOAT, nil)
 f.CAMERA_IMAGE_CAPTURED_image_index = ProtoField.new("image_index (int32_t)", "mavlink_proto.CAMERA_IMAGE_CAPTURED_image_index", ftypes.INT32, nil)
-f.CAMERA_IMAGE_CAPTURED_capture_result = ProtoField.new("capture_result (MAV_BOOL)", "mavlink_proto.CAMERA_IMAGE_CAPTURED_capture_result", ftypes.INT8, nil)
-f.CAMERA_IMAGE_CAPTURED_capture_result_flagMAV_BOOL_TRUE = ProtoField.bool("mavlink_proto.CAMERA_IMAGE_CAPTURED_capture_result.MAV_BOOL_TRUE", "MAV_BOOL_TRUE", 2, nil, 1)
-f.CAMERA_IMAGE_CAPTURED_capture_result_flagMAV_BOOL_ENUM_END = ProtoField.bool("mavlink_proto.CAMERA_IMAGE_CAPTURED_capture_result.MAV_BOOL_ENUM_END", "MAV_BOOL_ENUM_END", 2, nil, 2)
+f.CAMERA_IMAGE_CAPTURED_capture_result = ProtoField.new("capture_result (MAV_BOOL)", "mavlink_proto.CAMERA_IMAGE_CAPTURED_capture_result", ftypes.INT8, enumEntryName.MAV_BOOL)
 f.CAMERA_IMAGE_CAPTURED_file_url = ProtoField.new("file_url (char)", "mavlink_proto.CAMERA_IMAGE_CAPTURED_file_url", ftypes.STRING, nil)
 
 f.FLIGHT_INFORMATION_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.FLIGHT_INFORMATION_time_boot_ms", ftypes.UINT32, nil)
@@ -10080,6 +10134,7 @@ f.VIDEO_STREAM_INFORMATION_name = ProtoField.new("name (char)", "mavlink_proto.V
 f.VIDEO_STREAM_INFORMATION_uri = ProtoField.new("uri (char)", "mavlink_proto.VIDEO_STREAM_INFORMATION_uri", ftypes.STRING, nil)
 f.VIDEO_STREAM_INFORMATION_encoding = ProtoField.new("encoding (VIDEO_STREAM_ENCODING)", "mavlink_proto.VIDEO_STREAM_INFORMATION_encoding", ftypes.UINT8, enumEntryName.VIDEO_STREAM_ENCODING)
 f.VIDEO_STREAM_INFORMATION_camera_device_id = ProtoField.new("camera_device_id (uint8_t)", "mavlink_proto.VIDEO_STREAM_INFORMATION_camera_device_id", ftypes.UINT8, nil)
+f.VIDEO_STREAM_INFORMATION_vfov = ProtoField.new("vfov (uint16_t)", "mavlink_proto.VIDEO_STREAM_INFORMATION_vfov", ftypes.UINT16, nil)
 
 f.VIDEO_STREAM_STATUS_stream_id = ProtoField.new("stream_id (uint8_t)", "mavlink_proto.VIDEO_STREAM_STATUS_stream_id", ftypes.UINT8, nil)
 f.VIDEO_STREAM_STATUS_flags = ProtoField.new("flags (VIDEO_STREAM_STATUS_FLAGS)", "mavlink_proto.VIDEO_STREAM_STATUS_flags", ftypes.UINT16, nil)
@@ -10093,6 +10148,7 @@ f.VIDEO_STREAM_STATUS_bitrate = ProtoField.new("bitrate (uint32_t)", "mavlink_pr
 f.VIDEO_STREAM_STATUS_rotation = ProtoField.new("rotation (uint16_t)", "mavlink_proto.VIDEO_STREAM_STATUS_rotation", ftypes.UINT16, nil)
 f.VIDEO_STREAM_STATUS_hfov = ProtoField.new("hfov (uint16_t)", "mavlink_proto.VIDEO_STREAM_STATUS_hfov", ftypes.UINT16, nil)
 f.VIDEO_STREAM_STATUS_camera_device_id = ProtoField.new("camera_device_id (uint8_t)", "mavlink_proto.VIDEO_STREAM_STATUS_camera_device_id", ftypes.UINT8, nil)
+f.VIDEO_STREAM_STATUS_vfov = ProtoField.new("vfov (uint16_t)", "mavlink_proto.VIDEO_STREAM_STATUS_vfov", ftypes.UINT16, nil)
 
 f.CAMERA_FOV_STATUS_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.CAMERA_FOV_STATUS_time_boot_ms", ftypes.UINT32, nil)
 f.CAMERA_FOV_STATUS_lat_camera = ProtoField.new("lat_camera (int32_t)", "mavlink_proto.CAMERA_FOV_STATUS_lat_camera", ftypes.INT32, nil)
@@ -10108,6 +10164,7 @@ f.CAMERA_FOV_STATUS_q_3 = ProtoField.new("q[3] (float)", "mavlink_proto.CAMERA_F
 f.CAMERA_FOV_STATUS_hfov = ProtoField.new("hfov (float)", "mavlink_proto.CAMERA_FOV_STATUS_hfov", ftypes.FLOAT, nil)
 f.CAMERA_FOV_STATUS_vfov = ProtoField.new("vfov (float)", "mavlink_proto.CAMERA_FOV_STATUS_vfov", ftypes.FLOAT, nil)
 f.CAMERA_FOV_STATUS_camera_device_id = ProtoField.new("camera_device_id (uint8_t)", "mavlink_proto.CAMERA_FOV_STATUS_camera_device_id", ftypes.UINT8, nil)
+f.CAMERA_FOV_STATUS_stream_id = ProtoField.new("stream_id (uint8_t)", "mavlink_proto.CAMERA_FOV_STATUS_stream_id", ftypes.UINT8, nil)
 
 f.CAMERA_TRACKING_IMAGE_STATUS_tracking_status = ProtoField.new("tracking_status (CAMERA_TRACKING_STATUS_FLAGS)", "mavlink_proto.CAMERA_TRACKING_IMAGE_STATUS_tracking_status", ftypes.UINT8, nil)
 f.CAMERA_TRACKING_IMAGE_STATUS_tracking_status_flagCAMERA_TRACKING_STATUS_FLAGS_ACTIVE = ProtoField.bool("mavlink_proto.CAMERA_TRACKING_IMAGE_STATUS_tracking_status.CAMERA_TRACKING_STATUS_FLAGS_ACTIVE", "CAMERA_TRACKING_STATUS_FLAGS_ACTIVE", 4, nil, 1)
@@ -10423,6 +10480,28 @@ f.GLOBAL_POSITION_SENSOR_epv = ProtoField.new("epv (float)", "mavlink_proto.GLOB
 
 f.WIFI_CONFIG_AP_ssid = ProtoField.new("ssid (char)", "mavlink_proto.WIFI_CONFIG_AP_ssid", ftypes.STRING, nil)
 f.WIFI_CONFIG_AP_password = ProtoField.new("password (char)", "mavlink_proto.WIFI_CONFIG_AP_password", ftypes.STRING, nil)
+f.WIFI_CONFIG_AP_mode = ProtoField.new("mode (WIFI_CONFIG_AP_MODE)", "mavlink_proto.WIFI_CONFIG_AP_mode", ftypes.INT8, enumEntryName.WIFI_CONFIG_AP_MODE)
+f.WIFI_CONFIG_AP_response = ProtoField.new("response (WIFI_CONFIG_AP_RESPONSE)", "mavlink_proto.WIFI_CONFIG_AP_response", ftypes.INT8, enumEntryName.WIFI_CONFIG_AP_RESPONSE)
+
+f.PROTOCOL_VERSION_version = ProtoField.new("version (uint16_t)", "mavlink_proto.PROTOCOL_VERSION_version", ftypes.UINT16, nil)
+f.PROTOCOL_VERSION_min_version = ProtoField.new("min_version (uint16_t)", "mavlink_proto.PROTOCOL_VERSION_min_version", ftypes.UINT16, nil)
+f.PROTOCOL_VERSION_max_version = ProtoField.new("max_version (uint16_t)", "mavlink_proto.PROTOCOL_VERSION_max_version", ftypes.UINT16, nil)
+f.PROTOCOL_VERSION_spec_version_hash_0 = ProtoField.new("spec_version_hash[0] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_0", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_spec_version_hash_1 = ProtoField.new("spec_version_hash[1] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_1", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_spec_version_hash_2 = ProtoField.new("spec_version_hash[2] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_2", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_spec_version_hash_3 = ProtoField.new("spec_version_hash[3] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_3", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_spec_version_hash_4 = ProtoField.new("spec_version_hash[4] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_4", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_spec_version_hash_5 = ProtoField.new("spec_version_hash[5] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_5", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_spec_version_hash_6 = ProtoField.new("spec_version_hash[6] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_6", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_spec_version_hash_7 = ProtoField.new("spec_version_hash[7] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_spec_version_hash_7", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_0 = ProtoField.new("library_version_hash[0] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_0", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_1 = ProtoField.new("library_version_hash[1] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_1", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_2 = ProtoField.new("library_version_hash[2] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_2", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_3 = ProtoField.new("library_version_hash[3] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_3", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_4 = ProtoField.new("library_version_hash[4] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_4", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_5 = ProtoField.new("library_version_hash[5] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_5", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_6 = ProtoField.new("library_version_hash[6] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_6", ftypes.UINT8, nil)
+f.PROTOCOL_VERSION_library_version_hash_7 = ProtoField.new("library_version_hash[7] (uint8_t)", "mavlink_proto.PROTOCOL_VERSION_library_version_hash_7", ftypes.UINT8, nil)
 
 f.AIS_VESSEL_MMSI = ProtoField.new("MMSI (uint32_t)", "mavlink_proto.AIS_VESSEL_MMSI", ftypes.UINT32, nil)
 f.AIS_VESSEL_lat = ProtoField.new("lat (int32_t)", "mavlink_proto.AIS_VESSEL_lat", ftypes.INT32, nil)
@@ -11306,6 +11385,46 @@ f.ONBOARD_COMPUTER_STATUS_status_flags_flagCOMPUTER_STATUS_FLAGS_CPU_THROTTLE = 
 f.ONBOARD_COMPUTER_STATUS_status_flags_flagCOMPUTER_STATUS_FLAGS_THERMAL_THROTTLE = ProtoField.bool("mavlink_proto.ONBOARD_COMPUTER_STATUS_status_flags.COMPUTER_STATUS_FLAGS_THERMAL_THROTTLE", "COMPUTER_STATUS_FLAGS_THERMAL_THROTTLE", 4, nil, 4)
 f.ONBOARD_COMPUTER_STATUS_status_flags_flagCOMPUTER_STATUS_FLAGS_DISK_FULL = ProtoField.bool("mavlink_proto.ONBOARD_COMPUTER_STATUS_status_flags.COMPUTER_STATUS_FLAGS_DISK_FULL", "COMPUTER_STATUS_FLAGS_DISK_FULL", 4, nil, 8)
 
+f.RADIO_RC_CHANNELS_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.RADIO_RC_CHANNELS_target_system", ftypes.UINT8, nil)
+f.RADIO_RC_CHANNELS_target_component = ProtoField.new("target_component (uint8_t)", "mavlink_proto.RADIO_RC_CHANNELS_target_component", ftypes.UINT8, nil)
+f.RADIO_RC_CHANNELS_time_last_update_ms = ProtoField.new("time_last_update_ms (uint32_t)", "mavlink_proto.RADIO_RC_CHANNELS_time_last_update_ms", ftypes.UINT32, nil)
+f.RADIO_RC_CHANNELS_flags = ProtoField.new("flags (RADIO_RC_CHANNELS_FLAGS)", "mavlink_proto.RADIO_RC_CHANNELS_flags", ftypes.UINT16, nil)
+f.RADIO_RC_CHANNELS_flags_flagRADIO_RC_CHANNELS_FLAGS_FAILSAFE = ProtoField.bool("mavlink_proto.RADIO_RC_CHANNELS_flags.RADIO_RC_CHANNELS_FLAGS_FAILSAFE", "RADIO_RC_CHANNELS_FLAGS_FAILSAFE", 2, nil, 1)
+f.RADIO_RC_CHANNELS_flags_flagRADIO_RC_CHANNELS_FLAGS_OUTDATED = ProtoField.bool("mavlink_proto.RADIO_RC_CHANNELS_flags.RADIO_RC_CHANNELS_FLAGS_OUTDATED", "RADIO_RC_CHANNELS_FLAGS_OUTDATED", 2, nil, 2)
+f.RADIO_RC_CHANNELS_count = ProtoField.new("count (uint8_t)", "mavlink_proto.RADIO_RC_CHANNELS_count", ftypes.UINT8, nil)
+f.RADIO_RC_CHANNELS_channels_0 = ProtoField.new("channels[0] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_0", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_1 = ProtoField.new("channels[1] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_1", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_2 = ProtoField.new("channels[2] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_2", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_3 = ProtoField.new("channels[3] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_3", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_4 = ProtoField.new("channels[4] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_4", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_5 = ProtoField.new("channels[5] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_5", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_6 = ProtoField.new("channels[6] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_6", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_7 = ProtoField.new("channels[7] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_7", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_8 = ProtoField.new("channels[8] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_8", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_9 = ProtoField.new("channels[9] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_9", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_10 = ProtoField.new("channels[10] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_10", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_11 = ProtoField.new("channels[11] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_11", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_12 = ProtoField.new("channels[12] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_12", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_13 = ProtoField.new("channels[13] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_13", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_14 = ProtoField.new("channels[14] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_14", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_15 = ProtoField.new("channels[15] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_15", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_16 = ProtoField.new("channels[16] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_16", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_17 = ProtoField.new("channels[17] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_17", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_18 = ProtoField.new("channels[18] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_18", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_19 = ProtoField.new("channels[19] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_19", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_20 = ProtoField.new("channels[20] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_20", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_21 = ProtoField.new("channels[21] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_21", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_22 = ProtoField.new("channels[22] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_22", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_23 = ProtoField.new("channels[23] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_23", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_24 = ProtoField.new("channels[24] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_24", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_25 = ProtoField.new("channels[25] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_25", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_26 = ProtoField.new("channels[26] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_26", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_27 = ProtoField.new("channels[27] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_27", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_28 = ProtoField.new("channels[28] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_28", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_29 = ProtoField.new("channels[29] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_29", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_30 = ProtoField.new("channels[30] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_30", ftypes.INT16, nil)
+f.RADIO_RC_CHANNELS_channels_31 = ProtoField.new("channels[31] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_31", ftypes.INT16, nil)
+
 f.WHEEL_DISTANCE_time_usec = ProtoField.new("time_usec (uint64_t)", "mavlink_proto.WHEEL_DISTANCE_time_usec", ftypes.UINT64, nil)
 f.WHEEL_DISTANCE_count = ProtoField.new("count (uint8_t)", "mavlink_proto.WHEEL_DISTANCE_count", ftypes.UINT8, nil)
 f.WHEEL_DISTANCE_distance_0 = ProtoField.new("distance[0] (double)", "mavlink_proto.WHEEL_DISTANCE_distance_0", ftypes.DOUBLE, nil)
@@ -11336,7 +11455,7 @@ f.WINCH_STATUS_status = ProtoField.new("status (MAV_WINCH_STATUS_FLAG)", "mavlin
 f.WINCH_STATUS_status_flagMAV_WINCH_STATUS_HEALTHY = ProtoField.bool("mavlink_proto.WINCH_STATUS_status.MAV_WINCH_STATUS_HEALTHY", "MAV_WINCH_STATUS_HEALTHY", 4, nil, 1)
 f.WINCH_STATUS_status_flagMAV_WINCH_STATUS_FULLY_RETRACTED = ProtoField.bool("mavlink_proto.WINCH_STATUS_status.MAV_WINCH_STATUS_FULLY_RETRACTED", "MAV_WINCH_STATUS_FULLY_RETRACTED", 4, nil, 2)
 f.WINCH_STATUS_status_flagMAV_WINCH_STATUS_MOVING = ProtoField.bool("mavlink_proto.WINCH_STATUS_status.MAV_WINCH_STATUS_MOVING", "MAV_WINCH_STATUS_MOVING", 4, nil, 4)
-f.WINCH_STATUS_status_flagMAV_WINCH_STATUS_CLUTCH_ENGAGED = ProtoField.bool("mavlink_proto.WINCH_STATUS_status.MAV_WINCH_STATUS_CLUTCH_ENGAGED", "MAV_WINCH_STATUS_CLUTCH_ENGAGED", 4, nil, 8)
+f.WINCH_STATUS_status_flagMAV_WINCH_STATUS_CLUTCH_DISENGAGED = ProtoField.bool("mavlink_proto.WINCH_STATUS_status.MAV_WINCH_STATUS_CLUTCH_DISENGAGED", "MAV_WINCH_STATUS_CLUTCH_DISENGAGED", 4, nil, 8)
 
 f.OPEN_DRONE_ID_BASIC_ID_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.OPEN_DRONE_ID_BASIC_ID_target_system", ftypes.UINT8, nil)
 f.OPEN_DRONE_ID_BASIC_ID_target_component = ProtoField.new("target_component (uint8_t)", "mavlink_proto.OPEN_DRONE_ID_BASIC_ID_target_component", ftypes.UINT8, nil)
@@ -11825,46 +11944,6 @@ f.HYGROMETER_SENSOR_humidity = ProtoField.new("humidity (uint16_t)", "mavlink_pr
 f.MISSION_CHECKSUM_mission_type = ProtoField.new("mission_type (MAV_MISSION_TYPE)", "mavlink_proto.MISSION_CHECKSUM_mission_type", ftypes.UINT8, enumEntryName.MAV_MISSION_TYPE)
 f.MISSION_CHECKSUM_checksum = ProtoField.new("checksum (uint32_t)", "mavlink_proto.MISSION_CHECKSUM_checksum", ftypes.UINT32, nil)
 
-f.RADIO_RC_CHANNELS_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.RADIO_RC_CHANNELS_target_system", ftypes.UINT8, nil)
-f.RADIO_RC_CHANNELS_target_component = ProtoField.new("target_component (uint8_t)", "mavlink_proto.RADIO_RC_CHANNELS_target_component", ftypes.UINT8, nil)
-f.RADIO_RC_CHANNELS_time_last_update_ms = ProtoField.new("time_last_update_ms (uint32_t)", "mavlink_proto.RADIO_RC_CHANNELS_time_last_update_ms", ftypes.UINT32, nil)
-f.RADIO_RC_CHANNELS_flags = ProtoField.new("flags (RADIO_RC_CHANNELS_FLAGS)", "mavlink_proto.RADIO_RC_CHANNELS_flags", ftypes.UINT16, nil)
-f.RADIO_RC_CHANNELS_flags_flagRADIO_RC_CHANNELS_FLAGS_FAILSAFE = ProtoField.bool("mavlink_proto.RADIO_RC_CHANNELS_flags.RADIO_RC_CHANNELS_FLAGS_FAILSAFE", "RADIO_RC_CHANNELS_FLAGS_FAILSAFE", 2, nil, 1)
-f.RADIO_RC_CHANNELS_flags_flagRADIO_RC_CHANNELS_FLAGS_OUTDATED = ProtoField.bool("mavlink_proto.RADIO_RC_CHANNELS_flags.RADIO_RC_CHANNELS_FLAGS_OUTDATED", "RADIO_RC_CHANNELS_FLAGS_OUTDATED", 2, nil, 2)
-f.RADIO_RC_CHANNELS_count = ProtoField.new("count (uint8_t)", "mavlink_proto.RADIO_RC_CHANNELS_count", ftypes.UINT8, nil)
-f.RADIO_RC_CHANNELS_channels_0 = ProtoField.new("channels[0] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_0", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_1 = ProtoField.new("channels[1] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_1", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_2 = ProtoField.new("channels[2] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_2", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_3 = ProtoField.new("channels[3] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_3", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_4 = ProtoField.new("channels[4] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_4", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_5 = ProtoField.new("channels[5] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_5", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_6 = ProtoField.new("channels[6] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_6", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_7 = ProtoField.new("channels[7] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_7", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_8 = ProtoField.new("channels[8] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_8", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_9 = ProtoField.new("channels[9] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_9", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_10 = ProtoField.new("channels[10] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_10", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_11 = ProtoField.new("channels[11] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_11", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_12 = ProtoField.new("channels[12] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_12", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_13 = ProtoField.new("channels[13] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_13", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_14 = ProtoField.new("channels[14] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_14", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_15 = ProtoField.new("channels[15] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_15", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_16 = ProtoField.new("channels[16] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_16", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_17 = ProtoField.new("channels[17] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_17", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_18 = ProtoField.new("channels[18] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_18", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_19 = ProtoField.new("channels[19] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_19", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_20 = ProtoField.new("channels[20] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_20", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_21 = ProtoField.new("channels[21] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_21", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_22 = ProtoField.new("channels[22] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_22", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_23 = ProtoField.new("channels[23] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_23", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_24 = ProtoField.new("channels[24] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_24", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_25 = ProtoField.new("channels[25] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_25", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_26 = ProtoField.new("channels[26] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_26", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_27 = ProtoField.new("channels[27] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_27", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_28 = ProtoField.new("channels[28] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_28", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_29 = ProtoField.new("channels[29] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_29", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_30 = ProtoField.new("channels[30] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_30", ftypes.INT16, nil)
-f.RADIO_RC_CHANNELS_channels_31 = ProtoField.new("channels[31] (int16_t)", "mavlink_proto.RADIO_RC_CHANNELS_channels_31", ftypes.INT16, nil)
-
 f.AVAILABLE_MODES_number_modes = ProtoField.new("number_modes (uint8_t)", "mavlink_proto.AVAILABLE_MODES_number_modes", ftypes.UINT8, nil)
 f.AVAILABLE_MODES_mode_index = ProtoField.new("mode_index (uint8_t)", "mavlink_proto.AVAILABLE_MODES_mode_index", ftypes.UINT8, nil)
 f.AVAILABLE_MODES_standard_mode = ProtoField.new("standard_mode (MAV_STANDARD_MODE)", "mavlink_proto.AVAILABLE_MODES_standard_mode", ftypes.UINT8, enumEntryName.MAV_STANDARD_MODE)
@@ -11879,6 +11958,42 @@ f.CURRENT_MODE_custom_mode = ProtoField.new("custom_mode (uint32_t)", "mavlink_p
 f.CURRENT_MODE_intended_custom_mode = ProtoField.new("intended_custom_mode (uint32_t)", "mavlink_proto.CURRENT_MODE_intended_custom_mode", ftypes.UINT32, nil)
 
 f.AVAILABLE_MODES_MONITOR_seq = ProtoField.new("seq (uint8_t)", "mavlink_proto.AVAILABLE_MODES_MONITOR_seq", ftypes.UINT8, nil)
+
+f.RC_CHANNELS_OVERRIDE_V2_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_target_system", ftypes.UINT8, nil)
+f.RC_CHANNELS_OVERRIDE_V2_target_component = ProtoField.new("target_component (uint8_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_target_component", ftypes.UINT8, nil)
+f.RC_CHANNELS_OVERRIDE_V2_active_mask = ProtoField.new("active_mask (uint32_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_active_mask", ftypes.UINT32, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_0 = ProtoField.new("channels[0] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_0", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_1 = ProtoField.new("channels[1] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_1", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_2 = ProtoField.new("channels[2] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_2", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_3 = ProtoField.new("channels[3] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_3", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_4 = ProtoField.new("channels[4] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_4", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_5 = ProtoField.new("channels[5] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_5", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_6 = ProtoField.new("channels[6] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_6", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_7 = ProtoField.new("channels[7] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_7", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_8 = ProtoField.new("channels[8] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_8", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_9 = ProtoField.new("channels[9] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_9", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_10 = ProtoField.new("channels[10] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_10", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_11 = ProtoField.new("channels[11] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_11", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_12 = ProtoField.new("channels[12] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_12", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_13 = ProtoField.new("channels[13] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_13", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_14 = ProtoField.new("channels[14] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_14", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_15 = ProtoField.new("channels[15] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_15", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_16 = ProtoField.new("channels[16] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_16", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_17 = ProtoField.new("channels[17] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_17", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_18 = ProtoField.new("channels[18] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_18", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_19 = ProtoField.new("channels[19] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_19", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_20 = ProtoField.new("channels[20] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_20", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_21 = ProtoField.new("channels[21] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_21", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_22 = ProtoField.new("channels[22] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_22", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_23 = ProtoField.new("channels[23] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_23", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_24 = ProtoField.new("channels[24] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_24", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_25 = ProtoField.new("channels[25] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_25", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_26 = ProtoField.new("channels[26] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_26", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_27 = ProtoField.new("channels[27] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_27", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_28 = ProtoField.new("channels[28] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_28", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_29 = ProtoField.new("channels[29] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_29", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_30 = ProtoField.new("channels[30] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_30", ftypes.INT16, nil)
+f.RC_CHANNELS_OVERRIDE_V2_channels_31 = ProtoField.new("channels[31] (int16_t)", "mavlink_proto.RC_CHANNELS_OVERRIDE_V2_channels_31", ftypes.INT16, nil)
 
 f.GNSS_INTEGRITY_id = ProtoField.new("id (uint8_t)", "mavlink_proto.GNSS_INTEGRITY_id", ftypes.UINT8, nil)
 f.GNSS_INTEGRITY_system_errors = ProtoField.new("system_errors (GPS_SYSTEM_ERROR_FLAGS)", "mavlink_proto.GNSS_INTEGRITY_system_errors", ftypes.UINT32, nil)
@@ -12159,40 +12274,6 @@ f.TEST_TYPES_f_array_2 = ProtoField.new("f_array[2] (float)", "mavlink_proto.TES
 f.TEST_TYPES_d_array_0 = ProtoField.new("d_array[0] (double)", "mavlink_proto.TEST_TYPES_d_array_0", ftypes.DOUBLE, nil)
 f.TEST_TYPES_d_array_1 = ProtoField.new("d_array[1] (double)", "mavlink_proto.TEST_TYPES_d_array_1", ftypes.DOUBLE, nil)
 f.TEST_TYPES_d_array_2 = ProtoField.new("d_array[2] (double)", "mavlink_proto.TEST_TYPES_d_array_2", ftypes.DOUBLE, nil)
-
-f.NAV_FILTER_BIAS_usec = ProtoField.new("usec (uint64_t)", "mavlink_proto.NAV_FILTER_BIAS_usec", ftypes.UINT64, nil)
-f.NAV_FILTER_BIAS_accel_0 = ProtoField.new("accel_0 (float)", "mavlink_proto.NAV_FILTER_BIAS_accel_0", ftypes.FLOAT, nil)
-f.NAV_FILTER_BIAS_accel_1 = ProtoField.new("accel_1 (float)", "mavlink_proto.NAV_FILTER_BIAS_accel_1", ftypes.FLOAT, nil)
-f.NAV_FILTER_BIAS_accel_2 = ProtoField.new("accel_2 (float)", "mavlink_proto.NAV_FILTER_BIAS_accel_2", ftypes.FLOAT, nil)
-f.NAV_FILTER_BIAS_gyro_0 = ProtoField.new("gyro_0 (float)", "mavlink_proto.NAV_FILTER_BIAS_gyro_0", ftypes.FLOAT, nil)
-f.NAV_FILTER_BIAS_gyro_1 = ProtoField.new("gyro_1 (float)", "mavlink_proto.NAV_FILTER_BIAS_gyro_1", ftypes.FLOAT, nil)
-f.NAV_FILTER_BIAS_gyro_2 = ProtoField.new("gyro_2 (float)", "mavlink_proto.NAV_FILTER_BIAS_gyro_2", ftypes.FLOAT, nil)
-
-f.RADIO_CALIBRATION_aileron_0 = ProtoField.new("aileron[0] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_aileron_0", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_aileron_1 = ProtoField.new("aileron[1] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_aileron_1", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_aileron_2 = ProtoField.new("aileron[2] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_aileron_2", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_elevator_0 = ProtoField.new("elevator[0] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_elevator_0", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_elevator_1 = ProtoField.new("elevator[1] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_elevator_1", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_elevator_2 = ProtoField.new("elevator[2] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_elevator_2", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_rudder_0 = ProtoField.new("rudder[0] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_rudder_0", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_rudder_1 = ProtoField.new("rudder[1] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_rudder_1", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_rudder_2 = ProtoField.new("rudder[2] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_rudder_2", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_gyro_0 = ProtoField.new("gyro[0] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_gyro_0", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_gyro_1 = ProtoField.new("gyro[1] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_gyro_1", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_pitch_0 = ProtoField.new("pitch[0] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_pitch_0", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_pitch_1 = ProtoField.new("pitch[1] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_pitch_1", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_pitch_2 = ProtoField.new("pitch[2] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_pitch_2", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_pitch_3 = ProtoField.new("pitch[3] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_pitch_3", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_pitch_4 = ProtoField.new("pitch[4] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_pitch_4", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_throttle_0 = ProtoField.new("throttle[0] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_throttle_0", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_throttle_1 = ProtoField.new("throttle[1] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_throttle_1", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_throttle_2 = ProtoField.new("throttle[2] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_throttle_2", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_throttle_3 = ProtoField.new("throttle[3] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_throttle_3", ftypes.UINT16, nil)
-f.RADIO_CALIBRATION_throttle_4 = ProtoField.new("throttle[4] (uint16_t)", "mavlink_proto.RADIO_CALIBRATION_throttle_4", ftypes.UINT16, nil)
-
-f.UALBERTA_SYS_STATUS_mode = ProtoField.new("mode (uint8_t)", "mavlink_proto.UALBERTA_SYS_STATUS_mode", ftypes.UINT8, nil)
-f.UALBERTA_SYS_STATUS_nav_mode = ProtoField.new("nav_mode (uint8_t)", "mavlink_proto.UALBERTA_SYS_STATUS_nav_mode", ftypes.UINT8, nil)
-f.UALBERTA_SYS_STATUS_pilot = ProtoField.new("pilot (uint8_t)", "mavlink_proto.UALBERTA_SYS_STATUS_pilot", ftypes.UINT8, nil)
 
 f.UAVIONIX_ADSB_OUT_CFG_ICAO = ProtoField.new("ICAO (uint32_t)", "mavlink_proto.UAVIONIX_ADSB_OUT_CFG_ICAO", ftypes.UINT32, nil)
 f.UAVIONIX_ADSB_OUT_CFG_callsign = ProtoField.new("callsign (char)", "mavlink_proto.UAVIONIX_ADSB_OUT_CFG_callsign", ftypes.STRING, nil)
@@ -13069,6 +13150,107 @@ f.AIRLINK_AUTH_password = ProtoField.new("password (char)", "mavlink_proto.AIRLI
 
 f.AIRLINK_AUTH_RESPONSE_resp_type = ProtoField.new("resp_type (AIRLINK_AUTH_RESPONSE_TYPE)", "mavlink_proto.AIRLINK_AUTH_RESPONSE_resp_type", ftypes.UINT8, enumEntryName.AIRLINK_AUTH_RESPONSE_TYPE)
 
+f.CONTROL_LOADING_AXIS_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.CONTROL_LOADING_AXIS_time_boot_ms", ftypes.UINT32, nil)
+f.CONTROL_LOADING_AXIS_axis = ProtoField.new("axis (CONTROL_AXIS)", "mavlink_proto.CONTROL_LOADING_AXIS_axis", ftypes.UINT8, enumEntryName.CONTROL_AXIS)
+f.CONTROL_LOADING_AXIS_position = ProtoField.new("position (float)", "mavlink_proto.CONTROL_LOADING_AXIS_position", ftypes.FLOAT, nil)
+f.CONTROL_LOADING_AXIS_velocity = ProtoField.new("velocity (float)", "mavlink_proto.CONTROL_LOADING_AXIS_velocity", ftypes.FLOAT, nil)
+f.CONTROL_LOADING_AXIS_force = ProtoField.new("force (float)", "mavlink_proto.CONTROL_LOADING_AXIS_force", ftypes.FLOAT, nil)
+
+f.MOTION_PLATFORM_STATE_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.MOTION_PLATFORM_STATE_time_boot_ms", ftypes.UINT32, nil)
+f.MOTION_PLATFORM_STATE_health = ProtoField.new("health (MOTION_PLATFORM_HEALTH)", "mavlink_proto.MOTION_PLATFORM_STATE_health", ftypes.UINT8, enumEntryName.MOTION_PLATFORM_HEALTH)
+f.MOTION_PLATFORM_STATE_mode = ProtoField.new("mode (MOTION_PLATFORM_MODE)", "mavlink_proto.MOTION_PLATFORM_STATE_mode", ftypes.UINT8, enumEntryName.MOTION_PLATFORM_MODE)
+f.MOTION_PLATFORM_STATE_x = ProtoField.new("x (float)", "mavlink_proto.MOTION_PLATFORM_STATE_x", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_y = ProtoField.new("y (float)", "mavlink_proto.MOTION_PLATFORM_STATE_y", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_z = ProtoField.new("z (float)", "mavlink_proto.MOTION_PLATFORM_STATE_z", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_roll = ProtoField.new("roll (float)", "mavlink_proto.MOTION_PLATFORM_STATE_roll", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_pitch = ProtoField.new("pitch (float)", "mavlink_proto.MOTION_PLATFORM_STATE_pitch", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_yaw = ProtoField.new("yaw (float)", "mavlink_proto.MOTION_PLATFORM_STATE_yaw", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_vel_x = ProtoField.new("vel_x (float)", "mavlink_proto.MOTION_PLATFORM_STATE_vel_x", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_vel_y = ProtoField.new("vel_y (float)", "mavlink_proto.MOTION_PLATFORM_STATE_vel_y", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_vel_z = ProtoField.new("vel_z (float)", "mavlink_proto.MOTION_PLATFORM_STATE_vel_z", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_vel_roll = ProtoField.new("vel_roll (float)", "mavlink_proto.MOTION_PLATFORM_STATE_vel_roll", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_vel_pitch = ProtoField.new("vel_pitch (float)", "mavlink_proto.MOTION_PLATFORM_STATE_vel_pitch", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_vel_yaw = ProtoField.new("vel_yaw (float)", "mavlink_proto.MOTION_PLATFORM_STATE_vel_yaw", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_acc_x = ProtoField.new("acc_x (float)", "mavlink_proto.MOTION_PLATFORM_STATE_acc_x", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_acc_y = ProtoField.new("acc_y (float)", "mavlink_proto.MOTION_PLATFORM_STATE_acc_y", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_acc_z = ProtoField.new("acc_z (float)", "mavlink_proto.MOTION_PLATFORM_STATE_acc_z", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_acc_roll = ProtoField.new("acc_roll (float)", "mavlink_proto.MOTION_PLATFORM_STATE_acc_roll", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_acc_pitch = ProtoField.new("acc_pitch (float)", "mavlink_proto.MOTION_PLATFORM_STATE_acc_pitch", ftypes.FLOAT, nil)
+f.MOTION_PLATFORM_STATE_acc_yaw = ProtoField.new("acc_yaw (float)", "mavlink_proto.MOTION_PLATFORM_STATE_acc_yaw", ftypes.FLOAT, nil)
+
+f.REXROTH_MOTION_PLATFORM_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.REXROTH_MOTION_PLATFORM_time_boot_ms", ftypes.UINT32, nil)
+f.REXROTH_MOTION_PLATFORM_frame_count = ProtoField.new("frame_count (uint32_t)", "mavlink_proto.REXROTH_MOTION_PLATFORM_frame_count", ftypes.UINT32, nil)
+f.REXROTH_MOTION_PLATFORM_motion_status = ProtoField.new("motion_status (uint32_t)", "mavlink_proto.REXROTH_MOTION_PLATFORM_motion_status", ftypes.UINT32, nil)
+f.REXROTH_MOTION_PLATFORM_error_code = ProtoField.new("error_code (uint8_t)", "mavlink_proto.REXROTH_MOTION_PLATFORM_error_code", ftypes.UINT8, nil)
+f.REXROTH_MOTION_PLATFORM_actuator1 = ProtoField.new("actuator1 (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_actuator1", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_actuator2 = ProtoField.new("actuator2 (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_actuator2", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_actuator3 = ProtoField.new("actuator3 (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_actuator3", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_actuator4 = ProtoField.new("actuator4 (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_actuator4", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_actuator5 = ProtoField.new("actuator5 (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_actuator5", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_actuator6 = ProtoField.new("actuator6 (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_actuator6", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_platform_setpoint_x = ProtoField.new("platform_setpoint_x (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_platform_setpoint_x", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_platform_setpoint_y = ProtoField.new("platform_setpoint_y (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_platform_setpoint_y", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_platform_setpoint_z = ProtoField.new("platform_setpoint_z (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_platform_setpoint_z", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_platform_setpoint_roll = ProtoField.new("platform_setpoint_roll (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_platform_setpoint_roll", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_platform_setpoint_pitch = ProtoField.new("platform_setpoint_pitch (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_platform_setpoint_pitch", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_platform_setpoint_yaw = ProtoField.new("platform_setpoint_yaw (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_platform_setpoint_yaw", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_effect_setpoint_x = ProtoField.new("effect_setpoint_x (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_effect_setpoint_x", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_effect_setpoint_y = ProtoField.new("effect_setpoint_y (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_effect_setpoint_y", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_effect_setpoint_z = ProtoField.new("effect_setpoint_z (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_effect_setpoint_z", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_effect_setpoint_roll = ProtoField.new("effect_setpoint_roll (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_effect_setpoint_roll", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_effect_setpoint_pitch = ProtoField.new("effect_setpoint_pitch (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_effect_setpoint_pitch", ftypes.FLOAT, nil)
+f.REXROTH_MOTION_PLATFORM_effect_setpoint_yaw = ProtoField.new("effect_setpoint_yaw (float)", "mavlink_proto.REXROTH_MOTION_PLATFORM_effect_setpoint_yaw", ftypes.FLOAT, nil)
+
+f.MOTION_CUE_EXTRA_time_boot_ms = ProtoField.new("time_boot_ms (uint32_t)", "mavlink_proto.MOTION_CUE_EXTRA_time_boot_ms", ftypes.UINT32, nil)
+f.MOTION_CUE_EXTRA_vel_roll = ProtoField.new("vel_roll (float)", "mavlink_proto.MOTION_CUE_EXTRA_vel_roll", ftypes.FLOAT, nil)
+f.MOTION_CUE_EXTRA_vel_pitch = ProtoField.new("vel_pitch (float)", "mavlink_proto.MOTION_CUE_EXTRA_vel_pitch", ftypes.FLOAT, nil)
+f.MOTION_CUE_EXTRA_vel_yaw = ProtoField.new("vel_yaw (float)", "mavlink_proto.MOTION_CUE_EXTRA_vel_yaw", ftypes.FLOAT, nil)
+f.MOTION_CUE_EXTRA_acc_x = ProtoField.new("acc_x (float)", "mavlink_proto.MOTION_CUE_EXTRA_acc_x", ftypes.FLOAT, nil)
+f.MOTION_CUE_EXTRA_acc_y = ProtoField.new("acc_y (float)", "mavlink_proto.MOTION_CUE_EXTRA_acc_y", ftypes.FLOAT, nil)
+f.MOTION_CUE_EXTRA_acc_z = ProtoField.new("acc_z (float)", "mavlink_proto.MOTION_CUE_EXTRA_acc_z", ftypes.FLOAT, nil)
+
+f.EYE_TRACKING_DATA_time_usec = ProtoField.new("time_usec (uint64_t)", "mavlink_proto.EYE_TRACKING_DATA_time_usec", ftypes.UINT64, nil)
+f.EYE_TRACKING_DATA_sensor_id = ProtoField.new("sensor_id (uint8_t)", "mavlink_proto.EYE_TRACKING_DATA_sensor_id", ftypes.UINT8, nil)
+f.EYE_TRACKING_DATA_gaze_origin_x = ProtoField.new("gaze_origin_x (float)", "mavlink_proto.EYE_TRACKING_DATA_gaze_origin_x", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_gaze_origin_y = ProtoField.new("gaze_origin_y (float)", "mavlink_proto.EYE_TRACKING_DATA_gaze_origin_y", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_gaze_origin_z = ProtoField.new("gaze_origin_z (float)", "mavlink_proto.EYE_TRACKING_DATA_gaze_origin_z", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_gaze_direction_x = ProtoField.new("gaze_direction_x (float)", "mavlink_proto.EYE_TRACKING_DATA_gaze_direction_x", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_gaze_direction_y = ProtoField.new("gaze_direction_y (float)", "mavlink_proto.EYE_TRACKING_DATA_gaze_direction_y", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_gaze_direction_z = ProtoField.new("gaze_direction_z (float)", "mavlink_proto.EYE_TRACKING_DATA_gaze_direction_z", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_video_gaze_x = ProtoField.new("video_gaze_x (float)", "mavlink_proto.EYE_TRACKING_DATA_video_gaze_x", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_video_gaze_y = ProtoField.new("video_gaze_y (float)", "mavlink_proto.EYE_TRACKING_DATA_video_gaze_y", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_surface_id = ProtoField.new("surface_id (uint8_t)", "mavlink_proto.EYE_TRACKING_DATA_surface_id", ftypes.UINT8, nil)
+f.EYE_TRACKING_DATA_surface_gaze_x = ProtoField.new("surface_gaze_x (float)", "mavlink_proto.EYE_TRACKING_DATA_surface_gaze_x", ftypes.FLOAT, nil)
+f.EYE_TRACKING_DATA_surface_gaze_y = ProtoField.new("surface_gaze_y (float)", "mavlink_proto.EYE_TRACKING_DATA_surface_gaze_y", ftypes.FLOAT, nil)
+
+f.LED_STRIP_CONFIG_target_system = ProtoField.new("target_system (uint8_t)", "mavlink_proto.LED_STRIP_CONFIG_target_system", ftypes.UINT8, nil)
+f.LED_STRIP_CONFIG_target_component = ProtoField.new("target_component (uint8_t)", "mavlink_proto.LED_STRIP_CONFIG_target_component", ftypes.UINT8, nil)
+f.LED_STRIP_CONFIG_mode = ProtoField.new("mode (LED_CONFIG_MODE)", "mavlink_proto.LED_STRIP_CONFIG_mode", ftypes.UINT8, enumEntryName.LED_CONFIG_MODE)
+f.LED_STRIP_CONFIG_index = ProtoField.new("index (uint8_t)", "mavlink_proto.LED_STRIP_CONFIG_index", ftypes.UINT8, nil)
+f.LED_STRIP_CONFIG_length = ProtoField.new("length (uint8_t)", "mavlink_proto.LED_STRIP_CONFIG_length", ftypes.UINT8, nil)
+f.LED_STRIP_CONFIG_id = ProtoField.new("id (uint8_t)", "mavlink_proto.LED_STRIP_CONFIG_id", ftypes.UINT8, nil)
+f.LED_STRIP_CONFIG_colors_0 = ProtoField.new("colors[0] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_0", ftypes.UINT32, nil)
+f.LED_STRIP_CONFIG_colors_1 = ProtoField.new("colors[1] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_1", ftypes.UINT32, nil)
+f.LED_STRIP_CONFIG_colors_2 = ProtoField.new("colors[2] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_2", ftypes.UINT32, nil)
+f.LED_STRIP_CONFIG_colors_3 = ProtoField.new("colors[3] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_3", ftypes.UINT32, nil)
+f.LED_STRIP_CONFIG_colors_4 = ProtoField.new("colors[4] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_4", ftypes.UINT32, nil)
+f.LED_STRIP_CONFIG_colors_5 = ProtoField.new("colors[5] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_5", ftypes.UINT32, nil)
+f.LED_STRIP_CONFIG_colors_6 = ProtoField.new("colors[6] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_6", ftypes.UINT32, nil)
+f.LED_STRIP_CONFIG_colors_7 = ProtoField.new("colors[7] (uint32_t)", "mavlink_proto.LED_STRIP_CONFIG_colors_7", ftypes.UINT32, nil)
+
+f.LED_STRIP_STATE_length = ProtoField.new("length (uint8_t)", "mavlink_proto.LED_STRIP_STATE_length", ftypes.UINT8, nil)
+f.LED_STRIP_STATE_index = ProtoField.new("index (uint8_t)", "mavlink_proto.LED_STRIP_STATE_index", ftypes.UINT8, nil)
+f.LED_STRIP_STATE_id = ProtoField.new("id (uint8_t)", "mavlink_proto.LED_STRIP_STATE_id", ftypes.UINT8, nil)
+f.LED_STRIP_STATE_following_flight_mode = ProtoField.new("following_flight_mode (uint8_t)", "mavlink_proto.LED_STRIP_STATE_following_flight_mode", ftypes.UINT8, nil)
+f.LED_STRIP_STATE_colors_0 = ProtoField.new("colors[0] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_0", ftypes.UINT32, nil)
+f.LED_STRIP_STATE_colors_1 = ProtoField.new("colors[1] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_1", ftypes.UINT32, nil)
+f.LED_STRIP_STATE_colors_2 = ProtoField.new("colors[2] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_2", ftypes.UINT32, nil)
+f.LED_STRIP_STATE_colors_3 = ProtoField.new("colors[3] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_3", ftypes.UINT32, nil)
+f.LED_STRIP_STATE_colors_4 = ProtoField.new("colors[4] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_4", ftypes.UINT32, nil)
+f.LED_STRIP_STATE_colors_5 = ProtoField.new("colors[5] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_5", ftypes.UINT32, nil)
+f.LED_STRIP_STATE_colors_6 = ProtoField.new("colors[6] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_6", ftypes.UINT32, nil)
+f.LED_STRIP_STATE_colors_7 = ProtoField.new("colors[7] (uint32_t)", "mavlink_proto.LED_STRIP_STATE_colors_7", ftypes.UINT32, nil)
+
 -- dissect flag field
 function dissect_flags_LIMIT_MODULE(tree, name, tvbrange, value)
     tree:add_le(f[name .. "_flagLIMIT_GPSLOCK"], tvbrange, value)
@@ -13156,6 +13338,12 @@ end
 function dissect_flags_MAV_SYS_STATUS_SENSOR_EXTENDED(tree, name, tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_SYS_STATUS_RECOVERY_SYSTEM"], tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_SYS_STATUS_SENSOR_LEAK"], tvbrange, value)
+    tree:add_le(f[name .. "_flagMAV_SYS_STATUS_SENSOR_3D_GYRO3"], tvbrange, value)
+    tree:add_le(f[name .. "_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL3"], tvbrange, value)
+    tree:add_le(f[name .. "_flagMAV_SYS_STATUS_SENSOR_3D_GYRO4"], tvbrange, value)
+    tree:add_le(f[name .. "_flagMAV_SYS_STATUS_SENSOR_3D_ACCEL4"], tvbrange, value)
+    tree:add_le(f[name .. "_flagMAV_SYS_STATUS_SENSOR_3D_MAG3"], tvbrange, value)
+    tree:add_le(f[name .. "_flagMAV_SYS_STATUS_SENSOR_3D_MAG4"], tvbrange, value)
 end
 -- dissect flag field
 function dissect_flags_FENCE_TYPE(tree, name, tvbrange, value)
@@ -13395,6 +13583,11 @@ function dissect_flags_CAMERA_TRACKING_TARGET_DATA(tree, name, tvbrange, value)
     tree:add_le(f[name .. "_flagCAMERA_TRACKING_TARGET_DATA_IN_STATUS"], tvbrange, value)
 end
 -- dissect flag field
+function dissect_flags_RADIO_RC_CHANNELS_FLAGS(tree, name, tvbrange, value)
+    tree:add_le(f[name .. "_flagRADIO_RC_CHANNELS_FLAGS_FAILSAFE"], tvbrange, value)
+    tree:add_le(f[name .. "_flagRADIO_RC_CHANNELS_FLAGS_OUTDATED"], tvbrange, value)
+end
+-- dissect flag field
 function dissect_flags_ENGINE_CONTROL_OPTIONS(tree, name, tvbrange, value)
     tree:add_le(f[name .. "_flagENGINE_CONTROL_OPTIONS_ALLOW_START_WHILE_DISARMED"], tvbrange, value)
     tree:add_le(f[name .. "_flagENGINE_CONTROL_OPTIONS_ENUM_END"], tvbrange, value)
@@ -13454,7 +13647,7 @@ function dissect_flags_MAV_WINCH_STATUS_FLAG(tree, name, tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_WINCH_STATUS_HEALTHY"], tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_WINCH_STATUS_FULLY_RETRACTED"], tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_WINCH_STATUS_MOVING"], tvbrange, value)
-    tree:add_le(f[name .. "_flagMAV_WINCH_STATUS_CLUTCH_ENGAGED"], tvbrange, value)
+    tree:add_le(f[name .. "_flagMAV_WINCH_STATUS_CLUTCH_DISENGAGED"], tvbrange, value)
 end
 -- dissect flag field
 function dissect_flags_HIL_SENSOR_UPDATED_FLAGS(tree, name, tvbrange, value)
@@ -13518,9 +13711,11 @@ function dissect_flags_GLOBAL_POSITION_FLAGS(tree, name, tvbrange, value)
     tree:add_le(f[name .. "_flagGLOBAL_POSITION_PRIMARY"], tvbrange, value)
 end
 -- dissect flag field
-function dissect_flags_RADIO_RC_CHANNELS_FLAGS(tree, name, tvbrange, value)
-    tree:add_le(f[name .. "_flagRADIO_RC_CHANNELS_FLAGS_FAILSAFE"], tvbrange, value)
-    tree:add_le(f[name .. "_flagRADIO_RC_CHANNELS_FLAGS_OUTDATED"], tvbrange, value)
+function dissect_flags_FOLLOW_TARGET_CAP_FLAGS(tree, name, tvbrange, value)
+    tree:add_le(f[name .. "_flagFOLLOW_TARGET_CAP_FLAGS_POS"], tvbrange, value)
+    tree:add_le(f[name .. "_flagFOLLOW_TARGET_CAP_FLAGS_VEL"], tvbrange, value)
+    tree:add_le(f[name .. "_flagFOLLOW_TARGET_CAP_FLAGS_ACCEL"], tvbrange, value)
+    tree:add_le(f[name .. "_flagFOLLOW_TARGET_CAP_FLAGS_ATT_RATES"], tvbrange, value)
 end
 -- dissect flag field
 function dissect_flags_MAV_MODE_PROPERTY(tree, name, tvbrange, value)
@@ -13563,11 +13758,6 @@ function dissect_flags_MAV_MODE_FLAG_DECODE_POSITION(tree, name, tvbrange, value
     tree:add_le(f[name .. "_flagMAV_MODE_FLAG_DECODE_POSITION_HIL"], tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_MODE_FLAG_DECODE_POSITION_MANUAL"], tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_MODE_FLAG_DECODE_POSITION_SAFETY"], tvbrange, value)
-end
--- dissect flag field
-function dissect_flags_MAV_BOOL(tree, name, tvbrange, value)
-    tree:add_le(f[name .. "_flagMAV_BOOL_TRUE"], tvbrange, value)
-    tree:add_le(f[name .. "_flagMAV_BOOL_ENUM_END"], tvbrange, value)
 end
 -- dissect flag field
 function dissect_flags_MAV_PROTOCOL_CAPABILITY(tree, name, tvbrange, value)
@@ -20632,6 +20822,50 @@ function payload_fns.payload_7(buffer, tree, msgid, offset, limit, pinfo)
     value = tvbrange:string()
     subtree = tree:add_le(f.AUTH_KEY_key, tvbrange, value)
 end
+-- dissect payload of message type LINK_NODE_STATUS
+function payload_fns.payload_8(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 36 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 36)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 0, 8)
+    value = tvbrange:le_uint64()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_timestamp, tvbrange, value)
+    tvbrange = padded(offset + 34, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_tx_buf, tvbrange, value)
+    tvbrange = padded(offset + 35, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_rx_buf, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_tx_rate, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_rx_rate, tvbrange, value)
+    tvbrange = padded(offset + 28, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_rx_parse_err, tvbrange, value)
+    tvbrange = padded(offset + 30, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_tx_overflows, tvbrange, value)
+    tvbrange = padded(offset + 32, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_rx_overflows, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_messages_sent, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_messages_received, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LINK_NODE_STATUS_messages_lost, tvbrange, value)
+end
 -- dissect payload of message type SET_MODE
 function payload_fns.payload_11(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -20648,6 +20882,7 @@ function payload_fns.payload_11(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 5, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.SET_MODE_base_mode, tvbrange, value)
+    dissect_flags_MAV_MODE_FLAG(subtree, "SET_MODE_base_mode", tvbrange, value)
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.SET_MODE_custom_mode, tvbrange, value)
@@ -23186,56 +23421,6 @@ function payload_fns.payload_75_cmd24(buffer, tree, msgid, offset, limit, pinfo)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_TAKEOFF_LOCAL_param7, tvbrange, value)
 end
--- dissect payload of message type COMMAND_INT with command MAV_CMD_NAV_FOLLOW
-function payload_fns.payload_75_cmd25(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 35 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 35)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 30, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_target_system, tvbrange, value)
-    tvbrange = padded(offset + 31, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_target_component, tvbrange, value)
-    tvbrange = padded(offset + 32, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_frame, tvbrange, value)
-    tvbrange = padded(offset + 28, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_command, tvbrange, value)
-    tvbrange = padded(offset + 33, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_current, tvbrange, value)
-    tvbrange = padded(offset + 34, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_autocontinue, tvbrange, value)
-    tvbrange = padded(offset + 0, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param1, tvbrange, value)
-    tvbrange = padded(offset + 4, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param2, tvbrange, value)
-    tvbrange = padded(offset + 8, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param3, tvbrange, value)
-    tvbrange = padded(offset + 12, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param4, tvbrange, value)
-    tvbrange = padded(offset + 16, 4)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param5, tvbrange, value)
-    tvbrange = padded(offset + 20, 4)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param6, tvbrange, value)
-    tvbrange = padded(offset + 24, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param7, tvbrange, value)
-end
 -- dissect payload of message type COMMAND_INT with command MAV_CMD_NAV_CONTINUE_AND_CHANGE_ALT
 function payload_fns.payload_75_cmd30(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -23317,7 +23502,6 @@ function payload_fns.payload_75_cmd31(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param2, tvbrange, value)
@@ -23918,7 +24102,6 @@ function payload_fns.payload_75_cmd92(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -24278,7 +24461,6 @@ function payload_fns.payload_75_cmd115(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_CONDITION_YAW_param4, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_CONDITION_YAW_param4", tvbrange, value)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_int()
     subtree = tree:add_le(f.COMMAND_INT_x, tvbrange, value)
@@ -24521,7 +24703,6 @@ function payload_fns.payload_75_cmd179(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_HOME_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_HOME_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -25223,7 +25404,6 @@ function payload_fns.payload_75_cmd193(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -25274,7 +25454,6 @@ function payload_fns.payload_75_cmd194(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_REVERSE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_REVERSE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -25728,15 +25907,12 @@ function payload_fns.payload_75_cmd204(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4", tvbrange, value)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_int()
     subtree = tree:add_le(f.COMMAND_INT_x, tvbrange, value)
@@ -25834,7 +26010,6 @@ function payload_fns.payload_75_cmd206(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param4, tvbrange, value)
@@ -26030,7 +26205,6 @@ function payload_fns.payload_75_cmd210(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -26131,7 +26305,6 @@ function payload_fns.payload_75_cmd212(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2, tvbrange, value)
@@ -26189,7 +26362,6 @@ function payload_fns.payload_75_cmd213(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param4, tvbrange, value)
@@ -26634,11 +26806,9 @@ function payload_fns.payload_75_cmd223(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_ENGINE_CONTROL_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_ENGINE_CONTROL_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param3, tvbrange, value)
@@ -26690,7 +26860,6 @@ function payload_fns.payload_75_cmd224(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param3, tvbrange, value)
@@ -26794,7 +26963,6 @@ function payload_fns.payload_75_cmd241(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param4, tvbrange, value)
@@ -26941,7 +27109,7 @@ function payload_fns.payload_75_cmd245(buffer, tree, msgid, offset, limit, pinfo
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param1, tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param2, tvbrange, value)
+    subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param3, tvbrange, value)
@@ -27007,56 +27175,6 @@ function payload_fns.payload_75_cmd246(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 24, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_z, tvbrange, value)
-end
--- dissect payload of message type COMMAND_INT with command MAV_CMD_OVERRIDE_GOTO
-function payload_fns.payload_75_cmd252(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 35 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 35)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 30, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_target_system, tvbrange, value)
-    tvbrange = padded(offset + 31, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_target_component, tvbrange, value)
-    tvbrange = padded(offset + 32, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_frame, tvbrange, value)
-    tvbrange = padded(offset + 28, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_command, tvbrange, value)
-    tvbrange = padded(offset + 33, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_current, tvbrange, value)
-    tvbrange = padded(offset + 34, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_INT_autocontinue, tvbrange, value)
-    tvbrange = padded(offset + 0, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param1, tvbrange, value)
-    tvbrange = padded(offset + 4, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param2, tvbrange, value)
-    tvbrange = padded(offset + 8, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param3, tvbrange, value)
-    tvbrange = padded(offset + 12, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param4, tvbrange, value)
-    tvbrange = padded(offset + 16, 4)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param5, tvbrange, value)
-    tvbrange = padded(offset + 20, 4)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param6, tvbrange, value)
-    tvbrange = padded(offset + 24, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param7, tvbrange, value)
 end
 -- dissect payload of message type COMMAND_INT with command MAV_CMD_OBLIQUE_SURVEY
 function payload_fns.payload_75_cmd260(buffer, tree, msgid, offset, limit, pinfo)
@@ -27308,6 +27426,56 @@ function payload_fns.payload_75_cmd311(buffer, tree, msgid, offset, limit, pinfo
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_z, tvbrange, value)
 end
+-- dissect payload of message type COMMAND_INT with command MAV_CMD_DUMMY_ALL
+function payload_fns.payload_75_cmd393(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 35 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 35)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 30, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_target_system, tvbrange, value)
+    tvbrange = padded(offset + 31, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_target_component, tvbrange, value)
+    tvbrange = padded(offset + 32, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_frame, tvbrange, value)
+    tvbrange = padded(offset + 28, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_command, tvbrange, value)
+    tvbrange = padded(offset + 33, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_current, tvbrange, value)
+    tvbrange = padded(offset + 34, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_autocontinue, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_INT_param1, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_INT_param3, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_INT_param4, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.COMMAND_INT_x, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.COMMAND_INT_y, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_INT_z, tvbrange, value)
+end
 -- dissect payload of message type COMMAND_INT with command MAV_CMD_COMPONENT_ARM_DISARM
 function payload_fns.payload_75_cmd400(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -27339,7 +27507,6 @@ function payload_fns.payload_75_cmd400(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param2, tvbrange, value)
@@ -27440,7 +27607,6 @@ function payload_fns.payload_75_cmd405(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -27599,7 +27765,7 @@ function payload_fns.payload_75_cmd420(buffer, tree, msgid, offset, limit, pinfo
     subtree = tree:add_le(f.cmd_MAV_CMD_INJECT_FAILURE_param3, tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
-    subtree = tree:add_le(f.COMMAND_INT_param4, tvbrange, value)
+    subtree = tree:add_le(f.cmd_MAV_CMD_INJECT_FAILURE_param4, tvbrange, value)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_int()
     subtree = tree:add_le(f.COMMAND_INT_x, tvbrange, value)
@@ -27841,7 +28007,6 @@ function payload_fns.payload_75_cmd519(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -27892,7 +28057,6 @@ function payload_fns.payload_75_cmd520(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -27943,7 +28107,6 @@ function payload_fns.payload_75_cmd521(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -27994,7 +28157,6 @@ function payload_fns.payload_75_cmd522(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -28048,7 +28210,6 @@ function payload_fns.payload_75_cmd525(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param3, tvbrange, value)
@@ -28099,11 +28260,9 @@ function payload_fns.payload_75_cmd526(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_STORAGE_FORMAT_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_STORAGE_FORMAT_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_STORAGE_FORMAT_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_STORAGE_FORMAT_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param4, tvbrange, value)
@@ -28148,7 +28307,6 @@ function payload_fns.payload_75_cmd527(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -28199,7 +28357,6 @@ function payload_fns.payload_75_cmd528(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -28250,7 +28407,6 @@ function payload_fns.payload_75_cmd529(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param2, tvbrange, value)
@@ -29753,7 +29909,6 @@ function payload_fns.payload_75_cmd2600(buffer, tree, msgid, offset, limit, pinf
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
@@ -29856,7 +30011,7 @@ function payload_fns.payload_75_cmd3000(buffer, tree, msgid, offset, limit, pinf
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_VTOL_TRANSITION_param1, tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
-    subtree = tree:add_le(f.COMMAND_INT_param2, tvbrange, value)
+    subtree = tree:add_le(f.cmd_MAV_CMD_DO_VTOL_TRANSITION_param2, tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param3, tvbrange, value)
@@ -30057,7 +30212,6 @@ function payload_fns.payload_75_cmd4501(buffer, tree, msgid, offset, limit, pinf
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_CONDITION_GATE_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_CONDITION_GATE_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_param3, tvbrange, value)
@@ -34183,50 +34337,6 @@ function payload_fns.payload_76_cmd24(buffer, tree, msgid, offset, limit, pinfo)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_TAKEOFF_LOCAL_param7, tvbrange, value)
 end
--- dissect payload of message type COMMAND_LONG with command MAV_CMD_NAV_FOLLOW
-function payload_fns.payload_76_cmd25(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 33 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 33)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 30, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_target_system, tvbrange, value)
-    tvbrange = padded(offset + 31, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_target_component, tvbrange, value)
-    tvbrange = padded(offset + 28, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_command, tvbrange, value)
-    tvbrange = padded(offset + 32, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_confirmation, tvbrange, value)
-    tvbrange = padded(offset + 0, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param1, tvbrange, value)
-    tvbrange = padded(offset + 4, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param2, tvbrange, value)
-    tvbrange = padded(offset + 8, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param3, tvbrange, value)
-    tvbrange = padded(offset + 12, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param4, tvbrange, value)
-    tvbrange = padded(offset + 16, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param5, tvbrange, value)
-    tvbrange = padded(offset + 20, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param6, tvbrange, value)
-    tvbrange = padded(offset + 24, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_FOLLOW_param7, tvbrange, value)
-end
 -- dissect payload of message type COMMAND_LONG with command MAV_CMD_NAV_CONTINUE_AND_CHANGE_ALT
 function payload_fns.payload_76_cmd30(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -34296,7 +34406,6 @@ function payload_fns.payload_76_cmd31(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_NAV_LOITER_TO_ALT_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_LOITER_TO_ALT_param2, tvbrange, value)
@@ -34825,7 +34934,6 @@ function payload_fns.payload_76_cmd92(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_NAV_GUIDED_ENABLE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -35143,7 +35251,6 @@ function payload_fns.payload_76_cmd115(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_CONDITION_YAW_param4, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_CONDITION_YAW_param4", tvbrange, value)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param5, tvbrange, value)
@@ -35356,7 +35463,6 @@ function payload_fns.payload_76_cmd179(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_HOME_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_HOME_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -35974,7 +36080,6 @@ function payload_fns.payload_76_cmd193(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_PAUSE_CONTINUE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -36019,7 +36124,6 @@ function payload_fns.payload_76_cmd194(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_REVERSE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_REVERSE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -36419,15 +36523,12 @@ function payload_fns.payload_76_cmd204(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_MOUNT_CONFIGURE_param4", tvbrange, value)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param5, tvbrange, value)
@@ -36513,7 +36614,6 @@ function payload_fns.payload_76_cmd206(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_CAM_TRIGG_DIST_param4, tvbrange, value)
@@ -36685,7 +36785,6 @@ function payload_fns.payload_76_cmd210(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_INVERTED_FLIGHT_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -36774,7 +36873,6 @@ function payload_fns.payload_76_cmd212(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_AUTOTUNE_ENABLE_param2, tvbrange, value)
@@ -36826,7 +36924,6 @@ function payload_fns.payload_76_cmd213(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_NAV_SET_YAW_SPEED_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param4, tvbrange, value)
@@ -37217,11 +37314,9 @@ function payload_fns.payload_76_cmd223(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_ENGINE_CONTROL_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_ENGINE_CONTROL_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_ENGINE_CONTROL_param3, tvbrange, value)
@@ -37267,7 +37362,6 @@ function payload_fns.payload_76_cmd224(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_DO_SET_MISSION_CURRENT_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param3, tvbrange, value)
@@ -37359,7 +37453,6 @@ function payload_fns.payload_76_cmd241(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_CALIBRATION_param4, tvbrange, value)
@@ -37488,7 +37581,7 @@ function payload_fns.payload_76_cmd245(buffer, tree, msgid, offset, limit, pinfo
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param1, tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param2, tvbrange, value)
+    subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_PREFLIGHT_STORAGE_param3, tvbrange, value)
@@ -37548,50 +37641,6 @@ function payload_fns.payload_76_cmd246(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 24, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param7, tvbrange, value)
-end
--- dissect payload of message type COMMAND_LONG with command MAV_CMD_OVERRIDE_GOTO
-function payload_fns.payload_76_cmd252(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 33 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 33)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 30, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_target_system, tvbrange, value)
-    tvbrange = padded(offset + 31, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_target_component, tvbrange, value)
-    tvbrange = padded(offset + 28, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_command, tvbrange, value)
-    tvbrange = padded(offset + 32, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.COMMAND_LONG_confirmation, tvbrange, value)
-    tvbrange = padded(offset + 0, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param1, tvbrange, value)
-    tvbrange = padded(offset + 4, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param2, tvbrange, value)
-    tvbrange = padded(offset + 8, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param3, tvbrange, value)
-    tvbrange = padded(offset + 12, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param4, tvbrange, value)
-    tvbrange = padded(offset + 16, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param5, tvbrange, value)
-    tvbrange = padded(offset + 20, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param6, tvbrange, value)
-    tvbrange = padded(offset + 24, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.cmd_MAV_CMD_OVERRIDE_GOTO_param7, tvbrange, value)
 end
 -- dissect payload of message type COMMAND_LONG with command MAV_CMD_OBLIQUE_SURVEY
 function payload_fns.payload_76_cmd260(buffer, tree, msgid, offset, limit, pinfo)
@@ -37813,6 +37862,50 @@ function payload_fns.payload_76_cmd311(buffer, tree, msgid, offset, limit, pinfo
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param7, tvbrange, value)
 end
+-- dissect payload of message type COMMAND_LONG with command MAV_CMD_DUMMY_ALL
+function payload_fns.payload_76_cmd393(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 33 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 33)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 30, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_target_system, tvbrange, value)
+    tvbrange = padded(offset + 31, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_target_component, tvbrange, value)
+    tvbrange = padded(offset + 28, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_command, tvbrange, value)
+    tvbrange = padded(offset + 32, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_confirmation, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param1, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param3, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param4, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param5, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param6, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param7, tvbrange, value)
+end
 -- dissect payload of message type COMMAND_LONG with command MAV_CMD_COMPONENT_ARM_DISARM
 function payload_fns.payload_76_cmd400(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -37838,7 +37931,6 @@ function payload_fns.payload_76_cmd400(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_COMPONENT_ARM_DISARM_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_COMPONENT_ARM_DISARM_param2, tvbrange, value)
@@ -37927,7 +38019,6 @@ function payload_fns.payload_76_cmd405(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_ILLUMINATOR_ON_OFF_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -38068,7 +38159,7 @@ function payload_fns.payload_76_cmd420(buffer, tree, msgid, offset, limit, pinfo
     subtree = tree:add_le(f.cmd_MAV_CMD_INJECT_FAILURE_param3, tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
-    subtree = tree:add_le(f.COMMAND_LONG_param4, tvbrange, value)
+    subtree = tree:add_le(f.cmd_MAV_CMD_INJECT_FAILURE_param4, tvbrange, value)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param5, tvbrange, value)
@@ -38280,7 +38371,6 @@ function payload_fns.payload_76_cmd519(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_PROTOCOL_VERSION_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -38325,7 +38415,6 @@ function payload_fns.payload_76_cmd520(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_AUTOPILOT_CAPABILITIES_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -38370,7 +38459,6 @@ function payload_fns.payload_76_cmd521(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_CAMERA_INFORMATION_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -38415,7 +38503,6 @@ function payload_fns.payload_76_cmd522(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_CAMERA_SETTINGS_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -38463,7 +38550,6 @@ function payload_fns.payload_76_cmd525(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_STORAGE_INFORMATION_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param3, tvbrange, value)
@@ -38508,11 +38594,9 @@ function payload_fns.payload_76_cmd526(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_STORAGE_FORMAT_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_STORAGE_FORMAT_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_STORAGE_FORMAT_param3, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_STORAGE_FORMAT_param3", tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param4, tvbrange, value)
@@ -38551,7 +38635,6 @@ function payload_fns.payload_76_cmd527(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_CAMERA_CAPTURE_STATUS_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -38596,7 +38679,6 @@ function payload_fns.payload_76_cmd528(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_REQUEST_FLIGHT_INFORMATION_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -38641,7 +38723,6 @@ function payload_fns.payload_76_cmd529(buffer, tree, msgid, offset, limit, pinfo
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_RESET_CAMERA_SETTINGS_param2, tvbrange, value)
@@ -39964,7 +40045,6 @@ function payload_fns.payload_76_cmd2600(buffer, tree, msgid, offset, limit, pinf
     tvbrange = padded(offset + 0, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_CONTROL_HIGH_LATENCY_param1", tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
@@ -40055,7 +40135,7 @@ function payload_fns.payload_76_cmd3000(buffer, tree, msgid, offset, limit, pinf
     subtree = tree:add_le(f.cmd_MAV_CMD_DO_VTOL_TRANSITION_param1, tvbrange, value)
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
-    subtree = tree:add_le(f.COMMAND_LONG_param2, tvbrange, value)
+    subtree = tree:add_le(f.cmd_MAV_CMD_DO_VTOL_TRANSITION_param2, tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param3, tvbrange, value)
@@ -40232,7 +40312,6 @@ function payload_fns.payload_76_cmd4501(buffer, tree, msgid, offset, limit, pinf
     tvbrange = padded(offset + 4, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.cmd_MAV_CMD_CONDITION_GATE_param2, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "cmd_MAV_CMD_CONDITION_GATE_param2", tvbrange, value)
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param3, tvbrange, value)
@@ -43550,6 +43629,31 @@ function payload_fns.payload_77(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 9, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.COMMAND_ACK_target_component, tvbrange, value)
+end
+-- dissect payload of message type COMMAND_CANCEL
+function payload_fns.payload_80(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 4 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 4)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    local cmd_id = padded(offset + 0, 2):le_uint()
+    local cmd_name = enumEntryName.MAV_CMD[cmd_id]
+    if cmd_name ~= nil then
+        pinfo.cols.info:append(": " .. cmd_name)
+    end
+    tvbrange = padded(offset + 2, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_CANCEL_target_system, tvbrange, value)
+    tvbrange = padded(offset + 3, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_CANCEL_target_component, tvbrange, value)
+    tvbrange = padded(offset + 0, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_CANCEL_command, tvbrange, value)
 end
 -- dissect payload of message type MANUAL_SETPOINT
 function payload_fns.payload_81(buffer, tree, msgid, offset, limit, pinfo)
@@ -49091,6 +49195,7 @@ function payload_fns.payload_144(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 92, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.FOLLOW_TARGET_est_capabilities, tvbrange, value)
+    dissect_flags_FOLLOW_TARGET_CAP_FLAGS(subtree, "FOLLOW_TARGET_est_capabilities", tvbrange, value)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_int()
     subtree = tree:add_le(f.FOLLOW_TARGET_lat, tvbrange, value)
@@ -49386,7 +49491,6 @@ function payload_fns.payload_149(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 59, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.LANDING_TARGET_position_valid, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "LANDING_TARGET_position_valid", tvbrange, value)
 end
 -- dissect payload of message type FENCE_STATUS
 function payload_fns.payload_162(buffer, tree, msgid, offset, limit, pinfo)
@@ -52243,7 +52347,6 @@ function payload_fns.payload_263(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 49, 1)
     value = tvbrange:le_int()
     subtree = tree:add_le(f.CAMERA_IMAGE_CAPTURED_capture_result, tvbrange, value)
-    dissect_flags_MAV_BOOL(subtree, "CAMERA_IMAGE_CAPTURED_capture_result", tvbrange, value)
     tvbrange = padded(offset + 50, 205)
     value = tvbrange:string()
     subtree = tree:add_le(f.CAMERA_IMAGE_CAPTURED_file_url, tvbrange, value)
@@ -53869,9 +53972,9 @@ end
 -- dissect payload of message type VIDEO_STREAM_INFORMATION
 function payload_fns.payload_269(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
-    if (offset + 215 > limit) then
+    if (offset + 217 > limit) then
         padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 215)
+        padded:set_size(offset + 217)
         padded = padded:tvb("Untruncated payload")
     else
         padded = buffer
@@ -53919,13 +54022,16 @@ function payload_fns.payload_269(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 214, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.VIDEO_STREAM_INFORMATION_camera_device_id, tvbrange, value)
+    tvbrange = padded(offset + 215, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.VIDEO_STREAM_INFORMATION_vfov, tvbrange, value)
 end
 -- dissect payload of message type VIDEO_STREAM_STATUS
 function payload_fns.payload_270(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
-    if (offset + 20 > limit) then
+    if (offset + 22 > limit) then
         padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 20)
+        padded:set_size(offset + 22)
         padded = padded:tvb("Untruncated payload")
     else
         padded = buffer
@@ -53958,13 +54064,16 @@ function payload_fns.payload_270(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 19, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.VIDEO_STREAM_STATUS_camera_device_id, tvbrange, value)
+    tvbrange = padded(offset + 20, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.VIDEO_STREAM_STATUS_vfov, tvbrange, value)
 end
 -- dissect payload of message type CAMERA_FOV_STATUS
 function payload_fns.payload_271(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
-    if (offset + 53 > limit) then
+    if (offset + 54 > limit) then
         padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 53)
+        padded:set_size(offset + 54)
         padded = padded:tvb("Untruncated payload")
     else
         padded = buffer
@@ -54011,6 +54120,9 @@ function payload_fns.payload_271(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 52, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.CAMERA_FOV_STATUS_camera_device_id, tvbrange, value)
+    tvbrange = padded(offset + 53, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.CAMERA_FOV_STATUS_stream_id, tvbrange, value)
 end
 -- dissect payload of message type CAMERA_TRACKING_IMAGE_STATUS
 function payload_fns.payload_275(buffer, tree, msgid, offset, limit, pinfo)
@@ -54644,9 +54756,9 @@ end
 -- dissect payload of message type WIFI_CONFIG_AP
 function payload_fns.payload_299(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
-    if (offset + 96 > limit) then
+    if (offset + 98 > limit) then
         padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 96)
+        padded:set_size(offset + 98)
         padded = padded:tvb("Untruncated payload")
     else
         padded = buffer
@@ -54657,6 +54769,80 @@ function payload_fns.payload_299(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 32, 64)
     value = tvbrange:string()
     subtree = tree:add_le(f.WIFI_CONFIG_AP_password, tvbrange, value)
+    tvbrange = padded(offset + 96, 1)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.WIFI_CONFIG_AP_mode, tvbrange, value)
+    tvbrange = padded(offset + 97, 1)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.WIFI_CONFIG_AP_response, tvbrange, value)
+end
+-- dissect payload of message type PROTOCOL_VERSION
+function payload_fns.payload_300(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 22 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 22)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 0, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_version, tvbrange, value)
+    tvbrange = padded(offset + 2, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_min_version, tvbrange, value)
+    tvbrange = padded(offset + 4, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_max_version, tvbrange, value)
+    tvbrange = padded(offset + 6, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_0, tvbrange, value)
+    tvbrange = padded(offset + 7, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_1, tvbrange, value)
+    tvbrange = padded(offset + 8, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_2, tvbrange, value)
+    tvbrange = padded(offset + 9, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_3, tvbrange, value)
+    tvbrange = padded(offset + 10, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_4, tvbrange, value)
+    tvbrange = padded(offset + 11, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_5, tvbrange, value)
+    tvbrange = padded(offset + 12, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_6, tvbrange, value)
+    tvbrange = padded(offset + 13, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_spec_version_hash_7, tvbrange, value)
+    tvbrange = padded(offset + 14, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_0, tvbrange, value)
+    tvbrange = padded(offset + 15, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_1, tvbrange, value)
+    tvbrange = padded(offset + 16, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_2, tvbrange, value)
+    tvbrange = padded(offset + 17, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_3, tvbrange, value)
+    tvbrange = padded(offset + 18, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_4, tvbrange, value)
+    tvbrange = padded(offset + 19, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_5, tvbrange, value)
+    tvbrange = padded(offset + 20, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_6, tvbrange, value)
+    tvbrange = padded(offset + 21, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.PROTOCOL_VERSION_library_version_hash_7, tvbrange, value)
 end
 -- dissect payload of message type AIS_VESSEL
 function payload_fns.payload_301(buffer, tree, msgid, offset, limit, pinfo)
@@ -57380,6 +57566,129 @@ function payload_fns.payload_390(buffer, tree, msgid, offset, limit, pinfo)
     subtree = tree:add_le(f.ONBOARD_COMPUTER_STATUS_status_flags, tvbrange, value)
     dissect_flags_COMPUTER_STATUS_FLAGS(subtree, "ONBOARD_COMPUTER_STATUS_status_flags", tvbrange, value)
 end
+-- dissect payload of message type RADIO_RC_CHANNELS
+function payload_fns.payload_420(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 73 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 73)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 6, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_target_system, tvbrange, value)
+    tvbrange = padded(offset + 7, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_target_component, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_time_last_update_ms, tvbrange, value)
+    tvbrange = padded(offset + 4, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_flags, tvbrange, value)
+    dissect_flags_RADIO_RC_CHANNELS_FLAGS(subtree, "RADIO_RC_CHANNELS_flags", tvbrange, value)
+    tvbrange = padded(offset + 8, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_count, tvbrange, value)
+    tvbrange = padded(offset + 9, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_0, tvbrange, value)
+    tvbrange = padded(offset + 11, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_1, tvbrange, value)
+    tvbrange = padded(offset + 13, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_2, tvbrange, value)
+    tvbrange = padded(offset + 15, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_3, tvbrange, value)
+    tvbrange = padded(offset + 17, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_4, tvbrange, value)
+    tvbrange = padded(offset + 19, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_5, tvbrange, value)
+    tvbrange = padded(offset + 21, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_6, tvbrange, value)
+    tvbrange = padded(offset + 23, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_7, tvbrange, value)
+    tvbrange = padded(offset + 25, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_8, tvbrange, value)
+    tvbrange = padded(offset + 27, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_9, tvbrange, value)
+    tvbrange = padded(offset + 29, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_10, tvbrange, value)
+    tvbrange = padded(offset + 31, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_11, tvbrange, value)
+    tvbrange = padded(offset + 33, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_12, tvbrange, value)
+    tvbrange = padded(offset + 35, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_13, tvbrange, value)
+    tvbrange = padded(offset + 37, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_14, tvbrange, value)
+    tvbrange = padded(offset + 39, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_15, tvbrange, value)
+    tvbrange = padded(offset + 41, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_16, tvbrange, value)
+    tvbrange = padded(offset + 43, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_17, tvbrange, value)
+    tvbrange = padded(offset + 45, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_18, tvbrange, value)
+    tvbrange = padded(offset + 47, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_19, tvbrange, value)
+    tvbrange = padded(offset + 49, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_20, tvbrange, value)
+    tvbrange = padded(offset + 51, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_21, tvbrange, value)
+    tvbrange = padded(offset + 53, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_22, tvbrange, value)
+    tvbrange = padded(offset + 55, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_23, tvbrange, value)
+    tvbrange = padded(offset + 57, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_24, tvbrange, value)
+    tvbrange = padded(offset + 59, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_25, tvbrange, value)
+    tvbrange = padded(offset + 61, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_26, tvbrange, value)
+    tvbrange = padded(offset + 63, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_27, tvbrange, value)
+    tvbrange = padded(offset + 65, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_28, tvbrange, value)
+    tvbrange = padded(offset + 67, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_29, tvbrange, value)
+    tvbrange = padded(offset + 69, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_30, tvbrange, value)
+    tvbrange = padded(offset + 71, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_31, tvbrange, value)
+end
 -- dissect payload of message type WHEEL_DISTANCE
 function payload_fns.payload_9000(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -59030,129 +59339,6 @@ function payload_fns.payload_53(buffer, tree, msgid, offset, limit, pinfo)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.MISSION_CHECKSUM_checksum, tvbrange, value)
 end
--- dissect payload of message type RADIO_RC_CHANNELS
-function payload_fns.payload_420(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 73 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 73)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 6, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_target_system, tvbrange, value)
-    tvbrange = padded(offset + 7, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_target_component, tvbrange, value)
-    tvbrange = padded(offset + 0, 4)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_time_last_update_ms, tvbrange, value)
-    tvbrange = padded(offset + 4, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_flags, tvbrange, value)
-    dissect_flags_RADIO_RC_CHANNELS_FLAGS(subtree, "RADIO_RC_CHANNELS_flags", tvbrange, value)
-    tvbrange = padded(offset + 8, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_count, tvbrange, value)
-    tvbrange = padded(offset + 9, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_0, tvbrange, value)
-    tvbrange = padded(offset + 11, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_1, tvbrange, value)
-    tvbrange = padded(offset + 13, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_2, tvbrange, value)
-    tvbrange = padded(offset + 15, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_3, tvbrange, value)
-    tvbrange = padded(offset + 17, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_4, tvbrange, value)
-    tvbrange = padded(offset + 19, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_5, tvbrange, value)
-    tvbrange = padded(offset + 21, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_6, tvbrange, value)
-    tvbrange = padded(offset + 23, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_7, tvbrange, value)
-    tvbrange = padded(offset + 25, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_8, tvbrange, value)
-    tvbrange = padded(offset + 27, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_9, tvbrange, value)
-    tvbrange = padded(offset + 29, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_10, tvbrange, value)
-    tvbrange = padded(offset + 31, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_11, tvbrange, value)
-    tvbrange = padded(offset + 33, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_12, tvbrange, value)
-    tvbrange = padded(offset + 35, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_13, tvbrange, value)
-    tvbrange = padded(offset + 37, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_14, tvbrange, value)
-    tvbrange = padded(offset + 39, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_15, tvbrange, value)
-    tvbrange = padded(offset + 41, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_16, tvbrange, value)
-    tvbrange = padded(offset + 43, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_17, tvbrange, value)
-    tvbrange = padded(offset + 45, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_18, tvbrange, value)
-    tvbrange = padded(offset + 47, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_19, tvbrange, value)
-    tvbrange = padded(offset + 49, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_20, tvbrange, value)
-    tvbrange = padded(offset + 51, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_21, tvbrange, value)
-    tvbrange = padded(offset + 53, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_22, tvbrange, value)
-    tvbrange = padded(offset + 55, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_23, tvbrange, value)
-    tvbrange = padded(offset + 57, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_24, tvbrange, value)
-    tvbrange = padded(offset + 59, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_25, tvbrange, value)
-    tvbrange = padded(offset + 61, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_26, tvbrange, value)
-    tvbrange = padded(offset + 63, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_27, tvbrange, value)
-    tvbrange = padded(offset + 65, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_28, tvbrange, value)
-    tvbrange = padded(offset + 67, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_29, tvbrange, value)
-    tvbrange = padded(offset + 69, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_30, tvbrange, value)
-    tvbrange = padded(offset + 71, 2)
-    value = tvbrange:le_int()
-    subtree = tree:add_le(f.RADIO_RC_CHANNELS_channels_31, tvbrange, value)
-end
 -- dissect payload of message type AVAILABLE_MODES
 function payload_fns.payload_435(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -59216,6 +59402,122 @@ function payload_fns.payload_437(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 0, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.AVAILABLE_MODES_MONITOR_seq, tvbrange, value)
+end
+-- dissect payload of message type RC_CHANNELS_OVERRIDE_V2
+function payload_fns.payload_421(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 70 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 70)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 4, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_target_system, tvbrange, value)
+    tvbrange = padded(offset + 5, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_target_component, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_active_mask, tvbrange, value)
+    tvbrange = padded(offset + 6, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_0, tvbrange, value)
+    tvbrange = padded(offset + 8, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_1, tvbrange, value)
+    tvbrange = padded(offset + 10, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_2, tvbrange, value)
+    tvbrange = padded(offset + 12, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_3, tvbrange, value)
+    tvbrange = padded(offset + 14, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_4, tvbrange, value)
+    tvbrange = padded(offset + 16, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_5, tvbrange, value)
+    tvbrange = padded(offset + 18, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_6, tvbrange, value)
+    tvbrange = padded(offset + 20, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_7, tvbrange, value)
+    tvbrange = padded(offset + 22, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_8, tvbrange, value)
+    tvbrange = padded(offset + 24, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_9, tvbrange, value)
+    tvbrange = padded(offset + 26, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_10, tvbrange, value)
+    tvbrange = padded(offset + 28, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_11, tvbrange, value)
+    tvbrange = padded(offset + 30, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_12, tvbrange, value)
+    tvbrange = padded(offset + 32, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_13, tvbrange, value)
+    tvbrange = padded(offset + 34, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_14, tvbrange, value)
+    tvbrange = padded(offset + 36, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_15, tvbrange, value)
+    tvbrange = padded(offset + 38, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_16, tvbrange, value)
+    tvbrange = padded(offset + 40, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_17, tvbrange, value)
+    tvbrange = padded(offset + 42, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_18, tvbrange, value)
+    tvbrange = padded(offset + 44, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_19, tvbrange, value)
+    tvbrange = padded(offset + 46, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_20, tvbrange, value)
+    tvbrange = padded(offset + 48, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_21, tvbrange, value)
+    tvbrange = padded(offset + 50, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_22, tvbrange, value)
+    tvbrange = padded(offset + 52, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_23, tvbrange, value)
+    tvbrange = padded(offset + 54, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_24, tvbrange, value)
+    tvbrange = padded(offset + 56, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_25, tvbrange, value)
+    tvbrange = padded(offset + 58, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_26, tvbrange, value)
+    tvbrange = padded(offset + 60, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_27, tvbrange, value)
+    tvbrange = padded(offset + 62, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_28, tvbrange, value)
+    tvbrange = padded(offset + 64, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_29, tvbrange, value)
+    tvbrange = padded(offset + 66, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_30, tvbrange, value)
+    tvbrange = padded(offset + 68, 2)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.RC_CHANNELS_OVERRIDE_V2_channels_31, tvbrange, value)
 end
 -- dissect payload of message type GNSS_INTEGRITY
 function payload_fns.payload_441(buffer, tree, msgid, offset, limit, pinfo)
@@ -60074,132 +60376,6 @@ function payload_fns.payload_17000(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 88, 8)
     value = tvbrange:le_double()
     subtree = tree:add_le(f.TEST_TYPES_d_array_2, tvbrange, value)
-end
--- dissect payload of message type NAV_FILTER_BIAS
-function payload_fns.payload_220(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 32 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 32)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 0, 8)
-    value = tvbrange:le_uint64()
-    subtree = tree:add_le(f.NAV_FILTER_BIAS_usec, tvbrange, value)
-    tvbrange = padded(offset + 8, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.NAV_FILTER_BIAS_accel_0, tvbrange, value)
-    tvbrange = padded(offset + 12, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.NAV_FILTER_BIAS_accel_1, tvbrange, value)
-    tvbrange = padded(offset + 16, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.NAV_FILTER_BIAS_accel_2, tvbrange, value)
-    tvbrange = padded(offset + 20, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.NAV_FILTER_BIAS_gyro_0, tvbrange, value)
-    tvbrange = padded(offset + 24, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.NAV_FILTER_BIAS_gyro_1, tvbrange, value)
-    tvbrange = padded(offset + 28, 4)
-    value = tvbrange:le_float()
-    subtree = tree:add_le(f.NAV_FILTER_BIAS_gyro_2, tvbrange, value)
-end
--- dissect payload of message type RADIO_CALIBRATION
-function payload_fns.payload_221(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 42 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 42)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 0, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_aileron_0, tvbrange, value)
-    tvbrange = padded(offset + 2, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_aileron_1, tvbrange, value)
-    tvbrange = padded(offset + 4, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_aileron_2, tvbrange, value)
-    tvbrange = padded(offset + 6, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_elevator_0, tvbrange, value)
-    tvbrange = padded(offset + 8, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_elevator_1, tvbrange, value)
-    tvbrange = padded(offset + 10, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_elevator_2, tvbrange, value)
-    tvbrange = padded(offset + 12, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_rudder_0, tvbrange, value)
-    tvbrange = padded(offset + 14, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_rudder_1, tvbrange, value)
-    tvbrange = padded(offset + 16, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_rudder_2, tvbrange, value)
-    tvbrange = padded(offset + 18, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_gyro_0, tvbrange, value)
-    tvbrange = padded(offset + 20, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_gyro_1, tvbrange, value)
-    tvbrange = padded(offset + 22, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_pitch_0, tvbrange, value)
-    tvbrange = padded(offset + 24, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_pitch_1, tvbrange, value)
-    tvbrange = padded(offset + 26, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_pitch_2, tvbrange, value)
-    tvbrange = padded(offset + 28, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_pitch_3, tvbrange, value)
-    tvbrange = padded(offset + 30, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_pitch_4, tvbrange, value)
-    tvbrange = padded(offset + 32, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_throttle_0, tvbrange, value)
-    tvbrange = padded(offset + 34, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_throttle_1, tvbrange, value)
-    tvbrange = padded(offset + 36, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_throttle_2, tvbrange, value)
-    tvbrange = padded(offset + 38, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_throttle_3, tvbrange, value)
-    tvbrange = padded(offset + 40, 2)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.RADIO_CALIBRATION_throttle_4, tvbrange, value)
-end
--- dissect payload of message type UALBERTA_SYS_STATUS
-function payload_fns.payload_222(buffer, tree, msgid, offset, limit, pinfo)
-    local padded, field_offset, value, subtree, tvbrange
-    if (offset + 3 > limit) then
-        padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 3)
-        padded = padded:tvb("Untruncated payload")
-    else
-        padded = buffer
-    end
-    tvbrange = padded(offset + 0, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.UALBERTA_SYS_STATUS_mode, tvbrange, value)
-    tvbrange = padded(offset + 1, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.UALBERTA_SYS_STATUS_nav_mode, tvbrange, value)
-    tvbrange = padded(offset + 2, 1)
-    value = tvbrange:le_uint()
-    subtree = tree:add_le(f.UALBERTA_SYS_STATUS_pilot, tvbrange, value)
 end
 -- dissect payload of message type UAVIONIX_ADSB_OUT_CFG
 function payload_fns.payload_10001(buffer, tree, msgid, offset, limit, pinfo)
@@ -62740,6 +62916,365 @@ function payload_fns.payload_52001(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 0, 1)
     value = tvbrange:le_uint()
     subtree = tree:add_le(f.AIRLINK_AUTH_RESPONSE_resp_type, tvbrange, value)
+end
+-- dissect payload of message type CONTROL_LOADING_AXIS
+function payload_fns.payload_52501(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 17 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 17)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.CONTROL_LOADING_AXIS_time_boot_ms, tvbrange, value)
+    tvbrange = padded(offset + 16, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.CONTROL_LOADING_AXIS_axis, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.CONTROL_LOADING_AXIS_position, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.CONTROL_LOADING_AXIS_velocity, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.CONTROL_LOADING_AXIS_force, tvbrange, value)
+end
+-- dissect payload of message type MOTION_PLATFORM_STATE
+function payload_fns.payload_52502(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 78 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 78)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_time_boot_ms, tvbrange, value)
+    tvbrange = padded(offset + 76, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_health, tvbrange, value)
+    tvbrange = padded(offset + 77, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_mode, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_x, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_y, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_z, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_roll, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_pitch, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_yaw, tvbrange, value)
+    tvbrange = padded(offset + 28, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_vel_x, tvbrange, value)
+    tvbrange = padded(offset + 32, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_vel_y, tvbrange, value)
+    tvbrange = padded(offset + 36, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_vel_z, tvbrange, value)
+    tvbrange = padded(offset + 40, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_vel_roll, tvbrange, value)
+    tvbrange = padded(offset + 44, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_vel_pitch, tvbrange, value)
+    tvbrange = padded(offset + 48, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_vel_yaw, tvbrange, value)
+    tvbrange = padded(offset + 52, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_acc_x, tvbrange, value)
+    tvbrange = padded(offset + 56, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_acc_y, tvbrange, value)
+    tvbrange = padded(offset + 60, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_acc_z, tvbrange, value)
+    tvbrange = padded(offset + 64, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_acc_roll, tvbrange, value)
+    tvbrange = padded(offset + 68, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_acc_pitch, tvbrange, value)
+    tvbrange = padded(offset + 72, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_PLATFORM_STATE_acc_yaw, tvbrange, value)
+end
+-- dissect payload of message type REXROTH_MOTION_PLATFORM
+function payload_fns.payload_52503(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 85 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 85)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_time_boot_ms, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_frame_count, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_motion_status, tvbrange, value)
+    tvbrange = padded(offset + 84, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_error_code, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_actuator1, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_actuator2, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_actuator3, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_actuator4, tvbrange, value)
+    tvbrange = padded(offset + 28, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_actuator5, tvbrange, value)
+    tvbrange = padded(offset + 32, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_actuator6, tvbrange, value)
+    tvbrange = padded(offset + 36, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_platform_setpoint_x, tvbrange, value)
+    tvbrange = padded(offset + 40, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_platform_setpoint_y, tvbrange, value)
+    tvbrange = padded(offset + 44, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_platform_setpoint_z, tvbrange, value)
+    tvbrange = padded(offset + 48, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_platform_setpoint_roll, tvbrange, value)
+    tvbrange = padded(offset + 52, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_platform_setpoint_pitch, tvbrange, value)
+    tvbrange = padded(offset + 56, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_platform_setpoint_yaw, tvbrange, value)
+    tvbrange = padded(offset + 60, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_effect_setpoint_x, tvbrange, value)
+    tvbrange = padded(offset + 64, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_effect_setpoint_y, tvbrange, value)
+    tvbrange = padded(offset + 68, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_effect_setpoint_z, tvbrange, value)
+    tvbrange = padded(offset + 72, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_effect_setpoint_roll, tvbrange, value)
+    tvbrange = padded(offset + 76, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_effect_setpoint_pitch, tvbrange, value)
+    tvbrange = padded(offset + 80, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.REXROTH_MOTION_PLATFORM_effect_setpoint_yaw, tvbrange, value)
+end
+-- dissect payload of message type MOTION_CUE_EXTRA
+function payload_fns.payload_52504(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 28 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 28)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.MOTION_CUE_EXTRA_time_boot_ms, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_CUE_EXTRA_vel_roll, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_CUE_EXTRA_vel_pitch, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_CUE_EXTRA_vel_yaw, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_CUE_EXTRA_acc_x, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_CUE_EXTRA_acc_y, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.MOTION_CUE_EXTRA_acc_z, tvbrange, value)
+end
+-- dissect payload of message type EYE_TRACKING_DATA
+function payload_fns.payload_52505(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 50 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 50)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 0, 8)
+    value = tvbrange:le_uint64()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_time_usec, tvbrange, value)
+    tvbrange = padded(offset + 48, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_sensor_id, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_gaze_origin_x, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_gaze_origin_y, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_gaze_origin_z, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_gaze_direction_x, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_gaze_direction_y, tvbrange, value)
+    tvbrange = padded(offset + 28, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_gaze_direction_z, tvbrange, value)
+    tvbrange = padded(offset + 32, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_video_gaze_x, tvbrange, value)
+    tvbrange = padded(offset + 36, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_video_gaze_y, tvbrange, value)
+    tvbrange = padded(offset + 49, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_surface_id, tvbrange, value)
+    tvbrange = padded(offset + 40, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_surface_gaze_x, tvbrange, value)
+    tvbrange = padded(offset + 44, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.EYE_TRACKING_DATA_surface_gaze_y, tvbrange, value)
+end
+-- dissect payload of message type LED_STRIP_CONFIG
+function payload_fns.payload_52600(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 38 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 38)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 32, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_target_system, tvbrange, value)
+    tvbrange = padded(offset + 33, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_target_component, tvbrange, value)
+    tvbrange = padded(offset + 34, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_mode, tvbrange, value)
+    tvbrange = padded(offset + 35, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_index, tvbrange, value)
+    tvbrange = padded(offset + 36, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_length, tvbrange, value)
+    tvbrange = padded(offset + 37, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_id, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_0, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_1, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_2, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_3, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_4, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_5, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_6, tvbrange, value)
+    tvbrange = padded(offset + 28, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_CONFIG_colors_7, tvbrange, value)
+end
+-- dissect payload of message type LED_STRIP_STATE
+function payload_fns.payload_52601(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 36 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 36)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 32, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_length, tvbrange, value)
+    tvbrange = padded(offset + 33, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_index, tvbrange, value)
+    tvbrange = padded(offset + 34, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_id, tvbrange, value)
+    tvbrange = padded(offset + 35, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_following_flight_mode, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_0, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_1, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_2, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_3, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_4, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_5, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_6, tvbrange, value)
+    tvbrange = padded(offset + 28, 4)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.LED_STRIP_STATE_colors_7, tvbrange, value)
 end
 -- dissector function
 function mavlink_proto.dissector(buffer,pinfo,tree)

@@ -24,7 +24,7 @@
     <!-- ardupilot specific MAV_CMD_* commands -->
     <enum name="MAV_CMD">
       <!-- 200 to 214 used by common.xml -->
-      <entry value="215" name="MAV_CMD_DO_SET_RESUME_REPEAT_DIST" hasLocation="false" isDestination="false">
+      <entry value="215" name="MAV_CMD_DO_SET_RESUME_REPEAT_DIST">
         <description>Set the distance to be repeated on mission resume</description>
         <param index="1" label="Distance" units="m">Distance.</param>
         <param index="2">Empty.</param>
@@ -34,7 +34,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="216" name="MAV_CMD_DO_SPRAYER" hasLocation="false" isDestination="false">
+      <entry value="216" name="MAV_CMD_DO_SPRAYER">
         <description>Control attached liquid sprayer</description>
         <param index="1" label="Sprayer Enable" minValue="0" maxValue="1" increment="1">0: disable sprayer. 1: enable sprayer.</param>
         <param index="2">Empty.</param>
@@ -44,7 +44,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="217" name="MAV_CMD_DO_SEND_SCRIPT_MESSAGE" hasLocation="false" isDestination="false">
+      <entry value="217" name="MAV_CMD_DO_SEND_SCRIPT_MESSAGE">
         <description>Pass instructions onto scripting, a script should be checking for a new command</description>
         <param index="1" label="ID" minValue="0" maxValue="65535" increment="1">uint16 ID value to be passed to scripting</param>
         <param index="2" label="param 1">float value to be passed to scripting</param>
@@ -64,7 +64,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="83" name="MAV_CMD_NAV_ALTITUDE_WAIT" hasLocation="false" isDestination="false">
+      <entry value="83" name="MAV_CMD_NAV_ALTITUDE_WAIT">
         <description>Mission command to wait for an altitude or downwards vertical speed. This is meant for high altitude balloon launches, allowing the aircraft to be idle until either an altitude is reached or a negative vertical speed is reached (indicating early balloon burst). The wiggle time is how often to wiggle the control surfaces to prevent them seizing up.</description>
         <param index="1" label="Altitude" units="m">Altitude.</param>
         <param index="2" label="Descent Speed" units="m/s">Descent speed.</param>
@@ -74,7 +74,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42000" name="MAV_CMD_POWER_OFF_INITIATED" hasLocation="false" isDestination="false">
+      <entry value="42000" name="MAV_CMD_POWER_OFF_INITIATED">
         <description>A system wide power-off event has been initiated.</description>
         <param index="1">Empty.</param>
         <param index="2">Empty.</param>
@@ -85,7 +85,7 @@
         <param index="7">Empty.</param>
       </entry>
       <!-- MAV_CMD_SOLO_BTN_* are here to provide vendor-specific support for 3DR Solo until a better solution is found to atomically make multiple commands with control flow -->
-      <entry value="42001" name="MAV_CMD_SOLO_BTN_FLY_CLICK" hasLocation="false" isDestination="false">
+      <entry value="42001" name="MAV_CMD_SOLO_BTN_FLY_CLICK">
         <description>FLY button has been clicked.</description>
         <param index="1">Empty.</param>
         <param index="2">Empty.</param>
@@ -95,7 +95,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42002" name="MAV_CMD_SOLO_BTN_FLY_HOLD" hasLocation="false" isDestination="false">
+      <entry value="42002" name="MAV_CMD_SOLO_BTN_FLY_HOLD">
         <description>FLY button has been held for 1.5 seconds.</description>
         <param index="1" label="Takeoff Altitude" units="m">Takeoff altitude.</param>
         <param index="2">Empty.</param>
@@ -105,7 +105,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42003" name="MAV_CMD_SOLO_BTN_PAUSE_CLICK" hasLocation="false" isDestination="false">
+      <entry value="42003" name="MAV_CMD_SOLO_BTN_PAUSE_CLICK">
         <description>PAUSE button has been clicked.</description>
         <param index="1" label="Shot Mode" minValue="0" maxValue="1" increment="1">1 if Solo is in a shot mode, 0 otherwise.</param>
         <param index="2">Empty.</param>
@@ -115,7 +115,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42004" name="MAV_CMD_FIXED_MAG_CAL" hasLocation="false" isDestination="false">
+      <entry value="42004" name="MAV_CMD_FIXED_MAG_CAL">
         <description>Magnetometer calibration based on fixed position
         in earth field given by inclination, declination and intensity.</description>
         <param index="1" label="Declination" units="deg">Magnetic declination.</param>
@@ -126,7 +126,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42005" name="MAV_CMD_FIXED_MAG_CAL_FIELD" hasLocation="false" isDestination="false">
+      <entry value="42005" name="MAV_CMD_FIXED_MAG_CAL_FIELD">
         <description>Magnetometer calibration based on fixed expected field values.</description>
         <param index="1" label="Field X" units="mgauss">Field strength X.</param>
         <param index="2" label="Field Y" units="mgauss">Field strength Y.</param>
@@ -137,7 +137,7 @@
         <param index="7">Empty.</param>
       </entry>
       <!-- 42006 MAV_CMD_FIXED_MAG_CAL_YAW moved to common.xml -->
-      <entry value="42007" name="MAV_CMD_SET_EKF_SOURCE_SET" hasLocation="false" isDestination="false">
+      <entry value="42007" name="MAV_CMD_SET_EKF_SOURCE_SET">
         <description>Set EKF sensor source set.</description>
         <param index="1" label="SourceSetId" minValue="1" maxValue="3" increment="1">Source Set Id.</param>
         <param index="2">Empty.</param>
@@ -147,7 +147,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42424" name="MAV_CMD_DO_START_MAG_CAL" hasLocation="false" isDestination="false">
+      <entry value="42424" name="MAV_CMD_DO_START_MAG_CAL">
         <description>Initiate a magnetometer calibration.</description>
         <param index="1" label="Magnetometers Bitmask" minValue="0" maxValue="255" increment="1">Bitmask of magnetometers to calibrate. Use 0 to calibrate all sensors that can be started (sensors may not start if disabled, unhealthy, etc.). The command will NACK if calibration does not start for a sensor explicitly specified by the bitmask.</param>
         <param index="2" label="Retry on Failure" minValue="0" maxValue="1" increment="1">Automatically retry on failure (0=no retry, 1=retry).</param>
@@ -157,7 +157,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42425" name="MAV_CMD_DO_ACCEPT_MAG_CAL" hasLocation="false" isDestination="false">
+      <entry value="42425" name="MAV_CMD_DO_ACCEPT_MAG_CAL">
         <description>Accept a magnetometer calibration.</description>
         <param index="1" label="Magnetometers Bitmask" minValue="0" maxValue="255" increment="1">Bitmask of magnetometers that calibration is accepted (0 means all).</param>
         <param index="2">Empty.</param>
@@ -167,7 +167,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42426" name="MAV_CMD_DO_CANCEL_MAG_CAL" hasLocation="false" isDestination="false">
+      <entry value="42426" name="MAV_CMD_DO_CANCEL_MAG_CAL">
         <description>Cancel a running magnetometer calibration.</description>
         <param index="1" label="Magnetometers Bitmask" minValue="0" maxValue="255" increment="1">Bitmask of magnetometers to cancel a running calibration (0 means all).</param>
         <param index="2">Empty.</param>
@@ -177,7 +177,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42429" name="MAV_CMD_ACCELCAL_VEHICLE_POS" hasLocation="false" isDestination="false">
+      <entry value="42429" name="MAV_CMD_ACCELCAL_VEHICLE_POS">
         <description>Used when doing accelerometer calibration. When sent to the GCS tells it what position to put the vehicle in. When sent to the vehicle says what position the vehicle is in.</description>
         <param index="1" label="Position" enum="ACCELCAL_VEHICLE_POS">Position.</param>
         <param index="2">Empty.</param>
@@ -187,7 +187,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42428" name="MAV_CMD_DO_SEND_BANNER" hasLocation="false" isDestination="false">
+      <entry value="42428" name="MAV_CMD_DO_SEND_BANNER">
         <description>Reply with the version banner.</description>
         <param index="1">Empty.</param>
         <param index="2">Empty.</param>
@@ -197,7 +197,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42427" name="MAV_CMD_SET_FACTORY_TEST_MODE" hasLocation="false" isDestination="false">
+      <entry value="42427" name="MAV_CMD_SET_FACTORY_TEST_MODE">
         <description>Command autopilot to get into factory test/diagnostic mode.</description>
         <param index="1" label="Test Mode" minValue="0" maxValue="1" increment="1">0: activate test mode, 1: exit test mode.</param>
         <param index="2">Empty.</param>
@@ -207,7 +207,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42501" name="MAV_CMD_GIMBAL_RESET" hasLocation="false" isDestination="false">
+      <entry value="42501" name="MAV_CMD_GIMBAL_RESET">
         <description>Causes the gimbal to reset and boot as if it was just powered on.</description>
         <param index="1">Empty.</param>
         <param index="2">Empty.</param>
@@ -217,7 +217,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42502" name="MAV_CMD_GIMBAL_AXIS_CALIBRATION_STATUS" hasLocation="false" isDestination="false">
+      <entry value="42502" name="MAV_CMD_GIMBAL_AXIS_CALIBRATION_STATUS">
         <description>Reports progress and success or failure of gimbal axis calibration procedure.</description>
         <param index="1" label="Axis" enum="GIMBAL_AXIS">Gimbal axis we're reporting calibration progress for.</param>
         <param index="2" label="Progress" units="%" minValue="0" maxValue="100">Current calibration progress for this axis.</param>
@@ -227,7 +227,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42503" name="MAV_CMD_GIMBAL_REQUEST_AXIS_CALIBRATION" hasLocation="false" isDestination="false">
+      <entry value="42503" name="MAV_CMD_GIMBAL_REQUEST_AXIS_CALIBRATION">
         <description>Starts commutation calibration on the gimbal.</description>
         <param index="1">Empty.</param>
         <param index="2">Empty.</param>
@@ -237,7 +237,7 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42505" name="MAV_CMD_GIMBAL_FULL_RESET" hasLocation="false" isDestination="false">
+      <entry value="42505" name="MAV_CMD_GIMBAL_FULL_RESET">
         <description>Erases gimbal application and parameters.</description>
         <param index="1">Magic number.</param>
         <param index="2">Magic number.</param>
@@ -248,7 +248,7 @@
         <param index="7">Magic number.</param>
       </entry>
       <!-- 42600 used by common.xml -->
-      <entry value="42650" name="MAV_CMD_FLASH_BOOTLOADER" hasLocation="false" isDestination="false">
+      <entry value="42650" name="MAV_CMD_FLASH_BOOTLOADER">
         <description>Update the bootloader</description>
         <param index="1">Empty</param>
         <param index="2">Empty</param>
@@ -258,12 +258,12 @@
         <param index="6">Empty</param>
         <param index="7">Empty</param>
       </entry>
-      <entry value="42651" name="MAV_CMD_BATTERY_RESET" hasLocation="false" isDestination="false">
+      <entry value="42651" name="MAV_CMD_BATTERY_RESET">
         <description>Reset battery capacity for batteries that accumulate consumed battery via integration.</description>
         <param index="1" label="battery mask">Bitmask of batteries to reset. Least significant bit is for the first battery.</param>
         <param index="2" label="percentage" minValue="0" maxValue="100" increment="1">Battery percentage remaining to set.</param>
       </entry>
-      <entry value="42700" name="MAV_CMD_DEBUG_TRAP" hasLocation="false" isDestination="false">
+      <entry value="42700" name="MAV_CMD_DEBUG_TRAP">
         <description>Issue a trap signal to the autopilot process, presumably to enter the debugger.</description>
         <param index="1">Magic number - set to 32451 to actually trap.</param>
         <param index="2">Empty.</param>
@@ -273,11 +273,11 @@
         <param index="6">Empty.</param>
         <param index="7">Empty.</param>
       </entry>
-      <entry value="42701" name="MAV_CMD_SCRIPTING" hasLocation="false" isDestination="false">
+      <entry value="42701" name="MAV_CMD_SCRIPTING">
         <description>Control onboard scripting.</description>
         <param index="1" enum="SCRIPTING_CMD">Scripting command to execute</param>
       </entry>
-      <entry value="42702" name="MAV_CMD_NAV_SCRIPT_TIME" hasLocation="false" isDestination="false">
+      <entry value="42702" name="MAV_CMD_NAV_SCRIPT_TIME">
         <description>Scripting command as NAV command with wait for completion.</description>
         <param index="1" label="command">integer command number (0 to 255)</param>
         <param index="2" label="timeout" units="s">timeout for operation in seconds. Zero means no timeout (0 to 255)</param>
@@ -287,7 +287,7 @@
         <param index="6" label="arg4">argument4.</param>
         <param index="7">Empty</param>
       </entry>
-      <entry value="42703" name="MAV_CMD_NAV_ATTITUDE_TIME" hasLocation="false" isDestination="false">
+      <entry value="42703" name="MAV_CMD_NAV_ATTITUDE_TIME">
         <description>Maintain an attitude for a specified time.</description>
         <param index="1" label="time" units="s">Time to maintain specified attitude and climb rate</param>
         <param index="2" label="roll" units="deg">Roll angle in degrees (positive is lean right, negative is lean left)</param>
@@ -300,7 +300,7 @@
       <!-- 43000 MAV_CMD_GUIDED_CHANGE_SPEED moved to common.xml -->
       <!-- 43001 MAV_CMD_GUIDED_CHANGE_ALTITUDE moved to common.xml -->
       <!-- 43002 MAV_CMD_GUIDED_CHANGE_HEADING moved to common.xml -->
-      <entry value="43005" name="MAV_CMD_SET_HAGL" hasLocation="false" isDestination="false">
+      <entry value="43005" name="MAV_CMD_SET_HAGL">
         <description>Provide a value for height above ground level. This can be used for things like fixed wing and VTOL landing.</description>
         <param index="1" label="hagl" units="m">Height above ground level.</param>
         <param index="2" label="accuracy" units="m">estimated one standard deviation accuracy of the measurement. Set to NaN if not known.</param>
@@ -1138,6 +1138,9 @@
       </entry>
       <entry value="26" name="PLANE_MODE_AUTOLAND">
         <description>AUTOLAND</description>
+      </entry>
+      <entry value="27" name="PLANE_MODE_GLIDE">
+        <description>GLIDE</description>
       </entry>
     </enum>
     <enum name="COPTER_MODE">

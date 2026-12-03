@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 public partial class MAVLink
 {
-    public const string MAVLINK_BUILD_DATE = "Sun Oct 04 2026";
+    public const string MAVLINK_BUILD_DATE = "Thu Dec 03 2026";
     public const string MAVLINK_WIRE_PROTOCOL_VERSION = "2.0";
     public const int MAVLINK_MAX_PAYLOAD_LEN = 255;
 
@@ -45,6 +45,7 @@ public partial class MAVLink
         new message_info(5, "CHANGE_OPERATOR_CONTROL", 217, 28, 28, typeof( mavlink_change_operator_control_t )),
         new message_info(6, "CHANGE_OPERATOR_CONTROL_ACK", 104, 3, 3, typeof( mavlink_change_operator_control_ack_t )),
         new message_info(7, "AUTH_KEY", 119, 32, 32, typeof( mavlink_auth_key_t )),
+        new message_info(8, "LINK_NODE_STATUS", 117, 36, 36, typeof( mavlink_link_node_status_t )),
         new message_info(11, "SET_MODE", 89, 6, 6, typeof( mavlink_set_mode_t )),
         new message_info(20, "PARAM_REQUEST_READ", 214, 20, 20, typeof( mavlink_param_request_read_t )),
         new message_info(21, "PARAM_REQUEST_LIST", 159, 2, 2, typeof( mavlink_param_request_list_t )),
@@ -95,6 +96,7 @@ public partial class MAVLink
         new message_info(75, "COMMAND_INT", 158, 35, 35, typeof( mavlink_command_int_t )),
         new message_info(76, "COMMAND_LONG", 152, 33, 33, typeof( mavlink_command_long_t )),
         new message_info(77, "COMMAND_ACK", 143, 3, 10, typeof( mavlink_command_ack_t )),
+        new message_info(80, "COMMAND_CANCEL", 14, 4, 4, typeof( mavlink_command_cancel_t )),
         new message_info(81, "MANUAL_SETPOINT", 106, 22, 22, typeof( mavlink_manual_setpoint_t )),
         new message_info(82, "SET_ATTITUDE_TARGET", 49, 39, 39, typeof( mavlink_set_attitude_target_t )),
         new message_info(83, "ATTITUDE_TARGET", 22, 37, 37, typeof( mavlink_attitude_target_t )),
@@ -205,9 +207,6 @@ public partial class MAVLink
         new message_info(217, "GOPRO_GET_RESPONSE", 202, 6, 6, typeof( mavlink_gopro_get_response_t )),
         new message_info(218, "GOPRO_SET_REQUEST", 17, 7, 7, typeof( mavlink_gopro_set_request_t )),
         new message_info(219, "GOPRO_SET_RESPONSE", 162, 2, 2, typeof( mavlink_gopro_set_response_t )),
-        new message_info(220, "NAV_FILTER_BIAS", 34, 32, 32, typeof( mavlink_nav_filter_bias_t )),
-        new message_info(221, "RADIO_CALIBRATION", 71, 42, 42, typeof( mavlink_radio_calibration_t )),
-        new message_info(222, "UALBERTA_SYS_STATUS", 15, 3, 3, typeof( mavlink_ualberta_sys_status_t )),
         new message_info(223, "COMMAND_INT_STAMPED", 119, 47, 47, typeof( mavlink_command_int_stamped_t )),
         new message_info(224, "COMMAND_LONG_STAMPED", 102, 45, 45, typeof( mavlink_command_long_stamped_t )),
         new message_info(225, "EFI_STATUS", 208, 65, 73, typeof( mavlink_efi_status_t )),
@@ -245,9 +244,9 @@ public partial class MAVLink
         new message_info(266, "LOGGING_DATA", 193, 255, 255, typeof( mavlink_logging_data_t )),
         new message_info(267, "LOGGING_DATA_ACKED", 35, 255, 255, typeof( mavlink_logging_data_acked_t )),
         new message_info(268, "LOGGING_ACK", 14, 4, 4, typeof( mavlink_logging_ack_t )),
-        new message_info(269, "VIDEO_STREAM_INFORMATION", 109, 213, 215, typeof( mavlink_video_stream_information_t )),
-        new message_info(270, "VIDEO_STREAM_STATUS", 59, 19, 20, typeof( mavlink_video_stream_status_t )),
-        new message_info(271, "CAMERA_FOV_STATUS", 22, 52, 53, typeof( mavlink_camera_fov_status_t )),
+        new message_info(269, "VIDEO_STREAM_INFORMATION", 109, 213, 217, typeof( mavlink_video_stream_information_t )),
+        new message_info(270, "VIDEO_STREAM_STATUS", 59, 19, 22, typeof( mavlink_video_stream_status_t )),
+        new message_info(271, "CAMERA_FOV_STATUS", 22, 52, 54, typeof( mavlink_camera_fov_status_t )),
         new message_info(275, "CAMERA_TRACKING_IMAGE_STATUS", 126, 31, 32, typeof( mavlink_camera_tracking_image_status_t )),
         new message_info(276, "CAMERA_TRACKING_GEO_STATUS", 18, 49, 50, typeof( mavlink_camera_tracking_geo_status_t )),
         new message_info(277, "CAMERA_THERMAL_RANGE", 62, 30, 30, typeof( mavlink_camera_thermal_range_t )),
@@ -262,7 +261,8 @@ public partial class MAVLink
         new message_info(288, "GIMBAL_MANAGER_SET_MANUAL_CONTROL", 20, 23, 23, typeof( mavlink_gimbal_manager_set_manual_control_t )),
         new message_info(295, "AIRSPEED", 234, 12, 12, typeof( mavlink_airspeed_t )),
         new message_info(296, "GLOBAL_POSITION_SENSOR", 158, 41, 41, typeof( mavlink_global_position_sensor_t )),
-        new message_info(299, "WIFI_CONFIG_AP", 19, 96, 96, typeof( mavlink_wifi_config_ap_t )),
+        new message_info(299, "WIFI_CONFIG_AP", 19, 96, 98, typeof( mavlink_wifi_config_ap_t )),
+        new message_info(300, "PROTOCOL_VERSION", 217, 22, 22, typeof( mavlink_protocol_version_t )),
         new message_info(301, "AIS_VESSEL", 243, 58, 58, typeof( mavlink_ais_vessel_t )),
         new message_info(310, "UAVCAN_NODE_STATUS", 28, 17, 17, typeof( mavlink_uavcan_node_status_t )),
         new message_info(311, "UAVCAN_NODE_INFO", 95, 116, 116, typeof( mavlink_uavcan_node_info_t )),
@@ -291,6 +291,7 @@ public partial class MAVLink
         new message_info(388, "CAN_FILTER_MODIFY", 8, 37, 37, typeof( mavlink_can_filter_modify_t )),
         new message_info(390, "ONBOARD_COMPUTER_STATUS", 156, 238, 240, typeof( mavlink_onboard_computer_status_t )),
         new message_info(420, "RADIO_RC_CHANNELS", 20, 9, 73, typeof( mavlink_radio_rc_channels_t )),
+        new message_info(421, "RC_CHANNELS_OVERRIDE_V2", 149, 6, 70, typeof( mavlink_rc_channels_override_v2_t )),
         new message_info(435, "AVAILABLE_MODES", 134, 46, 46, typeof( mavlink_available_modes_t )),
         new message_info(436, "CURRENT_MODE", 193, 9, 9, typeof( mavlink_current_mode_t )),
         new message_info(437, "AVAILABLE_MODES_MONITOR", 30, 1, 1, typeof( mavlink_available_modes_monitor_t )),
@@ -375,6 +376,13 @@ public partial class MAVLink
         new message_info(50005, "CUBEPILOT_FIRMWARE_UPDATE_RESP", 152, 6, 6, typeof( mavlink_cubepilot_firmware_update_resp_t )),
         new message_info(52000, "AIRLINK_AUTH", 13, 100, 100, typeof( mavlink_airlink_auth_t )),
         new message_info(52001, "AIRLINK_AUTH_RESPONSE", 239, 1, 1, typeof( mavlink_airlink_auth_response_t )),
+        new message_info(52501, "CONTROL_LOADING_AXIS", 240, 17, 17, typeof( mavlink_control_loading_axis_t )),
+        new message_info(52502, "MOTION_PLATFORM_STATE", 88, 78, 78, typeof( mavlink_motion_platform_state_t )),
+        new message_info(52503, "REXROTH_MOTION_PLATFORM", 96, 85, 85, typeof( mavlink_rexroth_motion_platform_t )),
+        new message_info(52504, "MOTION_CUE_EXTRA", 177, 28, 28, typeof( mavlink_motion_cue_extra_t )),
+        new message_info(52505, "EYE_TRACKING_DATA", 215, 50, 50, typeof( mavlink_eye_tracking_data_t )),
+        new message_info(52600, "LED_STRIP_CONFIG", 181, 38, 38, typeof( mavlink_led_strip_config_t )),
+        new message_info(52601, "LED_STRIP_STATE", 102, 36, 36, typeof( mavlink_led_strip_state_t )),
         new message_info(60000, "AUTOPILOT_STATE_FOR_GIMBAL_DEVICE_EXT", 4, 22, 22, typeof( mavlink_autopilot_state_for_gimbal_device_ext_t )),
         new message_info(60010, "STORM32_GIMBAL_MANAGER_INFORMATION", 208, 33, 33, typeof( mavlink_storm32_gimbal_manager_information_t )),
         new message_info(60011, "STORM32_GIMBAL_MANAGER_STATUS", 183, 7, 7, typeof( mavlink_storm32_gimbal_manager_status_t )),
@@ -437,6 +445,7 @@ public partial class MAVLink
         CHANGE_OPERATOR_CONTROL = 5,
         CHANGE_OPERATOR_CONTROL_ACK = 6,
         AUTH_KEY = 7,
+        LINK_NODE_STATUS = 8,
         SET_MODE = 11,
         PARAM_REQUEST_READ = 20,
         PARAM_REQUEST_LIST = 21,
@@ -487,6 +496,7 @@ public partial class MAVLink
         COMMAND_INT = 75,
         COMMAND_LONG = 76,
         COMMAND_ACK = 77,
+        COMMAND_CANCEL = 80,
         MANUAL_SETPOINT = 81,
         SET_ATTITUDE_TARGET = 82,
         ATTITUDE_TARGET = 83,
@@ -597,9 +607,6 @@ public partial class MAVLink
         GOPRO_GET_RESPONSE = 217,
         GOPRO_SET_REQUEST = 218,
         GOPRO_SET_RESPONSE = 219,
-        NAV_FILTER_BIAS = 220,
-        RADIO_CALIBRATION = 221,
-        UALBERTA_SYS_STATUS = 222,
         COMMAND_INT_STAMPED = 223,
         COMMAND_LONG_STAMPED = 224,
         EFI_STATUS = 225,
@@ -655,6 +662,7 @@ public partial class MAVLink
         AIRSPEED = 295,
         GLOBAL_POSITION_SENSOR = 296,
         WIFI_CONFIG_AP = 299,
+        PROTOCOL_VERSION = 300,
         AIS_VESSEL = 301,
         UAVCAN_NODE_STATUS = 310,
         UAVCAN_NODE_INFO = 311,
@@ -683,6 +691,7 @@ public partial class MAVLink
         CAN_FILTER_MODIFY = 388,
         ONBOARD_COMPUTER_STATUS = 390,
         RADIO_RC_CHANNELS = 420,
+        RC_CHANNELS_OVERRIDE_V2 = 421,
         AVAILABLE_MODES = 435,
         CURRENT_MODE = 436,
         AVAILABLE_MODES_MONITOR = 437,
@@ -767,6 +776,13 @@ public partial class MAVLink
         CUBEPILOT_FIRMWARE_UPDATE_RESP = 50005,
         AIRLINK_AUTH = 52000,
         AIRLINK_AUTH_RESPONSE = 52001,
+        CONTROL_LOADING_AXIS = 52501,
+        MOTION_PLATFORM_STATE = 52502,
+        REXROTH_MOTION_PLATFORM = 52503,
+        MOTION_CUE_EXTRA = 52504,
+        EYE_TRACKING_DATA = 52505,
+        LED_STRIP_CONFIG = 52600,
+        LED_STRIP_STATE = 52601,
         AUTOPILOT_STATE_FOR_GIMBAL_DEVICE_EXT = 60000,
         STORM32_GIMBAL_MANAGER_INFORMATION = 60010,
         STORM32_GIMBAL_MANAGER_STATUS = 60011,
@@ -787,65 +803,33 @@ public partial class MAVLink
     }
     
     
-    
-    
-    ///<summary>  </summary>
-    public enum ACCELCAL_VEHICLE_POS: int /*default*/
-    {
-        ///<summary>  | </summary>
-        [Description("")]
-        LEVEL=1, 
-        ///<summary>  | </summary>
-        [Description("")]
-        LEFT=2, 
-        ///<summary>  | </summary>
-        [Description("")]
-        RIGHT=3, 
-        ///<summary>  | </summary>
-        [Description("")]
-        NOSEDOWN=4, 
-        ///<summary>  | </summary>
-        [Description("")]
-        NOSEUP=5, 
-        ///<summary>  | </summary>
-        [Description("")]
-        BACK=6, 
-        ///<summary>  | </summary>
-        [Description("")]
-        SUCCESS=16777215, 
-        ///<summary>  | </summary>
-        [Description("")]
-        FAILED=16777216, 
-        
-    };
-    
     ///<summary> Commands to be executed by the MAV. They can be executed on user request, or as part of a mission script. If the action is used in a mission, the parameter mapping to the waypoint/mission message is as follows: Param 1, Param 2, Param 3, Param 4, X: Param 5, Y:Param 6, Z:Param 7. This command list is similar what ARINC 424 is for commercial aircraft: A data format how to interpret waypoint/mission data. NaN and INT32_MAX may be used in float/integer params (respectively) to indicate optional/default values (e.g. to use the component's current yaw or latitude rather than a specific value). See https://mavlink.io/en/guide/xml_schema.html#MAV_CMD for information about the structure of the MAV_CMD entries </summary>
     public enum MAV_CMD: ushort
     {
-        ///<summary> Navigate to waypoint. This is intended for use in missions (for guided commands outside of missions use MAV_CMD_DO_REPOSITION). |Hold time. (ignored by fixed wing, time to stay at waypoint for rotary wing)| Acceptance radius (if the sphere with this radius is hit, the waypoint counts as reached)| 0 to pass through the WP, if > 0 radius to pass by WP. Positive value for clockwise orbit, negative value for counter-clockwise orbit. Allows trajectory control.| Desired yaw angle at waypoint (rotary wing). NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Navigate to waypoint. This is intended for use in missions (for guided commands outside of missions use MAV_CMD_DO_REPOSITION). |Hold time. (ignored by fixed wing, time to stay at waypoint for rotary wing)| Acceptance radius (if the sphere with this radius is hit, the waypoint counts as reached)| 0 to pass through the WP, if > 0 radius to pass by WP. Positive value for clockwise orbit, negative value for counter-clockwise orbit. Allows trajectory control.| Desired yaw angle at waypoint (rotary wing). NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Navigate to waypoint. This is intended for use in missions (for guided commands outside of missions use MAV_CMD_DO_REPOSITION).")]
         [hasLocation()]
         WAYPOINT=16, 
-        ///<summary> Loiter around this waypoint an unlimited amount of time |Empty| Empty| Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, else counter-clockwise| Desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Loiter around this waypoint an unlimited amount of time |Empty| Empty| Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, else counter-clockwise| Desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Loiter around this waypoint an unlimited amount of time")]
         [hasLocation()]
         LOITER_UNLIM=17, 
-        ///<summary> Loiter around this waypoint for X turns |Number of turns.| Empty| Radius around waypoint. If positive loiter clockwise, else counter-clockwise| Forward moving aircraft this sets exit xtrack location: 0 for center of loiter wp, 1 for exit location. Else, this is desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Loiter around this waypoint for X turns |Number of turns.| Empty| Radius around waypoint. If positive loiter clockwise, else counter-clockwise| Forward moving aircraft this sets exit xtrack location: 0 for center of loiter wp, 1 for exit location. Else, this is desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Loiter around this waypoint for X turns")]
         [hasLocation()]
         LOITER_TURNS=18, 
-        ///<summary> Loiter around this waypoint for X seconds |Loiter time.| Empty| Radius around waypoint. If positive loiter clockwise, else counter-clockwise.| Forward moving aircraft this sets exit xtrack location: 0 for center of loiter wp, 1 for exit location. Else, this is desired yaw angle.  NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Loiter around this waypoint for X seconds |Loiter time.| Empty| Radius around waypoint. If positive loiter clockwise, else counter-clockwise.| Forward moving aircraft this sets exit xtrack location: 0 for center of loiter wp, 1 for exit location. Else, this is desired yaw angle.  NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Loiter around this waypoint for X seconds")]
         [hasLocation()]
         LOITER_TIME=19, 
         ///<summary> Return to launch location |Empty| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("Return to launch location")]
         RETURN_TO_LAUNCH=20, 
-        ///<summary> Land at location. |Minimum target altitude if landing is aborted (0 = undefined/use system default).| Precision land mode.| Empty.| Desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude.| Longitude.| Landing altitude (ground level in current frame).|  </summary>
+        ///<summary> Land at location. |Minimum target altitude if landing is aborted (0 = undefined/use system default).| Precision land mode.| Empty.| Desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Landing altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Land at location.")]
         [hasLocation()]
         LAND=21, 
-        ///<summary> Takeoff from ground / hand. Vehicles that support multiple takeoff modes (e.g. VTOL quadplane) should take off using the currently configured mode. |Minimum pitch (if airspeed sensor present), desired pitch without sensor| Empty| Bitmask of options flags.| Yaw angle (if magnetometer present), ignored without magnetometer. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Takeoff from ground / hand. Vehicles that support multiple takeoff modes (e.g. VTOL quadplane) should take off using the currently configured mode. |Minimum pitch (if airspeed sensor present), desired pitch without sensor| Empty| Bitmask of options flags.| Yaw angle (if magnetometer present), ignored without magnetometer. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Takeoff from ground / hand. Vehicles that support multiple takeoff modes (e.g. VTOL quadplane) should take off using the currently configured mode.")]
         [hasLocation()]
         TAKEOFF=22, 
@@ -857,15 +841,11 @@ public partial class MAVLink
         [Description("Takeoff from local position (local frame only)")]
         [hasLocation()]
         TAKEOFF_LOCAL=24, 
-        ///<summary> Vehicle following, i.e. this waypoint represents the position of a moving vehicle |Following logic to use (e.g. loitering or sinusoidal following) - depends on specific autopilot implementation| Ground speed of vehicle to be followed| Radius around waypoint. If positive loiter clockwise, else counter-clockwise| Desired yaw angle.| Latitude| Longitude| Altitude|  </summary>
-        [Description("Vehicle following, i.e. this waypoint represents the position of a moving vehicle")]
-        [hasLocation()]
-        FOLLOW=25, 
         ///<summary> Continue on the current course and climb/descend to specified altitude.  When the altitude is reached continue to the next command (i.e., don't proceed to the next command until the desired altitude is reached. |Climb or Descend (0 = Neutral, command completes when within 5m of this command's altitude, 1 = Climbing, command completes when at or above this command's altitude, 2 = Descending, command completes when at or below this command's altitude.| Empty| Empty| Empty| Empty| Empty| Desired altitude|  </summary>
         [Description("Continue on the current course and climb/descend to specified altitude.  When the altitude is reached continue to the next command (i.e., don't proceed to the next command until the desired altitude is reached.")]
         CONTINUE_AND_CHANGE_ALT=30, 
-        ///<summary> Begin loiter at the specified Latitude and Longitude.  If Lat=Lon=0, then loiter at the current position.  Don't consider the navigation command complete (don't leave loiter) until the altitude has been reached. Additionally, if the Heading Required parameter is non-zero the aircraft will not leave the loiter until heading toward the next waypoint. |Leave loiter circle only when track heading towards the next waypoint (MAV_BOOL_FALSE: Leave when altitude reached). Values not equal to 0 or 1 are invalid.| Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, negative counter-clockwise, 0 means no change to standard loiter.| Empty| Forward moving aircraft this sets exit xtrack location: 0 for center of loiter wp, 1 for exit location| Latitude| Longitude| Altitude|  </summary>
-        [Description("Begin loiter at the specified Latitude and Longitude.  If Lat=Lon=0, then loiter at the current position.  Don't consider the navigation command complete (don't leave loiter) until the altitude has been reached. Additionally, if the Heading Required parameter is non-zero the aircraft will not leave the loiter until heading toward the next waypoint.")]
+        ///<summary> Begin loiter at the specified position. If Lat=Lon=0 (global frame), then loiter at the current position.  Don't consider the navigation command complete (don't leave loiter) until the altitude has been reached. Additionally, if the Heading Required parameter is non-zero the aircraft will not leave the loiter until heading toward the next waypoint. |Leave loiter circle only when track heading towards the next waypoint (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE causes leaving when altitude is reached. Values not equal to 0 or 1 are invalid.| Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, negative counter-clockwise, 0 means no change to standard loiter.| Empty| Forward moving aircraft this sets exit xtrack location: 0 for center of loiter wp, 1 for exit location| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
+        [Description("Begin loiter at the specified position. If Lat=Lon=0 (global frame), then loiter at the current position.  Don't consider the navigation command complete (don't leave loiter) until the altitude has been reached. Additionally, if the Heading Required parameter is non-zero the aircraft will not leave the loiter until heading toward the next waypoint.")]
         [hasLocation()]
         LOITER_TO_ALT=31, 
         ///<summary> Begin following a target |System ID (of the FOLLOW_TARGET beacon). Send 0 to disable follow-me and return to the default position hold mode.| Reserved| Reserved| Altitude mode: 0: Keep current altitude, 1: keep altitude difference to target, 2: go to a fixed altitude above home.| Altitude above home. (used if mode=2)| Reserved| Time to land in which the MAV should go to the default position hold mode after a message RX timeout.|  </summary>
@@ -874,15 +854,15 @@ public partial class MAVLink
         ///<summary> Reposition the MAV after a follow target command has been sent |Camera q1 (where 0 is on the ray from the camera to the tracking device)| Camera q2| Camera q3| Camera q4| altitude offset from target| X offset from target| Y offset from target|  </summary>
         [Description("Reposition the MAV after a follow target command has been sent")]
         DO_FOLLOW_REPOSITION=33, 
-        ///<summary> Start orbiting on the circumference of a circle defined by the parameters. Setting values to NaN/INT32_MAX (as appropriate) results in using defaults. |Radius of the circle. Positive: orbit clockwise. Negative: orbit counter-clockwise. NaN: Use vehicle default radius, or current radius if already orbiting.| Tangential Velocity. NaN: Use vehicle default velocity, or current velocity if already orbiting.| Yaw behavior of the vehicle.| Orbit around the centre point for this many radians (i.e. for a three-quarter orbit set 270*Pi/180). 0: Orbit forever. NaN: Use vehicle default, or current value if already orbiting.| Center point latitude (if no MAV_FRAME specified) / X coordinate according to MAV_FRAME. INT32_MAX (or NaN if sent in COMMAND_LONG): Use current vehicle position, or current center if already orbiting.| Center point longitude (if no MAV_FRAME specified) / Y coordinate according to MAV_FRAME. INT32_MAX (or NaN if sent in COMMAND_LONG): Use current vehicle position, or current center if already orbiting.| Center point altitude (MSL) (if no MAV_FRAME specified) / Z coordinate according to MAV_FRAME. NaN: Use current vehicle altitude.|  </summary>
+        ///<summary> Start orbiting on the circumference of a circle defined by the parameters. Setting values to NaN/INT32_MAX (as appropriate) results in using defaults. |Radius of the circle. Positive: orbit clockwise. Negative: orbit counter-clockwise. NaN: Use vehicle default radius, or current radius if already orbiting.| Tangential Velocity. NaN: Use vehicle default velocity, or current velocity if already orbiting.| Yaw behavior of the vehicle.| Orbit around the centre point for this many radians (i.e. for a three-quarter orbit set 270*Pi/180). 0: Orbit forever. NaN: Use vehicle default, or current value if already orbiting.| Center point latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting.| Center point longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting.| Center point altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. NaN: Use current vehicle altitude.|  </summary>
         [Description("Start orbiting on the circumference of a circle defined by the parameters. Setting values to NaN/INT32_MAX (as appropriate) results in using defaults.")]
         [hasLocation()]
         DO_ORBIT=34, 
-        ///<summary> Fly a figure eight path as defined by the parameters.           Set parameters to NaN/INT32_MAX (as appropriate) to use system-default values.           The command is intended for fixed wing vehicles (and VTOL hybrids flying in fixed-wing mode), allowing POI tracking for gimbals that don't support infinite rotation.           This command only defines the flight path. Speed should be set independently (use e.g. MAV_CMD_DO_CHANGE_SPEED).           Yaw and other degrees of freedom are not specified, and will be flight-stack specific (on vehicles where they can be controlled independent of the heading).          |Major axis radius of the figure eight. Positive: orbit the north circle clockwise. Negative: orbit the north circle counter-clockwise.         NaN: The radius will be set to 2.5 times the minor radius and direction is clockwise.         Must be greater or equal to two times the minor radius for feasible values.| Minor axis radius of the figure eight. Defines the radius of the two circles that make up the figure. Negative value has no effect.         NaN: The radius will be set to the default loiter radius.| Reserved (default:NaN)| Orientation of the figure eight major axis with respect to true north (range: [-pi,pi]). NaN: use default orientation aligned to true north.| Center point latitude/X coordinate according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.         INT32_MAX or NaN: Use current vehicle position, or current center if already loitering.| Center point longitude/Y coordinate according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.         INT32_MAX or NaN: Use current vehicle position, or current center if already loitering.| Center point altitude MSL/Z coordinate according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.         INT32_MAX or NaN: Use current vehicle altitude.|  </summary>
+        ///<summary> Fly a figure eight path as defined by the parameters.           Set parameters to NaN/INT32_MAX (as appropriate) to use system-default values.           The command is intended for fixed wing vehicles (and VTOL hybrids flying in fixed-wing mode), allowing POI tracking for gimbals that don't support infinite rotation.           This command only defines the flight path. Speed should be set independently (use e.g. MAV_CMD_DO_CHANGE_SPEED).           Yaw and other degrees of freedom are not specified, and will be flight-stack specific (on vehicles where they can be controlled independent of the heading).          |Major axis radius of the figure eight. Positive: orbit the north circle clockwise. Negative: orbit the north circle counter-clockwise.         NaN: The radius will be set to 2.5 times the minor radius and direction is clockwise.         Must be greater or equal to two times the minor radius for feasible values.| Minor axis radius of the figure eight. Defines the radius of the two circles that make up the figure. Negative value has no effect.         NaN: The radius will be set to the default loiter radius.| Reserved (default:NaN)| Orientation of the figure eight major axis with respect to true north (range: [-pi,pi]). NaN: use default orientation aligned to true north.| Center point latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.         INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering.| Center point longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.         INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering.| Center point altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.         INT32_MAX or NaN: Use current vehicle altitude.|  </summary>
         [Description("Fly a figure eight path as defined by the parameters.           Set parameters to NaN/INT32_MAX (as appropriate) to use system-default values.           The command is intended for fixed wing vehicles (and VTOL hybrids flying in fixed-wing mode), allowing POI tracking for gimbals that don't support infinite rotation.           This command only defines the flight path. Speed should be set independently (use e.g. MAV_CMD_DO_CHANGE_SPEED).           Yaw and other degrees of freedom are not specified, and will be flight-stack specific (on vehicles where they can be controlled independent of the heading).         ")]
         [hasLocation()]
         DO_FIGURE_EIGHT=35, 
-        ///<summary> Circular arc path waypoint.           This defines the end/exit point and angle (param1) of an arc path from the previous waypoint. A position is required before this command to define the start of the arc (e.g. current position, a MAV_CMD_NAV_WAYPOINT, or a MAV_CMD_NAV_ARC_WAYPOINT).           The resulting path is a circular arc in the NE frame, with the difference in height being defined by the difference in waypoint altitudes.          |The angle in degrees from the starting position to the exit position of the arc in the NE frame. Positive values are CW arcs and negative values are CCW arcs.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Circular arc path waypoint.           This defines the end/exit point and angle (param1) of an arc path from the previous waypoint. A position is required before this command to define the start of the arc (e.g. current position, a MAV_CMD_NAV_WAYPOINT, or a MAV_CMD_NAV_ARC_WAYPOINT).           The resulting path is a circular arc in the NE frame, with the difference in height being defined by the difference in waypoint altitudes.          |The angle in degrees from the starting position to the exit position of the arc in the NE frame. Positive values are CW arcs and negative values are CCW arcs.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Circular arc path waypoint.           This defines the end/exit point and angle (param1) of an arc path from the previous waypoint. A position is required before this command to define the start of the arc (e.g. current position, a MAV_CMD_NAV_WAYPOINT, or a MAV_CMD_NAV_ARC_WAYPOINT).           The resulting path is a circular arc in the NE frame, with the difference in height being defined by the difference in waypoint altitudes.         ")]
         [hasLocation()]
         ARC_WAYPOINT=36, 
@@ -890,32 +870,32 @@ public partial class MAVLink
         [Description("Sets the region of interest (ROI) for a sensor set or the vehicle itself. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras.")]
         [hasLocation()]
         ROI=80, 
-        ///<summary> Control autonomous path planning on the MAV. |0: Disable local obstacle avoidance / local path planning (without resetting map), 1: Enable local path planning, 2: Enable and reset local path planning| 0: Disable full path planning (without resetting map), 1: Enable, 2: Enable and reset map/occupancy grid, 3: Enable and reset planned route, but not occupancy grid| Empty| Yaw angle at goal| Latitude/X of goal| Longitude/Y of goal| Altitude/Z of goal|  </summary>
+        ///<summary> Control autonomous path planning on the MAV. |0: Disable local obstacle avoidance / local path planning (without resetting map), 1: Enable local path planning, 2: Enable and reset local path planning| 0: Disable full path planning (without resetting map), 1: Enable, 2: Enable and reset map/occupancy grid, 3: Enable and reset planned route, but not occupancy grid| Empty| Yaw angle at goal| Goal latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Goal longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Goal altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Control autonomous path planning on the MAV.")]
         [hasLocation()]
         PATHPLANNING=81, 
-        ///<summary> Navigate to waypoint using a spline path. |Hold time. (ignored by fixed wing, time to stay at waypoint for rotary wing)| Empty| Empty| Empty| Latitude/X of goal| Longitude/Y of goal| Altitude/Z of goal|  </summary>
+        ///<summary> Navigate to waypoint using a spline path. |Hold time. (ignored by fixed wing, time to stay at waypoint for rotary wing)| Empty| Empty| Empty| Goal latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Goal longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Goal altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Navigate to waypoint using a spline path.")]
         [hasLocation()]
         SPLINE_WAYPOINT=82, 
         ///<summary> Mission command to wait for an altitude or downwards vertical speed. This is meant for high altitude balloon launches, allowing the aircraft to be idle until either an altitude is reached or a negative vertical speed is reached (indicating early balloon burst). The wiggle time is how often to wiggle the control surfaces to prevent them seizing up. |Altitude.| Descent speed.| How long to wiggle the control surfaces to prevent them seizing up.| Empty.| Empty.| Empty.| Empty.|  </summary>
         [Description("Mission command to wait for an altitude or downwards vertical speed. This is meant for high altitude balloon launches, allowing the aircraft to be idle until either an altitude is reached or a negative vertical speed is reached (indicating early balloon burst). The wiggle time is how often to wiggle the control surfaces to prevent them seizing up.")]
         ALTITUDE_WAIT=83, 
-        ///<summary> Takeoff from ground using VTOL mode, and transition to forward flight with specified heading. The command should be ignored by vehicles that dont support both VTOL and fixed-wing flight (multicopters, boats,etc.). |Empty| Front transition heading.| Empty| Yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Takeoff from ground using VTOL mode, and transition to forward flight with specified heading. The command should be ignored by vehicles that dont support both VTOL and fixed-wing flight (multicopters, boats,etc.). |Empty| Front transition heading.| Empty| Yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Takeoff from ground using VTOL mode, and transition to forward flight with specified heading. The command should be ignored by vehicles that dont support both VTOL and fixed-wing flight (multicopters, boats,etc.).")]
         [hasLocation()]
         VTOL_TAKEOFF=84, 
-        ///<summary> Land using VTOL mode |Landing behaviour.| Empty| Approach altitude (with the same reference as the Altitude field). NaN if unspecified.| Yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude| Longitude| Altitude (ground level)|  </summary>
+        ///<summary> Land using VTOL mode |Landing behaviour.| Empty| Approach altitude (with the same reference as the Altitude field). NaN if unspecified.| Yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.).| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Landing altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. NaN to use system default landing altitude (ignore value).|  </summary>
         [Description("Land using VTOL mode")]
         [hasLocation()]
         VTOL_LAND=85, 
-        ///<summary> Hand control over to an external controller |Guided mode on (MAV_BOOL_FALSE: Off). Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
+        ///<summary> Hand control over to an external controller |Guided mode on (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE turns guided mode off. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("Hand control over to an external controller")]
         GUIDED_ENABLE=92, 
         ///<summary> Delay the next navigation command a number of seconds or until a specified time |Delay (-1 to enable time-of-day fields)| hour (24h format, UTC, -1 to ignore)| minute (24h format, UTC, -1 to ignore)| second (24h format, UTC, -1 to ignore)| Empty| Empty| Empty|  </summary>
         [Description("Delay the next navigation command a number of seconds or until a specified time")]
         DELAY=93, 
-        ///<summary> Descend and place payload. Vehicle moves to specified location, descends until it detects a hanging payload has reached the ground, and then releases the payload. If ground is not detected before the reaching the maximum descent value (param1), the command will complete without releasing the payload. |Maximum distance to descend.| Empty| Empty| Empty| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Descend and place payload. Vehicle moves to specified location, descends until it detects a hanging payload has reached the ground, and then releases the payload. If ground is not detected before the reaching the maximum descent value (param1), the command will complete without releasing the payload. |Maximum distance to descend.| Empty| Empty| Empty| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Descend and place payload. Vehicle moves to specified location, descends until it detects a hanging payload has reached the ground, and then releases the payload. If ground is not detected before the reaching the maximum descent value (param1), the command will complete without releasing the payload.")]
         [hasLocation()]
         PAYLOAD_PLACE=94, 
@@ -931,7 +911,7 @@ public partial class MAVLink
         ///<summary> Delay mission state machine until within desired distance of next NAV point. |Distance.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("Delay mission state machine until within desired distance of next NAV point.")]
         CONDITION_DISTANCE=114, 
-        ///<summary> Reach a certain target angle. |target angle [0-360]. Absolute angles: 0 is north. Relative angle: 0 is initial yaw. Direction set by param3.| angular speed| direction: -1: counter clockwise, 0: shortest direction, 1: clockwise| Relative offset (MAV_BOOL_FALSE: absolute angle). Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty|  </summary>
+        ///<summary> Reach a certain target angle. |target angle [0-360]. Absolute angles: 0 is north. Relative angle: 0 is initial yaw. Direction set by param3.| angular speed| direction: -1: counter clockwise, 0: shortest direction, 1: clockwise| Relative offset (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies an absolute angle. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty|  </summary>
         [Description("Reach a certain target angle.")]
         CONDITION_YAW=115, 
         ///<summary> NOP - This command is only used to mark the upper limit of the CONDITION commands in the enumeration |Empty| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
@@ -946,7 +926,7 @@ public partial class MAVLink
         ///<summary> Change speed and/or throttle set points. The value persists until it is overridden or there is a mode change |Speed type of value set in param2 (such as airspeed, ground speed, and so on)| Speed (-1 indicates no change, -2 indicates return to default vehicle speed)| Throttle (-1 indicates no change, -2 indicates return to default vehicle throttle value)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Change speed and/or throttle set points. The value persists until it is overridden or there is a mode change")]
         DO_CHANGE_SPEED=178, 
-        ///<summary>            Sets the home position to either to the current position or a specified position.           The home position is the default position that the system will return to and land on.           The position is set automatically by the system during the takeoff (and may also be set using this command).           Note: the current home position may be emitted in a HOME_POSITION message on request (using MAV_CMD_REQUEST_MESSAGE with param1=242).          |Use current location (MAV_BOOL_FALSE: use specified location). Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Latitude| Longitude| Altitude|  </summary>
+        ///<summary>            Sets the home position to either to the current position or a specified position.           The home position is the default position that the system will return to and land on.           The position is set automatically by the system during the takeoff (and may also be set using this command).           Note: the current home position may be emitted in a HOME_POSITION message on request (using MAV_CMD_REQUEST_MESSAGE with param1=242).          |Use current location (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE uses the specified location. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Latitude| Longitude| Altitude|  </summary>
         [Description("           Sets the home position to either to the current position or a specified position.           The home position is the default position that the system will return to and land on.           The position is set automatically by the system during the takeoff (and may also be set using this command).           Note: the current home position may be emitted in a HOME_POSITION message on request (using MAV_CMD_REQUEST_MESSAGE with param1=242).         ")]
         [hasLocation()]
         DO_SET_HOME=179, 
@@ -975,43 +955,42 @@ public partial class MAVLink
         ///<summary> Sets actuators (e.g. servos) to a desired value. The actuator numbers are mapped to specific outputs (e.g. on any MAIN or AUX PWM or UAVCAN) using a flight-stack specific mechanism (i.e. a parameter). |Actuator 1 value, scaled from [-1 to 1]. NaN to ignore.| Actuator 2 value, scaled from [-1 to 1]. NaN to ignore.| Actuator 3 value, scaled from [-1 to 1]. NaN to ignore.| Actuator 4 value, scaled from [-1 to 1]. NaN to ignore.| Actuator 5 value.           If sent in COMMAND_LONG: value is scaled from [-1 to 1]. NaN to ignore.           If sent in COMMAND_INT or MISSION_ITEM_INT: value is scaled by 1e7. INT32_MAX to ignore.| Actuator 6 value.           If sent in COMMAND_LONG: value is scaled from [-1 to 1]. NaN to ignore.           If sent in COMMAND_INT or MISSION_ITEM_INT: value is scaled by 1e7. INT32_MAX to ignore.| Index of actuator set (i.e if set to 1, Actuator 1 becomes Actuator 7)|  </summary>
         [Description("Sets actuators (e.g. servos) to a desired value. The actuator numbers are mapped to specific outputs (e.g. on any MAIN or AUX PWM or UAVCAN) using a flight-stack specific mechanism (i.e. a parameter).")]
         DO_SET_ACTUATOR=187, 
-        ///<summary> Mission item to specify the start of a failsafe/landing return-path segment (the end of the segment is the next MAV_CMD_DO_LAND_START item).           A vehicle that is using missions for landing (e.g. in a return mode) will join the mission on the closest path of the return-path segment (instead of MAV_CMD_DO_LAND_START or the nearest waypoint).           The main use case is to minimize the failsafe flight path in corridor missions, where the inbound/outbound paths are constrained (by geofences) to the same particular path.           The MAV_CMD_NAV_RETURN_PATH_START would be placed at the start of the return path.           If a failsafe occurs on the outbound path the vehicle will move to the nearest point on the return path (which is parallel for this kind of mission), effectively turning round and following the shortest path to landing.           If a failsafe occurs on the inbound path the vehicle is already on the return segment and will continue to landing.           The Latitude/Longitude/Altitude are optional, and may be set to 0 if not needed.           If specified, the item defines the waypoint at which the return segment starts.           If sent using as a command, the vehicle will perform a mission landing (using the land segment if defined) or reject the command if mission landings are not supported, or no mission landing is defined. When used as a command any position information in the command is ignored.          |Empty| Empty| Empty| Empty| Latitudee. 0: not used.| Longitudee. 0: not used.| Altitudee. 0: not used.|  </summary>
-        [Description("Mission item to specify the start of a failsafe/landing return-path segment (the end of the segment is the next MAV_CMD_DO_LAND_START item).           A vehicle that is using missions for landing (e.g. in a return mode) will join the mission on the closest path of the return-path segment (instead of MAV_CMD_DO_LAND_START or the nearest waypoint).           The main use case is to minimize the failsafe flight path in corridor missions, where the inbound/outbound paths are constrained (by geofences) to the same particular path.           The MAV_CMD_NAV_RETURN_PATH_START would be placed at the start of the return path.           If a failsafe occurs on the outbound path the vehicle will move to the nearest point on the return path (which is parallel for this kind of mission), effectively turning round and following the shortest path to landing.           If a failsafe occurs on the inbound path the vehicle is already on the return segment and will continue to landing.           The Latitude/Longitude/Altitude are optional, and may be set to 0 if not needed.           If specified, the item defines the waypoint at which the return segment starts.           If sent using as a command, the vehicle will perform a mission landing (using the land segment if defined) or reject the command if mission landings are not supported, or no mission landing is defined. When used as a command any position information in the command is ignored.         ")]
+        ///<summary> Mission item to specify the start of a failsafe/landing return-path segment (the end of the segment is the next MAV_CMD_DO_LAND_START item).           A vehicle that is using missions for landing (e.g. in a return mode) will join the mission on the closest path of the return-path segment (instead of MAV_CMD_DO_LAND_START or the nearest waypoint).           The main use case is to minimize the failsafe flight path in corridor missions, where the inbound/outbound paths are constrained (by geofences) to the same particular path.           The MAV_CMD_DO_RETURN_PATH_START would be placed at the start of the return path.           If a failsafe occurs on the outbound path the vehicle will move to the nearest point on the return path (which is parallel for this kind of mission), effectively turning round and following the shortest path to landing.           If a failsafe occurs on the inbound path the vehicle is already on the return segment and will continue to landing.           The Latitude/Longitude/Altitude are optional, and may be set to 0 if not needed.           If specified, the item defines the waypoint at which the return segment starts.           If sent using as a command, the vehicle will perform a mission landing (using the land segment if defined) or reject the command if mission landings are not supported, or no mission landing is defined. When used as a command any position information in the command is ignored.          |Empty| Empty| Empty| Empty| Latitude. 0: not used.| Longitude. 0: not used.| Altitude. 0: not used.|  </summary>
+        [Description("Mission item to specify the start of a failsafe/landing return-path segment (the end of the segment is the next MAV_CMD_DO_LAND_START item).           A vehicle that is using missions for landing (e.g. in a return mode) will join the mission on the closest path of the return-path segment (instead of MAV_CMD_DO_LAND_START or the nearest waypoint).           The main use case is to minimize the failsafe flight path in corridor missions, where the inbound/outbound paths are constrained (by geofences) to the same particular path.           The MAV_CMD_DO_RETURN_PATH_START would be placed at the start of the return path.           If a failsafe occurs on the outbound path the vehicle will move to the nearest point on the return path (which is parallel for this kind of mission), effectively turning round and following the shortest path to landing.           If a failsafe occurs on the inbound path the vehicle is already on the return segment and will continue to landing.           The Latitude/Longitude/Altitude are optional, and may be set to 0 if not needed.           If specified, the item defines the waypoint at which the return segment starts.           If sent using as a command, the vehicle will perform a mission landing (using the land segment if defined) or reject the command if mission landings are not supported, or no mission landing is defined. When used as a command any position information in the command is ignored.         ")]
         [hasLocation()]
-        [Obsolete]
         DO_RETURN_PATH_START=188, 
-        ///<summary> Mission item to mark the start of a mission landing pattern, or a command to land with a mission landing pattern.          When used in a mission, this is a marker for the start of a sequence of mission items that represent a landing pattern.         It should be followed by a navigation item that defines the first waypoint of the landing sequence.         The start marker positional params are used only for selecting what landing pattern to use if several are defined in the mission (the selected pattern will be the one with the marker position that is closest to the vehicle when a landing is commanded).         If the marker item position has zero-values for latitude, longitude, and altitude, then landing pattern selection is instead based on the position of the first waypoint in the landing sequence.  	      When sent as a command it triggers a landing using a mission landing pattern. 	      The location parameters are not used in this case, and should be set to 0. 	 |Empty| Empty| Empty| Empty| Latitude for landing sequence selection, or 0 (see description). Ignored in commands (set 0).| Longitude for landing sequence selection, or 0 (see description). Ignored in commands (set 0).| Altitude for landing sequence selection, or 0 (see description). Ignored in commands (set 0).|  </summary>
-        [Description("Mission item to mark the start of a mission landing pattern, or a command to land with a mission landing pattern.          When used in a mission, this is a marker for the start of a sequence of mission items that represent a landing pattern.         It should be followed by a navigation item that defines the first waypoint of the landing sequence.         The start marker positional params are used only for selecting what landing pattern to use if several are defined in the mission (the selected pattern will be the one with the marker position that is closest to the vehicle when a landing is commanded).         If the marker item position has zero-values for latitude, longitude, and altitude, then landing pattern selection is instead based on the position of the first waypoint in the landing sequence.  	      When sent as a command it triggers a landing using a mission landing pattern. 	      The location parameters are not used in this case, and should be set to 0. 	")]
+        ///<summary> Mission item to mark the start of a mission landing pattern, or a command to land with a mission landing pattern.          When used in a mission, this is a marker for the start of a sequence of mission items that represent a landing pattern.         It should be followed by a navigation item that defines the first waypoint of the landing sequence.         The start marker positional params are used only for selecting what landing pattern to use if several are defined in the mission (the selected pattern will be the one with the marker position that is closest to the vehicle when a landing is commanded).         If the marker item position has zero-values for latitude, longitude, and altitude, then landing pattern selection is instead based on the position of the first waypoint in the landing sequence.  	    When sent as a command it triggers a landing using a mission landing pattern. 	    The location parameters are not used in this case, and should be set to 0. 	 |Empty| Empty| Empty| Empty| Latitude for landing sequence selection, or 0 (see description). Ignored in commands (set 0).| Longitude for landing sequence selection, or 0 (see description). Ignored in commands (set 0).| Altitude for landing sequence selection, or 0 (see description). Ignored in commands (set 0).|  </summary>
+        [Description("Mission item to mark the start of a mission landing pattern, or a command to land with a mission landing pattern.          When used in a mission, this is a marker for the start of a sequence of mission items that represent a landing pattern.         It should be followed by a navigation item that defines the first waypoint of the landing sequence.         The start marker positional params are used only for selecting what landing pattern to use if several are defined in the mission (the selected pattern will be the one with the marker position that is closest to the vehicle when a landing is commanded).         If the marker item position has zero-values for latitude, longitude, and altitude, then landing pattern selection is instead based on the position of the first waypoint in the landing sequence.  	    When sent as a command it triggers a landing using a mission landing pattern. 	    The location parameters are not used in this case, and should be set to 0. 	")]
         [hasLocation()]
         DO_LAND_START=189, 
-        ///<summary> Mission command to perform a landing from a rally point. |Break altitude| Landing speed| Empty| Empty| Empty| Empty| Empty|  </summary>
-        [Description("Mission command to perform a landing from a rally point.")]
+        ///<summary> Command to perform a landing from a rally point. |Break altitude| Landing speed| Empty| Empty| Empty| Empty| Empty|  </summary>
+        [Description("Command to perform a landing from a rally point.")]
         DO_RALLY_LAND=190, 
-        ///<summary> Mission command to safely abort an autonomous landing. |Altitude| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
-        [Description("Mission command to safely abort an autonomous landing.")]
+        ///<summary> Command to safely abort an autonomous landing. |Altitude| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
+        [Description("Command to safely abort an autonomous landing.")]
         DO_GO_AROUND=191, 
-        ///<summary> Reposition the vehicle to a specific WGS84 global position. This command is intended for guided commands (for missions use MAV_CMD_NAV_WAYPOINT instead). |Ground speed, less than 0 (-1) for default| Bitmask of option flags.| Loiter radius for planes. Positive values only, direction is controlled by Yaw value. A value of zero or NaN is ignored. | Yaw heading (heading reference defined in Bitmask field). NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). For planes indicates loiter direction (0: clockwise, 1: counter clockwise)| Latitude| Longitude| Altitude|  </summary>
-        [Description("Reposition the vehicle to a specific WGS84 global position. This command is intended for guided commands (for missions use MAV_CMD_NAV_WAYPOINT instead).")]
+        ///<summary> Reposition the vehicle to a specific position. This command is intended for guided commands (for missions use MAV_CMD_NAV_WAYPOINT instead). |Ground speed, less than 0 (-1) for default| Bitmask of option flags.| Loiter radius for planes. Positive values only, direction is controlled by Yaw value. A value of zero or NaN is ignored. | Yaw heading (heading reference defined in Bitmask field). NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). For planes indicates loiter direction (0: clockwise, 1: counter clockwise)| Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
+        [Description("Reposition the vehicle to a specific position. This command is intended for guided commands (for missions use MAV_CMD_NAV_WAYPOINT instead).")]
         [hasLocation()]
         DO_REPOSITION=192, 
-        ///<summary> If in a GPS controlled position mode, hold the current position or continue. |Continue mission (MAV_BOOL_TRUE), Pause current mission or reposition command, hold current position (MAV_BOOL_FALSE). Values not equal to 0 or 1 are invalid. A VTOL capable vehicle should enter hover mode (multicopter and VTOL planes). A plane should loiter with the default loiter radius.| Reserved| Reserved| Reserved| Reserved| Reserved| Reserved|  </summary>
+        ///<summary> If in a GPS controlled position mode, hold the current position or continue. |Continue mission (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE pauses the current mission or reposition command and holds current position (a VTOL capable vehicle should enter hover mode (multicopter and VTOL planes); a plane should loiter with the default loiter radius). Values not equal to 0 or 1 are invalid.| Reserved| Reserved| Reserved| Reserved| Reserved| Reserved|  </summary>
         [Description("If in a GPS controlled position mode, hold the current position or continue.")]
         DO_PAUSE_CONTINUE=193, 
-        ///<summary> Set moving direction to forward or reverse. |Reverse direction (MAV_BOOL_FALSE: Forward direction). Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
+        ///<summary> Set moving direction to forward or reverse. |Reverse direction (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies forward direction. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("Set moving direction to forward or reverse.")]
         DO_SET_REVERSE=194, 
-        ///<summary> Sets the region of interest (ROI) to a location. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. |Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Empty| Empty| Empty| Latitude of ROI location| Longitude of ROI location| Altitude of ROI location|  </summary>
+        ///<summary> Sets the region of interest (ROI) to a location. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. |Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Empty| Empty| Empty| ROI latitude (global frame) or X coordinate (local frame), according to MAV_FRAME.| ROI longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME.| ROI altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME.|  </summary>
         [Description("Sets the region of interest (ROI) to a location. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras.")]
         [hasLocation()]
         DO_SET_ROI_LOCATION=195, 
-        ///<summary> Sets the region of interest (ROI) to be toward next waypoint, with optional pitch/roll/yaw offset. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. |Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Empty| Empty| Empty| Pitch offset from next waypoint, positive pitching up| Roll offset from next waypoint, positive rolling to the right| Yaw offset from next waypoint, positive yawing to the right|  </summary>
-        [Description("Sets the region of interest (ROI) to be toward next waypoint, with optional pitch/roll/yaw offset. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras.")]
+        ///<summary> Sets the region of interest (ROI) to be toward next waypoint, with optional pitch/roll/yaw offset. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. This command can be sent to a gimbal manager but not to a gimbal device. A gimbal device is not to react to this message. |Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Empty| Empty| Empty| Pitch offset from next waypoint, positive pitching up| Roll offset from next waypoint, positive rolling to the right| Yaw offset from next waypoint, positive yawing to the right|  </summary>
+        [Description("Sets the region of interest (ROI) to be toward next waypoint, with optional pitch/roll/yaw offset. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. This command can be sent to a gimbal manager but not to a gimbal device. A gimbal device is not to react to this message.")]
         DO_SET_ROI_WPNEXT_OFFSET=196, 
-        ///<summary> Cancels any previous ROI command returning the vehicle/sensors to default flight characteristics. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. |Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
-        [Description("Cancels any previous ROI command returning the vehicle/sensors to default flight characteristics. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras.")]
+        ///<summary> Cancels any previous ROI command returning the vehicle/sensors to default flight characteristics. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. After this command the gimbal manager should go back to manual input if available, and otherwise assume a neutral position. |Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
+        [Description("Cancels any previous ROI command returning the vehicle/sensors to default flight characteristics. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras. After this command the gimbal manager should go back to manual input if available, and otherwise assume a neutral position.")]
         DO_SET_ROI_NONE=197, 
-        ///<summary> Mount tracks system with specified system ID. Determination of target vehicle position may be done with GLOBAL_POSITION_INT or any other means. |System ID| Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
-        [Description("Mount tracks system with specified system ID. Determination of target vehicle position may be done with GLOBAL_POSITION_INT or any other means.")]
+        ///<summary> Mount tracks system with specified system ID. Determination of target vehicle position may be done with GLOBAL_POSITION_INT or any other means. This command can be sent to a gimbal manager but not to a gimbal device. A gimbal device is not to react to this message. |System ID| Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals).| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        [Description("Mount tracks system with specified system ID. Determination of target vehicle position may be done with GLOBAL_POSITION_INT or any other means. This command can be sent to a gimbal manager but not to a gimbal device. A gimbal device is not to react to this message.")]
         DO_SET_ROI_SYSID=198, 
         ///<summary> Control onboard camera system. |Camera ID (-1 for all)| Transmission: 0: disabled, 1: enabled compressed, 2: enabled raw| Transmission mode: 0: video stream, >0: single images every n seconds| Recording: 0: disabled, 1: enabled compressed, 2: enabled raw| Empty| Empty| Empty|  </summary>
         [Description("Control onboard camera system.")]
@@ -1035,7 +1014,7 @@ public partial class MAVLink
         ///<summary> Mission command to set camera trigger distance for this flight. The camera is triggered each time this distance is exceeded. This command can also be used to set the shutter integration time for the camera. |Camera trigger distance. 0 to stop triggering.| Camera shutter integration time. -1 or 0 to ignore| Trigger camera once, immediately (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid.| Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission.| Empty| Empty| Empty|  </summary>
         [Description("Mission command to set camera trigger distance for this flight. The camera is triggered each time this distance is exceeded. This command can also be used to set the shutter integration time for the camera.")]
         DO_SET_CAM_TRIGG_DIST=206, 
-        ///<summary>            Enable the geofence.           This can be used in a mission or via the command protocol.           The persistence/lifetime of the setting is undefined.           Depending on flight stack implementation it may persist until superseded, or it may revert to a system default at the end of a mission.           Flight stacks typically reset the setting to system defaults on reboot. 	 |enable? (0=disable, 1=enable, 2=disable_floor_only)| Fence types to enable or disable as a bitmask. 0: all fences should be enabled or disabled (parameter is ignored, for compatibility reasons).Parameter is ignored if param1=2| Empty| Empty| Empty| Empty| Empty|  </summary>
+        ///<summary>            Enable the geofence.           This can be used in a mission or via the command protocol.           The persistence/lifetime of the setting is undefined.           Depending on flight stack implementation it may persist until superseded, or it may revert to a system default at the end of a mission.           Flight stacks typically reset the setting to system defaults on reboot. 	 |enable? (0=disable, 1=enable, 2=disable_floor_only)| Fence types to enable or disable as a bitmask. 0: field is unused/all fences should be enabled or disabled (for compatibility reasons). Parameter is ignored if param1=2.| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("           Enable the geofence.           This can be used in a mission or via the command protocol.           The persistence/lifetime of the setting is undefined.           Depending on flight stack implementation it may persist until superseded, or it may revert to a system default at the end of a mission.           Flight stacks typically reset the setting to system defaults on reboot. 	")]
         DO_FENCE_ENABLE=207, 
         ///<summary> Mission item/command to release a parachute or enable/disable auto release. |Action| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
@@ -1044,16 +1023,16 @@ public partial class MAVLink
         ///<summary> Command to perform motor test. |Motor instance number (from 1 to max number of motors on the vehicle).| Throttle type (whether the Throttle Value in param3 is a percentage, PWM value, etc.)| Throttle value.| Timeout between tests that are run in sequence.| Motor count. Number of motors to test in sequence: 0/1=one motor, 2= two motors, etc. The Timeout (param4) is used between tests.| Motor test order.| Empty|  </summary>
         [Description("Command to perform motor test.")]
         DO_MOTOR_TEST=209, 
-        ///<summary> Change to/from inverted flight. |Inverted flight (MAV_BOOL_False: normal flight). Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
+        ///<summary> Change to/from inverted flight. |Inverted flight (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies normal flight. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("Change to/from inverted flight.")]
         DO_INVERTED_FLIGHT=210, 
         ///<summary> Mission command to operate a gripper. |Gripper ID. 1-6 for an autopilot connected gripper. In missions this may be set to 1-6 for an autopilot gripper, or the gripper component id for a MAVLink gripper. 0 targets all grippers.| Gripper action to perform.| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("Mission command to operate a gripper.")]
         DO_GRIPPER=211, 
-        ///<summary> Enable/disable autotune. |Enable autotune (MAV_BOOL_FALSE: disable autotune). Values not equal to 0 or 1 are invalid.| Specify axes for which autotuning is enabled/disabled. 0 indicates the field is unused (for compatibility reasons). If 0 the autopilot will follow its default behaviour, which is usually to tune all axes.| Empty.| Empty.| Empty.| Empty.| Empty.|  </summary>
+        ///<summary> Enable/disable autotune. |Enable autotune (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE disables autotune. Values not equal to 0 or 1 are invalid.| Specify axes for which autotuning is enabled/disabled. 0 indicates the field is unused (for compatibility reasons). If 0 the autopilot will follow its default behaviour, which is usually to tune all axes.| Empty.| Empty.| Empty.| Empty.| Empty.|  </summary>
         [Description("Enable/disable autotune.")]
         DO_AUTOTUNE_ENABLE=212, 
-        ///<summary> Sets a desired vehicle turn angle and speed change. |Yaw angle to adjust steering by.| Speed.| Relative final angle (MAV_BOOL_FALSE: Absolute angle). Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty|  </summary>
+        ///<summary> Sets a desired vehicle turn angle and speed change. |Yaw angle to adjust steering by.| Speed.| Relative final angle (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies an absolute angle. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty|  </summary>
         [Description("Sets a desired vehicle turn angle and speed change.")]
         SET_YAW_SPEED=213, 
         ///<summary> Mission command to set camera trigger interval for this flight. If triggering is enabled, the camera is triggered each time this interval expires. This command can also be used to set the shutter integration time for the camera. |Camera trigger cycle time. -1 or 0 to ignore.| Camera shutter integration time. Should be less than trigger cycle time. -1 or 0 to ignore.| Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission.| Empty| Empty| Empty| Empty|  </summary>
@@ -1080,16 +1059,16 @@ public partial class MAVLink
         ///<summary> Set limits for external control |Timeout - maximum time that external controller will be allowed to control vehicle. 0 means no timeout.| Altitude (MSL) min - if vehicle moves below this alt, the command will be aborted and the mission will continue. 0 means no lower altitude limit.| Altitude (MSL) max - if vehicle moves above this alt, the command will be aborted and the mission will continue. 0 means no upper altitude limit.| Horizontal move limit - if vehicle moves more than this distance from its location at the moment the command was executed, the command will be aborted and the mission will continue. 0 means no horizontal move limit.| Empty| Empty| Empty|  </summary>
         [Description("Set limits for external control")]
         DO_GUIDED_LIMITS=222, 
-        ///<summary> Control vehicle engine. This is interpreted by the vehicles engine controller to change the target engine state. It is intended for vehicles with internal combustion engines |Start engine (MAV_BOOL_False: Stop engine). Values not equal to 0 or 1 are invalid.| Cold start engine (MAV_BOOL_FALSE: Warm start). Values not equal to 0 or 1 are invalid. Controls use of choke where applicable| Height delay. This is for commanding engine start only after the vehicle has gained the specified height. Used in VTOL vehicles during takeoff to start engine after the aircraft is off the ground. Zero for no delay.| A bitmask of options for engine control| Empty| Empty| Empty|  </summary>
+        ///<summary> Control vehicle engine. This is interpreted by the vehicles engine controller to change the target engine state. It is intended for vehicles with internal combustion engines |Start engine (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE stops the engine. Values not equal to 0 or 1 are invalid.| Cold start engine (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE performs a warm start. Controls use of choke where applicable. Values not equal to 0 or 1 are invalid.| Height delay. This is for commanding engine start only after the vehicle has gained the specified height. Used in VTOL vehicles during takeoff to start engine after the aircraft is off the ground. Zero for no delay.| A bitmask of options for engine control| Empty| Empty| Empty|  </summary>
         [Description("Control vehicle engine. This is interpreted by the vehicles engine controller to change the target engine state. It is intended for vehicles with internal combustion engines")]
         DO_ENGINE_CONTROL=223, 
-        ///<summary>            Set the mission item with sequence number seq as the current item and emit MISSION_CURRENT (whether or not the mission number changed).           If a mission is currently being executed, the system will continue to this new mission item on the shortest path, skipping any intermediate mission items. 	  Note that mission jump repeat counters are not reset unless param2 is set (see MAV_CMD_DO_JUMP param2).            This command may trigger a mission state-machine change on some systems: for example from MISSION_STATE_NOT_STARTED or MISSION_STATE_PAUSED to MISSION_STATE_ACTIVE.           If the system is in mission mode, on those systems this command might therefore start, restart or resume the mission.           If the system is not in mission mode this command must not trigger a switch to mission mode.            The mission may be 'reset' using param2.           Resetting sets jump counters to initial values (to reset counters without changing the current mission item set the param1 to `-1`).           Resetting also explicitly changes a mission state of MISSION_STATE_COMPLETE to MISSION_STATE_PAUSED or MISSION_STATE_ACTIVE, potentially allowing it to resume when it is (next) in a mission mode.  	  The command will ACK with MAV_RESULT_FAILED if the sequence number is out of range (including if there is no mission item).          |Mission sequence value to set. -1 for the current mission item (use to reset mission without changing current mission item).| Reset mission (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. Resets jump counters to initial values and changes mission state 'completed' to be 'active' or 'paused'.| Empty| Empty| Empty| Empty| Empty|  </summary>
+        ///<summary>            Set the mission item with sequence number seq as the current item and emit MISSION_CURRENT (whether or not the mission number changed).           If a mission is currently being executed, the system will continue to this new mission item on the shortest path, skipping any intermediate mission items. 	  Note that mission jump repeat counters are not reset unless param2 is set (see MAV_CMD_DO_JUMP param2).            This command may trigger a mission state-machine change on some systems: for example from MISSION_STATE_NOT_STARTED or MISSION_STATE_PAUSED to MISSION_STATE_ACTIVE.           If the system is in mission mode, on those systems this command might therefore start, restart or resume the mission.           If the system is not in mission mode this command must not trigger a switch to mission mode.            The mission may be 'reset' using param2.           Resetting sets jump counters to initial values (to reset counters without changing the current mission item set the param1 to `-1`).           Resetting also explicitly changes a mission state of MISSION_STATE_COMPLETE to MISSION_STATE_PAUSED or MISSION_STATE_ACTIVE, potentially allowing it to resume when it is (next) in a mission mode.  	  The command will ACK with MAV_RESULT_FAILED if the sequence number is out of range (including if there is no mission item).          |Mission sequence value to set. -1 for the current mission item (use to reset mission without changing current mission item).| Reset mission. A value of MAV_BOOL_TRUE resets jump counters to initial values and changes mission state 'completed' to be 'active' or 'paused'. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("           Set the mission item with sequence number seq as the current item and emit MISSION_CURRENT (whether or not the mission number changed).           If a mission is currently being executed, the system will continue to this new mission item on the shortest path, skipping any intermediate mission items. 	  Note that mission jump repeat counters are not reset unless param2 is set (see MAV_CMD_DO_JUMP param2).            This command may trigger a mission state-machine change on some systems: for example from MISSION_STATE_NOT_STARTED or MISSION_STATE_PAUSED to MISSION_STATE_ACTIVE.           If the system is in mission mode, on those systems this command might therefore start, restart or resume the mission.           If the system is not in mission mode this command must not trigger a switch to mission mode.            The mission may be 'reset' using param2.           Resetting sets jump counters to initial values (to reset counters without changing the current mission item set the param1 to `-1`).           Resetting also explicitly changes a mission state of MISSION_STATE_COMPLETE to MISSION_STATE_PAUSED or MISSION_STATE_ACTIVE, potentially allowing it to resume when it is (next) in a mission mode.  	  The command will ACK with MAV_RESULT_FAILED if the sequence number is out of range (including if there is no mission item).         ")]
         DO_SET_MISSION_CURRENT=224, 
         ///<summary> NOP - This command is only used to mark the upper limit of the DO commands in the enumeration |Empty| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("NOP - This command is only used to mark the upper limit of the DO commands in the enumeration")]
         DO_LAST=240, 
-        ///<summary> Trigger calibration. This command will be only accepted if in pre-flight mode. Except for Temperature Calibration, only one sensor should be set in a single message and all others should be zero. |1: gyro calibration, 3: gyro temperature calibration| Magnetometer calibration action.| Ground pressure calibration. Values not equal to 0 or 1 are invalid.| 1: radio RC calibration, 2: RC trim calibration| Accelerometer calibration action.| 1: APM: compass/motor interference calibration (PX4: airspeed calibration, deprecated), 2: airspeed calibration| 1: ESC calibration, 3: barometer temperature calibration|  </summary>
+        ///<summary> Trigger calibration. This command will be only accepted if in pre-flight mode. Except for Temperature Calibration, only one sensor should be set in a single message and all others should be zero. |1: gyro calibration, 3: gyro temperature calibration| Magnetometer calibration action.| Ground pressure calibration (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid.| 1: radio RC calibration, 2: RC trim calibration| Accelerometer calibration action.| 1: APM: compass/motor interference calibration (PX4: airspeed calibration, deprecated), 2: airspeed calibration| 1: ESC calibration, 3: barometer temperature calibration|  </summary>
         [Description("Trigger calibration. This command will be only accepted if in pre-flight mode. Except for Temperature Calibration, only one sensor should be set in a single message and all others should be zero.")]
         PREFLIGHT_CALIBRATION=241, 
         ///<summary> Set sensor offsets. This command will be only accepted if in pre-flight mode. |Sensor to adjust the offsets for: 0: gyros, 1: accelerometer, 2: magnetometer, 3: barometer, 4: optical flow, 5: second magnetometer, 6: third magnetometer| X axis offset (or generic dimension 1), in the sensor's raw units| Y axis offset (or generic dimension 2), in the sensor's raw units| Z axis offset (or generic dimension 3), in the sensor's raw units| Generic dimension 4, in the sensor's raw units| Generic dimension 5, in the sensor's raw units| Generic dimension 6, in the sensor's raw units|  </summary>
@@ -1098,16 +1077,12 @@ public partial class MAVLink
         ///<summary> Trigger UAVCAN configuration (actuator ID assignment and direction mapping). Note that this maps to the legacy UAVCAN v0 function UAVCAN_ENUMERATE, which is intended to be executed just once during initial vehicle configuration (it is not a normal pre-flight command and has been poorly named). |1: Trigger actuator ID assignment and direction mapping. 0: Cancel command.| Reserved| Reserved| Reserved| Reserved| Reserved| Reserved|  </summary>
         [Description("Trigger UAVCAN configuration (actuator ID assignment and direction mapping). Note that this maps to the legacy UAVCAN v0 function UAVCAN_ENUMERATE, which is intended to be executed just once during initial vehicle configuration (it is not a normal pre-flight command and has been poorly named).")]
         PREFLIGHT_UAVCAN=243, 
-        ///<summary> Request storage of different parameter values and logs. This command will be only accepted if in pre-flight mode. |Action to perform on the persistent parameter storage| Action to perform on the persistent mission storage| Onboard logging: 0: Ignore, 1: Start default rate logging, -1: Stop logging, > 1: logging rate (e.g. set to 1000 for 1000 Hz logging)| Reserved| Empty| Empty| Empty|  </summary>
+        ///<summary> Request storage of different parameter values and logs. This command will be only accepted if in pre-flight mode. |Action to perform on the persistent parameter storage| Reserved| Onboard logging: 0: Ignore, 1: Start default rate logging, -1: Stop logging, > 1: logging rate (e.g. set to 1000 for 1000 Hz logging)| Reserved| Empty| Empty| Empty|  </summary>
         [Description("Request storage of different parameter values and logs. This command will be only accepted if in pre-flight mode.")]
         PREFLIGHT_STORAGE=245, 
         ///<summary> Request the reboot or shutdown of system components. |Action to take for autopilot.| Action to take for onboard computer.| Action to take for component specified in param4.| MAVLink Component ID targeted in param3 (0 for all components).| Reserved (set to 0)| Conditions under which reboot/shutdown is allowed.| WIP: ID (e.g. camera ID -1 for all IDs)|  </summary>
         [Description("Request the reboot or shutdown of system components.")]
         PREFLIGHT_REBOOT_SHUTDOWN=246, 
-        ///<summary> Override current mission with command to pause mission, pause mission and move to position, continue/resume mission. When param 1 indicates that the mission is paused (MAV_GOTO_DO_HOLD), param 2 defines whether it holds in place or moves to another position. |MAV_GOTO_DO_HOLD: pause mission and either hold or move to specified position (depending on param2), MAV_GOTO_DO_CONTINUE: resume mission.| MAV_GOTO_HOLD_AT_CURRENT_POSITION: hold at current position, MAV_GOTO_HOLD_AT_SPECIFIED_POSITION: hold at specified position.| Coordinate frame of hold point.| Desired yaw angle.| Latitude/X position.| Longitude/Y position.| Altitude/Z position.|  </summary>
-        [Description("Override current mission with command to pause mission, pause mission and move to position, continue/resume mission. When param 1 indicates that the mission is paused (MAV_GOTO_DO_HOLD), param 2 defines whether it holds in place or moves to another position.")]
-        [hasLocation()]
-        OVERRIDE_GOTO=252, 
         ///<summary> Mission command to set a Camera Auto Mount Pivoting Oblique Survey (Replaces CAM_TRIGG_DIST for this purpose). The camera is triggered each time this distance is exceeded, then the mount moves to the next position. Params 4~6 set-up the angle limits and number of positions for oblique survey, where mount-enabled vehicles automatically roll the camera between shots to emulate an oblique camera setup (providing an increased HFOV). This command can also be used to set the shutter integration time for the camera. |Camera trigger distance. 0 to stop triggering.| Camera shutter integration time. 0 to ignore| The minimum interval in which the camera is capable of taking subsequent pictures repeatedly. 0 to ignore.| Total number of roll positions at which the camera will capture photos (images captures spread evenly across the limits defined by param5).| Angle limits that the camera can be rolled to left and right of center.| Fixed pitch angle that the camera will hold in oblique mode if the mount is actuated in the pitch axis.| Empty|  </summary>
         [Description("Mission command to set a Camera Auto Mount Pivoting Oblique Survey (Replaces CAM_TRIGG_DIST for this purpose). The camera is triggered each time this distance is exceeded, then the mount moves to the next position. Params 4~6 set-up the angle limits and number of positions for oblique survey, where mount-enabled vehicles automatically roll the camera between shots to emulate an oblique camera setup (providing an increased HFOV). This command can also be used to set the shutter integration time for the camera.")]
         OBLIQUE_SURVEY=260, 
@@ -1123,13 +1098,17 @@ public partial class MAVLink
         ///<summary> Actuator configuration command. |Actuator configuration action| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Actuator Output function| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Actuator configuration command.")]
         CONFIGURE_ACTUATOR=311, 
-        ///<summary> Arms / Disarms a component |Arm (MAV_BOOL_FALSE: disarm). Values not equal to 0 or 1 are invalid.| 0: arm-disarm unless prevented by safety checks (i.e. when landed), 21196: force arming/disarming (e.g. allow arming to override preflight checks and disarming in flight)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        ///<summary> Dummy/temporary MAV_CMD that causes all.xml to correctly import all commands from both ardupilotmega.xml and development.xml (otherwise only one is imported, for the reasons given in https://github.com/ArduPilot/pymavlink/pull/544#discussion_r2069976980).           It not be used, and will be removed when the toolchain is fixed. |Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        [Description("Dummy/temporary MAV_CMD that causes all.xml to correctly import all commands from both ardupilotmega.xml and development.xml (otherwise only one is imported, for the reasons given in https://github.com/ArduPilot/pymavlink/pull/544#discussion_r2069976980).           It not be used, and will be removed when the toolchain is fixed.")]
+        [Obsolete]
+        DUMMY_ALL=393, 
+        ///<summary> Arms / Disarms a component |Arm (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE disarms. Values not equal to 0 or 1 are invalid.| 0: arm-disarm unless prevented by safety checks (i.e. when landed), 21196: force arming/disarming (e.g. allow arming to override preflight checks and disarming in flight)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Arms / Disarms a component")]
         COMPONENT_ARM_DISARM=400, 
-        ///<summary> Instructs a target system to run pre-arm checks.           This allows preflight checks to be run on demand, which may be useful on systems that normally run them at low rate, or which do not trigger checks when the armable state might have changed.           This command should return MAV_RESULT_ACCEPTED if it will run the checks.           The results of the checks are usually then reported in SYS_STATUS messages (this is system-specific).           The command should return MAV_RESULT_TEMPORARILY_REJECTED if the system is already armed.          |Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
-        [Description("Instructs a target system to run pre-arm checks.           This allows preflight checks to be run on demand, which may be useful on systems that normally run them at low rate, or which do not trigger checks when the armable state might have changed.           This command should return MAV_RESULT_ACCEPTED if it will run the checks.           The results of the checks are usually then reported in SYS_STATUS messages (this is system-specific).           The command should return MAV_RESULT_TEMPORARILY_REJECTED if the system is already armed.         ")]
+        ///<summary> Instructs a target system to run pre-arm checks.           This allows preflight checks to be run on demand, which may be useful on systems that normally run them at low rate, or which do not trigger checks when the armable state might have changed.           This command should return MAV_RESULT_ACCEPTED if it will run the checks.           The results of the checks are usually then reported in SYS_STATUS, EVENT, or STATUSTEXT messages (this is system-specific).           The command should return MAV_RESULT_TEMPORARILY_REJECTED if the system is already armed.          |Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        [Description("Instructs a target system to run pre-arm checks.           This allows preflight checks to be run on demand, which may be useful on systems that normally run them at low rate, or which do not trigger checks when the armable state might have changed.           This command should return MAV_RESULT_ACCEPTED if it will run the checks.           The results of the checks are usually then reported in SYS_STATUS, EVENT, or STATUSTEXT messages (this is system-specific).           The command should return MAV_RESULT_TEMPORARILY_REJECTED if the system is already armed.         ")]
         RUN_PREARM_CHECKS=401, 
-        ///<summary> Turns illuminators ON/OFF. An illuminator is a light source that is used for lighting up dark areas external to the system: e.g. a torch or searchlight (as opposed to a light source for illuminating the system itself, e.g. an indicator light). |Illuminators on/off (MAV_BOOL_TRUE: illuminators on). Values not equal to 0 or 1 are invalid.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        ///<summary> Turns illuminators ON/OFF. An illuminator is a light source that is used for lighting up dark areas external to the system: e.g. a torch or searchlight (as opposed to a light source for illuminating the system itself, e.g. an indicator light). |Illuminators on (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE turns illuminators off. Values not equal to 0 or 1 are invalid.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Turns illuminators ON/OFF. An illuminator is a light source that is used for lighting up dark areas external to the system: e.g. a torch or searchlight (as opposed to a light source for illuminating the system itself, e.g. an indicator light).")]
         ILLUMINATOR_ON_OFF=405, 
         ///<summary> Configures illuminator settings. An illuminator is a light source that is used for lighting up dark areas external to the system: e.g. a torch or searchlight (as opposed to a light source for illuminating the system itself, e.g. an indicator light). |Mode| 0%: Off, 100%: Max Brightness| Strobe period in seconds where 0 means strobing is not used| Strobe duty cycle where 100% means it is on constantly and 0 means strobing is not used| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
@@ -1138,14 +1117,15 @@ public partial class MAVLink
         ///<summary> Request the home position from the vehicle.           The vehicle will ACK the command and emit the HOME_POSITION message. |Reserved| Reserved| Reserved| Reserved| Reserved| Reserved| Reserved|  </summary>
         [Description("Request the home position from the vehicle.           The vehicle will ACK the command and emit the HOME_POSITION message.")]
         GET_HOME_POSITION=410, 
-        ///<summary> Inject artificial failure for testing purposes. Note that autopilots should implement an additional protection before accepting this command such as a specific param setting. |The unit which is affected by the failure.| The type how the failure manifests itself.| Instance affected by failure (0 to signal all).| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        ///<summary> Inject artificial failure for testing purposes. Note that autopilots should implement an additional protection before accepting this command such as a specific param setting. |The unit which is affected by the failure.| The type how the failure manifests itself.| Instance affected by failure (0 to signal all). Takes precedence over Instance bitmask (param4) when not NaN. Set to NaN to use Instance bitmask instead.| Bitmask of instances affected by the failure (bit 0 = first instance, bit 1 = second instance, etc.). Used only when Instance (param3) is NaN.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Inject artificial failure for testing purposes. Note that autopilots should implement an additional protection before accepting this command such as a specific param setting.")]
         INJECT_FAILURE=420, 
         ///<summary> Starts receiver pairing. |RC type.| RC sub type.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Starts receiver pairing.")]
         START_RX_PAIR=500, 
-        ///<summary> Request the interval between messages for a particular MAVLink message ID. The receiver should ACK the command and then emit its response in a MESSAGE_INTERVAL message. |The MAVLink message ID| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
-        [Description("Request the interval between messages for a particular MAVLink message ID. The receiver should ACK the command and then emit its response in a MESSAGE_INTERVAL message.")]
+        ///<summary>            Request the interval between messages for a particular MAVLink message ID.           The receiver should ACK the command and then emit its response in a MESSAGE_INTERVAL message.          |The MAVLink message ID| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        [Description("           Request the interval between messages for a particular MAVLink message ID.           The receiver should ACK the command and then emit its response in a MESSAGE_INTERVAL message.         ")]
+        [Obsolete]
         GET_MESSAGE_INTERVAL=510, 
         ///<summary> Set the interval between messages for a particular MAVLink message ID. This interface replaces REQUEST_DATA_STREAM. |The MAVLink message ID| The interval between two messages. Set to -1 to disable and 0 to request default rate.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Target address of message stream (if message has target address fields). 0: Flight-stack default (recommended), 1: address of requester, 2: broadcast.|  </summary>
         [Description("Set the interval between messages for a particular MAVLink message ID. This interface replaces REQUEST_DATA_STREAM.")]
@@ -1202,10 +1182,11 @@ public partial class MAVLink
         ///<summary> Jump to the matching tag in the mission list. Repeat this action for the specified number of times. A mission should contain a single matching tag for each jump. If this is not the case then a jump to a missing tag should complete the mission, and a jump where there are multiple matching tags should always select the one with the lowest mission sequence number. |Target tag to jump to.| Repeat count.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Jump to the matching tag in the mission list. Repeat this action for the specified number of times. A mission should contain a single matching tag for each jump. If this is not the case then a jump to a missing tag should complete the mission, and a jump where there are multiple matching tags should always select the one with the lowest mission sequence number.")]
         DO_JUMP_TAG=601, 
-        ///<summary>            Set system and component id.           This allows moving of a system and all its components to a new system id, or moving a particular component to a new system/component id.           Recipients must reject command addressed to broadcast system ID.          |New system ID for target component(s). 0: ignore and reject command (broadcast system ID not allowed).| New component ID for target component(s). 0: ignore (component IDs don't change).| Reboot components after ID change. Any non-zero value triggers the reboot.| Reserved (default:NaN)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        ///<summary>            Set system and component id.           This allows moving of a system and all its components to a new system id, or moving a particular component to a new system/component id.           Recipients must reject command addressed to broadcast system ID.          |New system ID for target component(s). 0: ignore and reject command (broadcast system ID not allowed).| New component ID for target component(s). 0: ignore (component IDs don't change).| Reboot components after ID change. Any non-zero value triggers the reboot.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("           Set system and component id.           This allows moving of a system and all its components to a new system id, or moving a particular component to a new system/component id.           Recipients must reject command addressed to broadcast system ID.         ")]
+        [Obsolete]
         DO_SET_SYS_CMP_ID=610, 
-        ///<summary> Sets the GNSS coordinates of the vehicle local origin (0,0,0) position.           Vehicle should emit GPS_GLOBAL_ORIGIN irrespective of whether the origin is changed.           This enables transform between the local coordinate frame and the global (GNSS) coordinate frame, which may be necessary when (for example) indoor and outdoor settings are connected and the MAV should move from in- to outdoor.           This command supersedes SET_GPS_GLOBAL_ORIGIN.           Should be sent in a COMMAND_INT (Expected frame is MAV_FRAME_GLOBAL, and this should be assumed when sent in COMMAND_LONG).          |Empty| Empty| Empty| Empty| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Sets the GNSS coordinates of the vehicle local origin (0,0,0) position.           Vehicle should emit GPS_GLOBAL_ORIGIN irrespective of whether the origin is changed.           This enables transform between the local coordinate frame and the global (GNSS) coordinate frame, which may be necessary when (for example) indoor and outdoor settings are connected and the MAV should move from in- to outdoor.           This command supersedes SET_GPS_GLOBAL_ORIGIN.           Should be sent in a COMMAND_INT (Expected frame is MAV_FRAME_GLOBAL, and this should be assumed when sent in COMMAND_LONG).          |Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Latitude| Longitude| Altitude|  </summary>
         [Description("Sets the GNSS coordinates of the vehicle local origin (0,0,0) position.           Vehicle should emit GPS_GLOBAL_ORIGIN irrespective of whether the origin is changed.           This enables transform between the local coordinate frame and the global (GNSS) coordinate frame, which may be necessary when (for example) indoor and outdoor settings are connected and the MAV should move from in- to outdoor.           This command supersedes SET_GPS_GLOBAL_ORIGIN.           Should be sent in a COMMAND_INT (Expected frame is MAV_FRAME_GLOBAL, and this should be assumed when sent in COMMAND_LONG).         ")]
         [hasLocation()]
         DO_SET_GLOBAL_ORIGIN=611, 
@@ -1271,13 +1252,13 @@ public partial class MAVLink
         ///<summary>  |Landing gear ID (default: 0, -1 for all)| Landing gear position (Down: 0, Up: 1, NaN for no change)| Reserved (default:NaN)| Reserved (default:NaN)| Reserved (default:0)| Reserved (default:0)| Reserved (default:NaN)|  </summary>
         [Description("")]
         AIRFRAME_CONFIGURATION=2520, 
-        ///<summary> Request to start/stop transmitting over the high latency telemetry |Start transmission over high latency telemetry (MAV_BOOL_FALSE: stop transmission). Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
+        ///<summary> Request to start/stop transmitting over the high latency telemetry |Start transmission over high latency telemetry (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE stops transmission. Values not equal to 0 or 1 are invalid.| Empty| Empty| Empty| Empty| Empty| Empty|  </summary>
         [Description("Request to start/stop transmitting over the high latency telemetry")]
         CONTROL_HIGH_LATENCY=2600, 
         ///<summary> Create a panorama at the current position |Viewing angle horizontal of the panorama (+- 0.5 the total angle)| Viewing angle vertical of panorama.| Speed of the horizontal rotation.| Speed of the vertical rotation.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Create a panorama at the current position")]
         PANORAMA_CREATE=2800, 
-        ///<summary> Request VTOL transition |The target VTOL state. Only MAV_VTOL_STATE_MC and MAV_VTOL_STATE_FW can be used.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        ///<summary> Request VTOL transition |The target VTOL state. For normal transitions, only MAV_VTOL_STATE_MC and MAV_VTOL_STATE_FW can be used.| Force immediate transition to the specified MAV_VTOL_STATE. 1: Force immediate, 0: normal transition. Can be used, for example, to trigger an emergency 'Quadchute'. Caution: Can be dangerous/damage vehicle, depending on autopilot implementation of this command.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Request VTOL transition")]
         DO_VTOL_TRANSITION=3000, 
         ///<summary> Request authorization to arm the vehicle to a external entity, the arm authorizer is responsible to request all data that is needs from the vehicle before authorize or deny the request. 		If approved the COMMAND_ACK message progress field should be set with period of time that this authorization is valid in seconds. 		If the authorization is denied COMMAND_ACK.result_param2 should be set with one of the reasons in MAV_ARM_AUTH_DENIED_REASON.          |Vehicle system id, this way ground station can request arm authorization on behalf of any vehicle| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
@@ -1290,10 +1271,9 @@ public partial class MAVLink
         [Description("This command sets submode circle when vehicle is in guided mode. Vehicle flies along a circle facing the center of the circle. The user can input the velocity along the circle and change the radius. If no input is given the vehicle will hold position.                   ")]
         [hasLocation()]
         SET_GUIDED_SUBMODE_CIRCLE=4001, 
-        ///<summary> Delay mission state machine until gate has been reached. |Geometry: 0: orthogonal to path between previous and next waypoint.| Use altitude (MAV_BOOL_FALSE: ignore altitude). Values not equal to 0 or 1 are invalid.| Empty| Empty| Latitude| Longitude| Altitude|  </summary>
+        ///<summary> Delay mission state machine until gate has been reached. |Geometry: 0: orthogonal to path between previous and next waypoint.| Use altitude (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE ignores altitude. Values not equal to 0 or 1 are invalid.| Empty| Empty| Latitude| Longitude| Altitude|  </summary>
         [Description("Delay mission state machine until gate has been reached.")]
         [hasLocation()]
-        [Obsolete]
         CONDITION_GATE=4501, 
         ///<summary> Fence return point (there can only be one such point in a geofence definition). If rally points are supported they should be used instead. |Reserved| Reserved| Reserved| Reserved| Latitude| Longitude| Altitude|  </summary>
         [Description("Fence return point (there can only be one such point in a geofence definition). If rally points are supported they should be used instead.")]
@@ -1315,9 +1295,8 @@ public partial class MAVLink
         [Description("Circular fence area. The vehicle must stay outside this area.         ")]
         [hasLocation()]
         FENCE_CIRCLE_EXCLUSION=5004, 
-        ///<summary> Circular fence area centered on home. The vehicle must stay inside this area. If home is moved, the fence moves. |Radius.| Vehicle must be inside ALL inclusion zones in a single group, vehicle must be inside at least one group. Ignored when sent as a command.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        ///<summary> Circular fence area centered on home. The vehicle must stay inside this area. If home is moved, the fence moves. |Radius.| Vehicle must be inside ALL inclusion zones in a single group, vehicle must be inside at least one group.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Circular fence area centered on home. The vehicle must stay inside this area. If home is moved, the fence moves.")]
-        [Obsolete]
         FENCE_HOME_CIRCLE_INCLUSION=5005, 
         ///<summary> Rally point. You can have multiple rally points defined.          |Reserved| Reserved| Reserved| Reserved| Latitude| Longitude| Altitude|  </summary>
         [Description("Rally point. You can have multiple rally points defined.         ")]
@@ -1338,9 +1317,11 @@ public partial class MAVLink
         ///<summary> Deploy payload on a Lat / Lon / Alt position. This includes the navigation to reach the required release position and velocity. |Operation mode. 0: prepare single payload deploy (overwriting previous requests), but do not execute it. 1: execute payload deploy immediately (rejecting further deploy commands during execution, but allowing abort). 2: add payload deploy to existing deployment list.| Desired approach vector in compass heading. A negative value indicates the system can define the approach vector at will.| Desired ground speed at release time. This can be overridden by the airframe in case it needs to meet minimum airspeed. A negative value indicates the system can define the ground speed at will.| Minimum altitude clearance to the release position. A negative value indicates the system can define the clearance at will.| Latitude.| Longitude.| Altitude (MSL)|  </summary>
         [Description("Deploy payload on a Lat / Lon / Alt position. This includes the navigation to reach the required release position and velocity.")]
         [hasLocation()]
+        [Obsolete]
         PAYLOAD_PREPARE_DEPLOY=30001, 
         ///<summary> Control the payload deployment. |Operation mode. 0: Abort deployment, continue normal mission. 1: switch to payload deployment mode. 100: delete first payload deployment request. 101: delete all payload deployment requests.| Reserved| Reserved| Reserved| Reserved| Reserved| Reserved|  </summary>
         [Description("Control the payload deployment.")]
+        [Obsolete]
         PAYLOAD_CONTROL_DEPLOY=30002, 
         ///<summary> User defined waypoint item. Ground Station will show the Vehicle as flying through this item. |User defined| User defined| User defined| User defined| Latitude unscaled| Longitude unscaled| Altitude (MSL)|  </summary>
         [Description("User defined waypoint item. Ground Station will show the Vehicle as flying through this item.")]
@@ -1494,8 +1475,8 @@ public partial class MAVLink
         [Description("Provide an external position estimate for use when dead-reckoning. This is meant to be used for occasional position resets that may be provided by a external system such as a remote pilot using landmarks over a video link.")]
         [hasLocation()]
         EXTERNAL_POSITION_ESTIMATE=43003, 
-        ///<summary> Set an external estimate of wind direction and speed.           This might be used to provide an initial wind estimate to the estimator (EKF) in the case where the vehicle is wind dead-reckoning, extending the time when operating without GPS before before position drift builds to an unsafe level. For this use case the command might reasonably be sent every few minutes when operating at altitude, and the value is cleared if the estimator resets itself.          |Horizontal wind speed.| Estimated 1 sigma accuracy of wind speed. Set to NaN if unknown.| Azimuth (relative to true north) from where the wind is blowing.| Estimated 1 sigma accuracy of wind direction. Set to NaN if unknown.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
-        [Description("Set an external estimate of wind direction and speed.           This might be used to provide an initial wind estimate to the estimator (EKF) in the case where the vehicle is wind dead-reckoning, extending the time when operating without GPS before before position drift builds to an unsafe level. For this use case the command might reasonably be sent every few minutes when operating at altitude, and the value is cleared if the estimator resets itself.         ")]
+        ///<summary> Set an external estimate of wind direction and speed.           This might be used to provide an initial wind estimate to the estimator (EKF) in the case where the vehicle is wind dead-reckoning, extending the time when operating without GPS before position drift builds to an unsafe level. For this use case the command might reasonably be sent every few minutes when operating at altitude, and the value is cleared if the estimator resets itself.          |Horizontal wind speed.| Estimated 1 sigma accuracy of wind speed. Set to NaN if unknown.| Azimuth (relative to true north) from where the wind is blowing.| Estimated 1 sigma accuracy of wind direction. Set to NaN if unknown.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        [Description("Set an external estimate of wind direction and speed.           This might be used to provide an initial wind estimate to the estimator (EKF) in the case where the vehicle is wind dead-reckoning, extending the time when operating without GPS before position drift builds to an unsafe level. For this use case the command might reasonably be sent every few minutes when operating at altitude, and the value is cleared if the estimator resets itself.         ")]
         EXTERNAL_WIND_ESTIMATE=43004, 
         ///<summary> Provide a value for height above ground level. This can be used for things like fixed wing and VTOL landing. |Height above ground level.| estimated one standard deviation accuracy of the measurement. Set to NaN if not known.| Timeout for this data. The flight controller should only consider this data valid within the timeout window.| Empty| Empty| Empty| Empty|  </summary>
         [Description("Provide a value for height above ground level. This can be used for things like fixed wing and VTOL landing.")]
@@ -1532,6 +1513,38 @@ public partial class MAVLink
         ///<summary> AVSS defined command. Shuts down the PRS system. |User defined| User defined| User defined| User defined| User defined| User defined| User defined|  </summary>
         [Description("AVSS defined command. Shuts down the PRS system.")]
         PRS_SHUTDOWN=60072, 
+        
+    };
+    
+    
+    
+    ///<summary>  </summary>
+    public enum ACCELCAL_VEHICLE_POS: int /*default*/
+    {
+        ///<summary>  | </summary>
+        [Description("")]
+        LEVEL=1, 
+        ///<summary>  | </summary>
+        [Description("")]
+        LEFT=2, 
+        ///<summary>  | </summary>
+        [Description("")]
+        RIGHT=3, 
+        ///<summary>  | </summary>
+        [Description("")]
+        NOSEDOWN=4, 
+        ///<summary>  | </summary>
+        [Description("")]
+        NOSEUP=5, 
+        ///<summary>  | </summary>
+        [Description("")]
+        BACK=6, 
+        ///<summary>  | </summary>
+        [Description("")]
+        SUCCESS=16777215, 
+        ///<summary>  | </summary>
+        [Description("")]
+        FAILED=16777216, 
         
     };
     
@@ -2506,6 +2519,9 @@ public partial class MAVLink
         ///<summary> AUTOLAND | </summary>
         [Description("AUTOLAND")]
         AUTOLAND=26, 
+        ///<summary> GLIDE | </summary>
+        [Description("GLIDE")]
+        GLIDE=27, 
         
     };
     
@@ -2841,24 +2857,6 @@ public partial class MAVLink
         
     };
     
-    ///<summary> Actions that may be specified in MAV_CMD_OVERRIDE_GOTO to override mission execution. </summary>
-    public enum MAV_GOTO: int /*default*/
-    {
-        ///<summary> Hold at the current position. | </summary>
-        [Description("Hold at the current position.")]
-        DO_HOLD=0, 
-        ///<summary> Continue with the next item in mission execution. | </summary>
-        [Description("Continue with the next item in mission execution.")]
-        DO_CONTINUE=1, 
-        ///<summary> Hold at the current position of the system | </summary>
-        [Description("Hold at the current position of the system")]
-        HOLD_AT_CURRENT_POSITION=2, 
-        ///<summary> Hold at the position specified in the parameters of the DO_HOLD action | </summary>
-        [Description("Hold at the position specified in the parameters of the DO_HOLD action")]
-        HOLD_AT_SPECIFIED_POSITION=3, 
-        
-    };
-    
     ///<summary> Predefined OR-combined MAV_MODE_FLAG values. These can simplify using the flags when setting modes. Note that manual input is enabled in all modes as a safety override. </summary>
     public enum MAV_MODE: byte
     {
@@ -2946,8 +2944,8 @@ public partial class MAVLink
         ///<summary> 0x4000 x/y position control | </summary>
         [Description("0x4000 x/y position control")]
         XY_POSITION_CONTROL=16384, 
-        ///<summary> 0x8000 motor outputs / control | </summary>
-        [Description("0x8000 motor outputs / control")]
+        ///<summary> 0x8000 Motor outputs enabled (safety off). Enabled if motor outputs are not inhibited by a safety switch. The health bit for this sensor is not used and should always be set (report ESC, motor and propeller health using MAV_SYS_STATUS_SENSOR_PROPULSION). | </summary>
+        [Description("0x8000 Motor outputs enabled (safety off). Enabled if motor outputs are not inhibited by a safety switch. The health bit for this sensor is not used and should always be set (report ESC, motor and propeller health using MAV_SYS_STATUS_SENSOR_PROPULSION).")]
         MOTOR_OUTPUTS=32768, 
         ///<summary> 0x10000 RC receiver | </summary>
         [Description("0x10000 RC receiver")]
@@ -3009,6 +3007,24 @@ public partial class MAVLink
         ///<summary> 0x02 Leak detection | </summary>
         [Description("0x02 Leak detection")]
         MAV_SYS_STATUS_SENSOR_LEAK=2, 
+        ///<summary> 0x04 3rd 3D gyro | </summary>
+        [Description("0x04 3rd 3D gyro")]
+        MAV_SYS_STATUS_SENSOR_3D_GYRO3=4, 
+        ///<summary> 0x08 3rd 3D accelerometer | </summary>
+        [Description("0x08 3rd 3D accelerometer")]
+        MAV_SYS_STATUS_SENSOR_3D_ACCEL3=8, 
+        ///<summary> 0x10 4th 3D gyro | </summary>
+        [Description("0x10 4th 3D gyro")]
+        MAV_SYS_STATUS_SENSOR_3D_GYRO4=16, 
+        ///<summary> 0x20 4th 3D accelerometer | </summary>
+        [Description("0x20 4th 3D accelerometer")]
+        MAV_SYS_STATUS_SENSOR_3D_ACCEL4=32, 
+        ///<summary> 0x40 3rd 3D magnetometer | </summary>
+        [Description("0x40 3rd 3D magnetometer")]
+        MAV_SYS_STATUS_SENSOR_3D_MAG3=64, 
+        ///<summary> 0x80 4th 3D magnetometer | </summary>
+        [Description("0x80 4th 3D magnetometer")]
+        MAV_SYS_STATUS_SENSOR_3D_MAG4=128, 
         
     };
     
@@ -3236,8 +3252,8 @@ public partial class MAVLink
         ///<summary> Gimbal device supports yawing/panning infinitely (e.g. using slip disk). | </summary>
         [Description("Gimbal device supports yawing/panning infinitely (e.g. using slip disk).")]
         SUPPORTS_INFINITE_YAW=2048, 
-        ///<summary> Gimbal device supports yaw angles and angular velocities relative to North (earth frame). This usually requires support by an autopilot via AUTOPILOT_STATE_FOR_GIMBAL_DEVICE. Support can go on and off during runtime, which is reported by the flag GIMBAL_DEVICE_FLAGS_CAN_ACCEPT_YAW_IN_EARTH_FRAME. | </summary>
-        [Description("Gimbal device supports yaw angles and angular velocities relative to North (earth frame). This usually requires support by an autopilot via AUTOPILOT_STATE_FOR_GIMBAL_DEVICE. Support can go on and off during runtime, which is reported by the flag GIMBAL_DEVICE_FLAGS_CAN_ACCEPT_YAW_IN_EARTH_FRAME.")]
+        ///<summary> Gimbal device supports yaw angles and angular velocities relative to North (earth frame). This usually requires support by an autopilot via AUTOPILOT_STATE_FOR_GIMBAL_DEVICE. Support can go on and off during runtime, which is reported by the flag GIMBAL_DEVICE_FLAGS_ACCEPTS_YAW_IN_EARTH_FRAME. | </summary>
+        [Description("Gimbal device supports yaw angles and angular velocities relative to North (earth frame). This usually requires support by an autopilot via AUTOPILOT_STATE_FOR_GIMBAL_DEVICE. Support can go on and off during runtime, which is reported by the flag GIMBAL_DEVICE_FLAGS_ACCEPTS_YAW_IN_EARTH_FRAME.")]
         SUPPORTS_YAW_IN_EARTH_FRAME=4096, 
         ///<summary> Gimbal device supports radio control inputs as an alternative input for controlling the gimbal orientation. | </summary>
         [Description("Gimbal device supports radio control inputs as an alternative input for controlling the gimbal orientation.")]
@@ -3600,6 +3616,48 @@ public partial class MAVLink
         
     };
     
+    ///<summary> Possible responses from a WIFI_CONFIG_AP message. </summary>
+    public enum WIFI_CONFIG_AP_RESPONSE: sbyte
+    {
+        ///<summary> Undefined response. Likely an indicative of a system that doesn't support this request. | </summary>
+        [Description("Undefined response. Likely an indicative of a system that doesn't support this request.")]
+        UNDEFINED=0, 
+        ///<summary> Changes accepted. | </summary>
+        [Description("Changes accepted.")]
+        ACCEPTED=1, 
+        ///<summary> Changes rejected. | </summary>
+        [Description("Changes rejected.")]
+        REJECTED=2, 
+        ///<summary> Invalid Mode. | </summary>
+        [Description("Invalid Mode.")]
+        MODE_ERROR=3, 
+        ///<summary> Invalid SSID. | </summary>
+        [Description("Invalid SSID.")]
+        SSID_ERROR=4, 
+        ///<summary> Invalid Password. | </summary>
+        [Description("Invalid Password.")]
+        PASSWORD_ERROR=5, 
+        
+    };
+    
+    ///<summary> WiFi Mode. </summary>
+    public enum WIFI_CONFIG_AP_MODE: sbyte
+    {
+        ///<summary> WiFi mode is undefined. | </summary>
+        [Description("WiFi mode is undefined.")]
+        UNDEFINED=0, 
+        ///<summary> WiFi configured as an access point. | </summary>
+        [Description("WiFi configured as an access point.")]
+        AP=1, 
+        ///<summary> WiFi configured as a station connected to an existing local WiFi network. | </summary>
+        [Description("WiFi configured as a station connected to an existing local WiFi network.")]
+        STATION=2, 
+        ///<summary> WiFi disabled. | </summary>
+        [Description("WiFi disabled.")]
+        DISABLED=3, 
+        
+    };
+    
     ///<summary> Actuator configuration, used to change a setting on an actuator. Component information metadata can be used to know which outputs support which commands. </summary>
     public enum ACTUATOR_CONFIGURATION: int /*default*/
     {
@@ -3765,21 +3823,6 @@ public partial class MAVLink
         
     };
     
-    ///<summary>          Actions for reading and writing plan information (mission, rally points, geofence) between persistent and volatile storage when using MAV_CMD_PREFLIGHT_STORAGE.         (Commonly missions are loaded from persistent storage (flash/EEPROM) into volatile storage (RAM) on startup and written back when they are changed.)        </summary>
-    public enum PREFLIGHT_STORAGE_MISSION_ACTION: int /*default*/
-    {
-        ///<summary> Read current mission data from persistent storage | </summary>
-        [Description("Read current mission data from persistent storage")]
-        MISSION_READ_PERSISTENT=0, 
-        ///<summary> Write current mission data to persistent storage | </summary>
-        [Description("Write current mission data to persistent storage")]
-        MISSION_WRITE_PERSISTENT=1, 
-        ///<summary> Erase all mission data stored on the vehicle (both persistent and volatile storage) | </summary>
-        [Description("Erase all mission data stored on the vehicle (both persistent and volatile storage)")]
-        MISSION_RESET_DEFAULT=2, 
-        
-    };
-    
     ///<summary> Reboot/shutdown action for selected component in MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN. </summary>
     public enum REBOOT_SHUTDOWN_ACTION: int /*default*/
     {
@@ -3798,9 +3841,13 @@ public partial class MAVLink
         ///<summary> Power on component. Do nothing if component is already powered (ACK command with MAV_RESULT_ACCEPTED). | </summary>
         [Description("Power on component. Do nothing if component is already powered (ACK command with MAV_RESULT_ACCEPTED).")]
         POWER_ON=4, 
-        ///<summary> Reboot component into a mass storage mode if supported. | </summary>
-        [Description("Reboot component into a mass storage mode if supported.")]
+        ///<summary> Reboot component into a mass storage mode. | </summary>
+        [Description("Reboot component into a mass storage mode.")]
         REBOOT_TO_MASS_STORAGE=5, 
+        ///<summary> Reboot a component into its ROM bootloader.           This is the chip vendor's ROM bootloader (such as the STM32 USB DFU or NXP i.MX RT serial downloader, not the flight stack's own bootloader).           The ROM bootloader allows vendor tools to rewrite all of flash, including the flight stack's bootloader.           The component stays in the ROM bootloader until it is reset or power cycled.           Components should refuse this action if they run secure (signed) firmware, since the ROM bootloader can write any image.          | </summary>
+        [Description("Reboot a component into its ROM bootloader.           This is the chip vendor's ROM bootloader (such as the STM32 USB DFU or NXP i.MX RT serial downloader, not the flight stack's own bootloader).           The ROM bootloader allows vendor tools to rewrite all of flash, including the flight stack's bootloader.           The component stays in the ROM bootloader until it is reset or power cycled.           Components should refuse this action if they run secure (signed) firmware, since the ROM bootloader can write any image.         ")]
+        [Obsolete]
+        REBOOT_TO_ROM_BOOTLOADER=6, 
         
     };
     
@@ -3898,7 +3945,7 @@ public partial class MAVLink
         
     };
     
-    ///<summary> The ROI (region of interest) for the vehicle. This can be                 be used by the vehicle for camera/vehicle attitude alignment (see                 MAV_CMD_NAV_ROI). </summary>
+    ///<summary> The ROI (region of interest) for the vehicle. This can be used by the vehicle for camera/vehicle attitude alignment (see MAV_CMD_NAV_ROI). </summary>
     public enum MAV_ROI: int /*default*/
     {
         ///<summary> No region of interest. | </summary>
@@ -3976,6 +4023,15 @@ public partial class MAVLink
         ///<summary> Parameter is read-only | </summary>
         [Description("Parameter is read-only")]
         READ_ONLY=5, 
+        ///<summary> Parameter data type (MAV_PARAM_TYPE) is not supported by flight stack (at all) | </summary>
+        [Description("Parameter data type (MAV_PARAM_TYPE) is not supported by flight stack (at all)")]
+        TYPE_UNSUPPORTED=6, 
+        ///<summary> Parameter type does not match expected type | </summary>
+        [Description("Parameter type does not match expected type")]
+        TYPE_MISMATCH=7, 
+        ///<summary> Parameter exists but reading failed | </summary>
+        [Description("Parameter exists but reading failed")]
+        READ_FAIL=8, 
         
     };
     
@@ -4036,15 +4092,25 @@ public partial class MAVLink
         ///<summary> Command is valid, but execution has failed. This is used to indicate any non-temporary or unexpected problem, i.e. any problem that must be fixed before the command can succeed/be retried. For example, attempting to write a file when out of memory, attempting to arm when sensors are not calibrated, etc. | </summary>
         [Description("Command is valid, but execution has failed. This is used to indicate any non-temporary or unexpected problem, i.e. any problem that must be fixed before the command can succeed/be retried. For example, attempting to write a file when out of memory, attempting to arm when sensors are not calibrated, etc.")]
         FAILED=4, 
-        ///<summary> Command is valid and is being executed. This will be followed by further progress updates, i.e. the component may send further COMMAND_ACK messages with result MAV_RESULT_IN_PROGRESS (at a rate decided by the implementation), and must terminate by sending a COMMAND_ACK message with final result of the operation. The COMMAND_ACK.progress field can be used to indicate the progress of the operation. There is no need for the sender to retry the command, but if done during execution, the component will return MAV_RESULT_IN_PROGRESS with an updated progress. | </summary>
-        [Description("Command is valid and is being executed. This will be followed by further progress updates, i.e. the component may send further COMMAND_ACK messages with result MAV_RESULT_IN_PROGRESS (at a rate decided by the implementation), and must terminate by sending a COMMAND_ACK message with final result of the operation. The COMMAND_ACK.progress field can be used to indicate the progress of the operation. There is no need for the sender to retry the command, but if done during execution, the component will return MAV_RESULT_IN_PROGRESS with an updated progress.")]
+        ///<summary> Command is valid and is being executed. This will be followed by further progress updates, i.e. the component may send further COMMAND_ACK messages with result MAV_RESULT_IN_PROGRESS (at a rate decided by the implementation), and must terminate by sending a COMMAND_ACK message with final result of the operation. The COMMAND_ACK.progress field can be used to indicate the progress of the operation. | </summary>
+        [Description("Command is valid and is being executed. This will be followed by further progress updates, i.e. the component may send further COMMAND_ACK messages with result MAV_RESULT_IN_PROGRESS (at a rate decided by the implementation), and must terminate by sending a COMMAND_ACK message with final result of the operation. The COMMAND_ACK.progress field can be used to indicate the progress of the operation.")]
         IN_PROGRESS=5, 
+        ///<summary> Command has been cancelled (as a result of receiving a COMMAND_CANCEL message). | </summary>
+        [Description("Command has been cancelled (as a result of receiving a COMMAND_CANCEL message).")]
+        CANCELLED=6, 
         ///<summary> Command is only accepted when sent as a COMMAND_LONG. | </summary>
         [Description("Command is only accepted when sent as a COMMAND_LONG.")]
         COMMAND_LONG_ONLY=7, 
         ///<summary> Command is only accepted when sent as a COMMAND_INT. | </summary>
         [Description("Command is only accepted when sent as a COMMAND_INT.")]
         COMMAND_INT_ONLY=8, 
+        ///<summary> Command is invalid because a frame is required and the specified frame is not supported. | </summary>
+        [Description("Command is invalid because a frame is required and the specified frame is not supported.")]
+        COMMAND_UNSUPPORTED_MAV_FRAME=9, 
+        ///<summary> Command has been rejected because source system is not in control of the target system/component. | </summary>
+        [Description("Command has been rejected because source system is not in control of the target system/component.")]
+        [Obsolete]
+        NOT_IN_CONTROL=10, 
         
     };
     
@@ -4172,9 +4238,39 @@ public partial class MAVLink
         ///<summary> Second GPS port | </summary>
         [Description("Second GPS port")]
         GPS2=3, 
+        ///<summary> Third telemetry port | </summary>
+        [Description("Third telemetry port")]
+        TELEM3=4, 
+        ///<summary> Fourth telemetry port | </summary>
+        [Description("Fourth telemetry port")]
+        TELEM4=5, 
         ///<summary> system shell | </summary>
         [Description("system shell")]
         SHELL=10, 
+        ///<summary> Electronic Speed Controller 0 | </summary>
+        [Description("Electronic Speed Controller 0")]
+        ESC0=20, 
+        ///<summary> Electronic Speed Controller 1 | </summary>
+        [Description("Electronic Speed Controller 1")]
+        ESC1=21, 
+        ///<summary> Electronic Speed Controller 2 | </summary>
+        [Description("Electronic Speed Controller 2")]
+        ESC2=22, 
+        ///<summary> Electronic Speed Controller 3 | </summary>
+        [Description("Electronic Speed Controller 3")]
+        ESC3=23, 
+        ///<summary> Electronic Speed Controller 4 | </summary>
+        [Description("Electronic Speed Controller 4")]
+        ESC4=24, 
+        ///<summary> Electronic Speed Controller 5 | </summary>
+        [Description("Electronic Speed Controller 5")]
+        ESC5=25, 
+        ///<summary> Electronic Speed Controller 6 | </summary>
+        [Description("Electronic Speed Controller 6")]
+        ESC6=26, 
+        ///<summary> Electronic Speed Controller 7 | </summary>
+        [Description("Electronic Speed Controller 7")]
+        ESC7=27, 
         ///<summary> SERIAL0 | </summary>
         [Description("SERIAL0")]
         SERIAL_CONTROL_SERIAL0=100, 
@@ -4531,8 +4627,8 @@ public partial class MAVLink
         ///<summary> Voltage spikes. | </summary>
         [Description("Voltage spikes.")]
         SPIKES=2, 
-        ///<summary> One or more cells have failed. Battery should also report MAV_BATTERY_CHARGE_STATE_FAILE (and should not be used). | </summary>
-        [Description("One or more cells have failed. Battery should also report MAV_BATTERY_CHARGE_STATE_FAILE (and should not be used).")]
+        ///<summary> One or more cells have failed. Battery should also report MAV_BATTERY_CHARGE_STATE_FAILED (and should not be used). | </summary>
+        [Description("One or more cells have failed. Battery should also report MAV_BATTERY_CHARGE_STATE_FAILED (and should not be used).")]
         CELL_FAIL=4, 
         ///<summary> Over-current fault. | </summary>
         [Description("Over-current fault.")]
@@ -5162,6 +5258,9 @@ public partial class MAVLink
         ///<summary> Stream is WHEP (WebRTC-HTTP Egress Protocol) | </summary>
         [Description("Stream is WHEP (WebRTC-HTTP Egress Protocol)")]
         WHEP=4, 
+        ///<summary> Stream is SRT (Secure Reliable Transport).           The payload is MPEG-TS (as for VIDEO_STREAM_TYPE_MPEG_TS); streams other than video (e.g. KLV metadata, audio) may be ignored.           VIDEO_STREAM_INFORMATION.uri is a full URI with the prefix `srt://host:port` followed by query parameters.           Recognised parameters include: mode (caller, listener or rendezvous), latency (ms), streamid (opaque string, e.g. for hub access control).           Encryption passphrases should be exchanged out of band rather than in the URI, as MAVLink messages are not encrypted. | </summary>
+        [Description("Stream is SRT (Secure Reliable Transport).           The payload is MPEG-TS (as for VIDEO_STREAM_TYPE_MPEG_TS); streams other than video (e.g. KLV metadata, audio) may be ignored.           VIDEO_STREAM_INFORMATION.uri is a full URI with the prefix `srt://host:port` followed by query parameters.           Recognised parameters include: mode (caller, listener or rendezvous), latency (ms), streamid (opaque string, e.g. for hub access control).           Encryption passphrases should be exchanged out of band rather than in the URI, as MAVLink messages are not encrypted.")]
+        SRT=5, 
         
     };
     
@@ -5195,11 +5294,9 @@ public partial class MAVLink
         ERROR=2, 
         ///<summary> Camera Moving Target Indicators (MTI) are active | </summary>
         [Description("Camera Moving Target Indicators (MTI) are active")]
-        [Obsolete]
         MTI=4, 
         ///<summary> Camera tracking target is obscured and is being predicted | </summary>
         [Description("Camera tracking target is obscured and is being predicted")]
-        [Obsolete]
         COASTING=8, 
         
     };
@@ -5312,8 +5409,8 @@ public partial class MAVLink
         ///<summary> Parameter failed to set | </summary>
         [Description("Parameter failed to set")]
         FAILED=2, 
-        ///<summary> Parameter value received but not yet set/accepted. A subsequent PARAM_EXT_ACK with the final result will follow once operation is completed. This is returned immediately for parameters that take longer to set, indicating that the the parameter was received and does not need to be resent. | </summary>
-        [Description("Parameter value received but not yet set/accepted. A subsequent PARAM_EXT_ACK with the final result will follow once operation is completed. This is returned immediately for parameters that take longer to set, indicating that the the parameter was received and does not need to be resent.")]
+        ///<summary> Parameter value received but not yet set/accepted. A subsequent PARAM_EXT_ACK with the final result will follow once operation is completed. This is returned immediately for parameters that take longer to set, indicating that the parameter was received and does not need to be resent. | </summary>
+        [Description("Parameter value received but not yet set/accepted. A subsequent PARAM_EXT_ACK with the final result will follow once operation is completed. This is returned immediately for parameters that take longer to set, indicating that the parameter was received and does not need to be resent.")]
         IN_PROGRESS=3, 
         
     };
@@ -5381,6 +5478,19 @@ public partial class MAVLink
         ///<summary> Spektrum DSMX8 | </summary>
         [Description("Spektrum DSMX8")]
         SPEKTRUM_DSMX8=2, 
+        
+    };
+    
+    ///<summary> RADIO_RC_CHANNELS flags (bitmask). </summary>
+    [Flags]
+	public enum RADIO_RC_CHANNELS_FLAGS: ushort
+    {
+        ///<summary> Failsafe is active. The content of the RC channels data in the RADIO_RC_CHANNELS message is implementation dependent. | </summary>
+        [Description("Failsafe is active. The content of the RC channels data in the RADIO_RC_CHANNELS message is implementation dependent.")]
+        FAILSAFE=1, 
+        ///<summary> Channel data may be out of date. This is set when the receiver is unable to validate incoming data from the transmitter and has therefore resent the last valid data it received. | </summary>
+        [Description("Channel data may be out of date. This is set when the receiver is unable to validate incoming data from the transmitter and has therefore resent the last valid data it received.")]
+        OUTDATED=2, 
         
     };
     
@@ -6340,44 +6450,44 @@ public partial class MAVLink
     [Flags]
 	public enum AIS_FLAGS: ushort
     {
-        ///<summary> 1 = Position accuracy less than 10m, 0 = position accuracy greater than 10m. | </summary>
-        [Description("1 = Position accuracy less than 10m, 0 = position accuracy greater than 10m.")]
+        ///<summary> 1 = High (Position accuracy less than or equal to 10m), 0 = Low (position accuracy greater than 10m). | </summary>
+        [Description("1 = High (Position accuracy less than or equal to 10m), 0 = Low (position accuracy greater than 10m).")]
         POSITION_ACCURACY=1, 
-        ///<summary>  | </summary>
-        [Description("")]
+        ///<summary> The COG field contains valid data | </summary>
+        [Description("The COG field contains valid data")]
         VALID_COG=2, 
-        ///<summary>  | </summary>
-        [Description("")]
+        ///<summary> The velocity field contains valid data | </summary>
+        [Description("The velocity field contains valid data")]
         VALID_VELOCITY=4, 
         ///<summary> 1 = Velocity over 52.5765m/s (102.2 knots) | </summary>
         [Description("1 = Velocity over 52.5765m/s (102.2 knots)")]
         HIGH_VELOCITY=8, 
-        ///<summary>  | </summary>
-        [Description("")]
+        ///<summary> The turn_rate field contains valid data | </summary>
+        [Description("The turn_rate field contains valid data")]
         VALID_TURN_RATE=16, 
-        ///<summary> Only the sign of the returned turn rate value is valid, either greater than 5deg/30s or less than -5deg/30s | </summary>
-        [Description("Only the sign of the returned turn rate value is valid, either greater than 5deg/30s or less than -5deg/30s")]
+        ///<summary> Only the sign of the returned turn_rate value is valid. The actual turn rate is either greater than 5deg/30s or less than -5deg/30s. | </summary>
+        [Description("Only the sign of the returned turn_rate value is valid. The actual turn rate is either greater than 5deg/30s or less than -5deg/30s.")]
         TURN_RATE_SIGN_ONLY=32, 
         ///<summary>  | </summary>
         [Description("")]
         VALID_DIMENSIONS=64, 
-        ///<summary> Distance to bow is larger than 511m | </summary>
-        [Description("Distance to bow is larger than 511m")]
+        ///<summary> Distance to bow is greater than or equal to 511m | </summary>
+        [Description("Distance to bow is greater than or equal to 511m")]
         LARGE_BOW_DIMENSION=128, 
-        ///<summary> Distance to stern is larger than 511m | </summary>
-        [Description("Distance to stern is larger than 511m")]
+        ///<summary> Distance to stern is greater than or equal to 511m | </summary>
+        [Description("Distance to stern is greater than or equal to 511m")]
         LARGE_STERN_DIMENSION=256, 
-        ///<summary> Distance to port side is larger than 63m | </summary>
-        [Description("Distance to port side is larger than 63m")]
+        ///<summary> Distance to port side is greater than or equal to 63m | </summary>
+        [Description("Distance to port side is greater than or equal to 63m")]
         LARGE_PORT_DIMENSION=512, 
-        ///<summary> Distance to starboard side is larger than 63m | </summary>
-        [Description("Distance to starboard side is larger than 63m")]
+        ///<summary> Distance to starboard side is greater than or equal to 63m | </summary>
+        [Description("Distance to starboard side is greater than or equal to 63m")]
         LARGE_STARBOARD_DIMENSION=1024, 
-        ///<summary>  | </summary>
-        [Description("")]
+        ///<summary> The callsign field contains valid data | </summary>
+        [Description("The callsign field contains valid data")]
         VALID_CALLSIGN=2048, 
-        ///<summary>  | </summary>
-        [Description("")]
+        ///<summary> The name field contains valid data | </summary>
+        [Description("The name field contains valid data")]
         VALID_NAME=4096, 
         
     };
@@ -6415,8 +6525,8 @@ public partial class MAVLink
         ///<summary>  | </summary>
         [Description("")]
         SYSTEM_BATTERY=100, 
-        ///<summary>  | </summary>
-        [Description("")]
+        ///<summary> Interrupts the commanded output to the motor. | </summary>
+        [Description("Interrupts the commanded output to the motor.")]
         SYSTEM_MOTOR=101, 
         ///<summary>  | </summary>
         [Description("")]
@@ -6430,6 +6540,27 @@ public partial class MAVLink
         ///<summary>  | </summary>
         [Description("")]
         SYSTEM_MAVLINK_SIGNAL=105, 
+        ///<summary> Interrupts the telemetry reported by the ESC. | </summary>
+        [Description("Interrupts the telemetry reported by the ESC.")]
+        SYSTEM_ESC=106, 
+        ///<summary> Traffic avoidance system like ADS-B or FLARM. | </summary>
+        [Description("Traffic avoidance system like ADS-B or FLARM.")]
+        SYSTEM_TRAFFIC_AVOIDANCE=107, 
+        ///<summary> Data link over a cellular (LTE) connection. | </summary>
+        [Description("Data link over a cellular (LTE) connection.")]
+        DATALINK_LTE=150, 
+        ///<summary> Data link over a Wi-Fi connection. | </summary>
+        [Description("Data link over a Wi-Fi connection.")]
+        DATALINK_WIFI=151, 
+        ///<summary> Data link over a telemetry radio, e.g. a SiK radio. | </summary>
+        [Description("Data link over a telemetry radio, e.g. a SiK radio.")]
+        DATALINK_TELEM_RADIO=152, 
+        ///<summary> CAN bus. Instance is the bus number, e.g. 1 for CAN1. | </summary>
+        [Description("CAN bus. Instance is the bus number, e.g. 1 for CAN1.")]
+        BUS_CAN=200, 
+        ///<summary> I2C bus. Instance is the bus number, e.g. 1 for I2C1. | </summary>
+        [Description("I2C bus. Instance is the bus number, e.g. 1 for I2C1.")]
+        BUS_I2C=201, 
         
     };
     
@@ -6460,6 +6591,9 @@ public partial class MAVLink
         ///<summary> Unit is sometimes working, sometimes not. | </summary>
         [Description("Unit is sometimes working, sometimes not.")]
         INTERMITTENT=7, 
+        ///<summary> Unit is publishing plausible values but drifting away from true values. | </summary>
+        [Description("Unit is publishing plausible values but drifting away from true values.")]
+        DRIFT=8, 
         
     };
     
@@ -6484,15 +6618,15 @@ public partial class MAVLink
         ///<summary> Winch is healthy | </summary>
         [Description("Winch is healthy")]
         MAV_WINCH_STATUS_HEALTHY=1, 
-        ///<summary> Winch thread is fully retracted | </summary>
-        [Description("Winch thread is fully retracted")]
+        ///<summary> Winch line is fully retracted | </summary>
+        [Description("Winch line is fully retracted")]
         MAV_WINCH_STATUS_FULLY_RETRACTED=2, 
         ///<summary> Winch motor is moving | </summary>
         [Description("Winch motor is moving")]
         MAV_WINCH_STATUS_MOVING=4, 
-        ///<summary> Winch clutch is engaged allowing motor to move freely | </summary>
-        [Description("Winch clutch is engaged allowing motor to move freely")]
-        MAV_WINCH_STATUS_CLUTCH_ENGAGED=8, 
+        ///<summary> Winch clutch is disengaged. The motor is moving freely and not driving the winch. | </summary>
+        [Description("Winch clutch is disengaged. The motor is moving freely and not driving the winch.")]
+        MAV_WINCH_STATUS_CLUTCH_DISENGAGED=8, 
         
     };
     
@@ -6735,6 +6869,9 @@ public partial class MAVLink
         ///<summary> BurstReadFile: Burst download session file | </summary>
         [Description("BurstReadFile: Burst download session file")]
         BURSTREADFILE=15, 
+        ///<summary> ListDirectoryWithTime: List files and directories, along with last-modification timestamps, in path from offset. This is the same as ListDirectory except for the addition of timestamps. Servers that do not support this opcode respond with a NAK (MAV_FTP_ERR_UNKNOWNCOMMAND). | </summary>
+        [Description("ListDirectoryWithTime: List files and directories, along with last-modification timestamps, in path from offset. This is the same as ListDirectory except for the addition of timestamps. Servers that do not support this opcode respond with a NAK (MAV_FTP_ERR_UNKNOWNCOMMAND).")]
+        LISTDIRECTORYWITHTIME=16, 
         ///<summary> ACK: ACK response | </summary>
         [Description("ACK: ACK response")]
         ACK=128, 
@@ -6829,8 +6966,8 @@ public partial class MAVLink
         ///<summary> Altitude hold (manual).           Altitude-controlled and stabilized manual mode.           When sticks are released vehicles return to their level-flight orientation and hold their altitude.           MC vehicles continue with existing momentum and may move with wind (or other external forces).           FW vehicles continue with current heading, but may be moved off-track by wind.           Hybrid MC/FW ('VTOL') vehicles behave according to their current configuration/mode (FW or MC).           Other vehicle types must not support this mode (this may be revisited through the PR process).          | </summary>
         [Description("Altitude hold (manual).           Altitude-controlled and stabilized manual mode.           When sticks are released vehicles return to their level-flight orientation and hold their altitude.           MC vehicles continue with existing momentum and may move with wind (or other external forces).           FW vehicles continue with current heading, but may be moved off-track by wind.           Hybrid MC/FW ('VTOL') vehicles behave according to their current configuration/mode (FW or MC).           Other vehicle types must not support this mode (this may be revisited through the PR process).         ")]
         ALTITUDE_HOLD=4, 
-        ///<summary> Safe recovery mode (auto).           Automatic mode that takes vehicle to a predefined safe location via a safe flight path, and may also automatically land the vehicle.           This mode is more commonly referred to as RTL and/or or Smart RTL.           The precise return location, flight path, and landing behaviour depend on vehicle configuration and type.           For example, the vehicle might return to the home/launch location, a rally point, or the start of a mission landing, it might follow a direct path, mission path, or breadcrumb path, and land using a mission landing pattern or some other kind of descent.          | </summary>
-        [Description("Safe recovery mode (auto).           Automatic mode that takes vehicle to a predefined safe location via a safe flight path, and may also automatically land the vehicle.           This mode is more commonly referred to as RTL and/or or Smart RTL.           The precise return location, flight path, and landing behaviour depend on vehicle configuration and type.           For example, the vehicle might return to the home/launch location, a rally point, or the start of a mission landing, it might follow a direct path, mission path, or breadcrumb path, and land using a mission landing pattern or some other kind of descent.         ")]
+        ///<summary> Safe recovery mode (auto).           Automatic mode that takes vehicle to a predefined safe location via a safe flight path, and may also automatically land the vehicle.           This mode is more commonly referred to as RTL and/or Smart RTL.           The precise return location, flight path, and landing behaviour depend on vehicle configuration and type.           For example, the vehicle might return to the home/launch location, a rally point, or the start of a mission landing, it might follow a direct path, mission path, or breadcrumb path, and land using a mission landing pattern or some other kind of descent.          | </summary>
+        [Description("Safe recovery mode (auto).           Automatic mode that takes vehicle to a predefined safe location via a safe flight path, and may also automatically land the vehicle.           This mode is more commonly referred to as RTL and/or Smart RTL.           The precise return location, flight path, and landing behaviour depend on vehicle configuration and type.           For example, the vehicle might return to the home/launch location, a rally point, or the start of a mission landing, it might follow a direct path, mission path, or breadcrumb path, and land using a mission landing pattern or some other kind of descent.         ")]
         SAFE_RECOVERY=5, 
         ///<summary> Mission mode (automatic).           Automatic mode that executes MAVLink missions.           Missions are executed from the current waypoint as soon as the mode is enabled.          | </summary>
         [Description("Mission mode (automatic).           Automatic mode that executes MAVLink missions.           Missions are executed from the current waypoint as soon as the mode is enabled.         ")]
@@ -6910,6 +7047,9 @@ public partial class MAVLink
         ///<summary> Estimated position based on various sensors (eg. a Kalman Filter). | </summary>
         [Description("Estimated position based on various sensors (eg. a Kalman Filter).")]
         ESTIMATOR=6, 
+        ///<summary> Low Earth Orbit satellite-based positioning (e.g.: Starlink, Xona PULSAR). | </summary>
+        [Description("Low Earth Orbit satellite-based positioning (e.g.: Starlink, Xona PULSAR).")]
+        LEO=7, 
         
     };
     
@@ -6926,19 +7066,25 @@ public partial class MAVLink
         
     };
     
-    
-    ///<summary> RADIO_RC_CHANNELS flags (bitmask). </summary>
+    ///<summary> Bitmask indicating which fields contain valid data in a FOLLOW_TARGET message (lat/lon/alt, vel, acc, attitude_q, rates). If a bit is unset, the corresponding field(s) are zero-filled and should be ignored. </summary>
     [Flags]
-	public enum RADIO_RC_CHANNELS_FLAGS: ushort
+	public enum FOLLOW_TARGET_CAP_FLAGS: byte
     {
-        ///<summary> Failsafe is active. The content of the RC channels data in the RADIO_RC_CHANNELS message is implementation dependent. | </summary>
-        [Description("Failsafe is active. The content of the RC channels data in the RADIO_RC_CHANNELS message is implementation dependent.")]
-        FAILSAFE=1, 
-        ///<summary> Channel data may be out of date. This is set when the receiver is unable to validate incoming data from the transmitter and has therefore resent the last valid data it received. | </summary>
-        [Description("Channel data may be out of date. This is set when the receiver is unable to validate incoming data from the transmitter and has therefore resent the last valid data it received.")]
-        OUTDATED=2, 
+        ///<summary> Position estimate is valid (lat/lon/alt). | </summary>
+        [Description("Position estimate is valid (lat/lon/alt).")]
+        POS=1, 
+        ///<summary> Velocity estimate is valid (vel field). | </summary>
+        [Description("Velocity estimate is valid (vel field).")]
+        VEL=2, 
+        ///<summary> Acceleration estimate is valid (acc field). | </summary>
+        [Description("Acceleration estimate is valid (acc field).")]
+        ACCEL=4, 
+        ///<summary> Attitude and angular rate estimates are valid (attitude_q and rates fields). | </summary>
+        [Description("Attitude and angular rate estimates are valid (attitude_q and rates fields).")]
+        ATT_RATES=8, 
         
     };
+    
     
     ///<summary> Mode properties.        </summary>
     public enum MAV_MODE_PROPERTY: uint
@@ -7183,6 +7329,12 @@ public partial class MAVLink
         ///<summary> Fusion Reflex - https://fusion.engineering | </summary>
         [Description("Fusion Reflex - https://fusion.engineering")]
         REFLEX=20, 
+        ///<summary> Flix quadcopter - https://quadcopter.dev | </summary>
+        [Description("Flix quadcopter - https://quadcopter.dev")]
+        FLIX=21, 
+        ///<summary> Betaflight - https://betaflight.com | </summary>
+        [Description("Betaflight - https://betaflight.com")]
+        BETAFLIGHT=22, 
         
     };
     
@@ -7246,24 +7398,24 @@ public partial class MAVLink
         ///<summary> Onboard companion controller | </summary>
         [Description("Onboard companion controller")]
         ONBOARD_CONTROLLER=18, 
-        ///<summary> Two-rotor VTOL using control surfaces in vertical operation in addition. Tailsitter. | </summary>
-        [Description("Two-rotor VTOL using control surfaces in vertical operation in addition. Tailsitter.")]
-        VTOL_DUOROTOR=19, 
-        ///<summary> Quad-rotor VTOL using a V-shaped quad config in vertical operation. Tailsitter. | </summary>
-        [Description("Quad-rotor VTOL using a V-shaped quad config in vertical operation. Tailsitter.")]
-        VTOL_QUADROTOR=20, 
-        ///<summary> Tiltrotor VTOL | </summary>
-        [Description("Tiltrotor VTOL")]
+        ///<summary> Two-rotor Tailsitter VTOL that additionally uses control surfaces in vertical operation. Note, value previously named MAV_TYPE_VTOL_DUOROTOR. | </summary>
+        [Description("Two-rotor Tailsitter VTOL that additionally uses control surfaces in vertical operation. Note, value previously named MAV_TYPE_VTOL_DUOROTOR.")]
+        VTOL_TAILSITTER_DUOROTOR=19, 
+        ///<summary> Quad-rotor Tailsitter VTOL using a V-shaped quad config in vertical operation. Note: value previously named MAV_TYPE_VTOL_QUADROTOR. | </summary>
+        [Description("Quad-rotor Tailsitter VTOL using a V-shaped quad config in vertical operation. Note: value previously named MAV_TYPE_VTOL_QUADROTOR.")]
+        VTOL_TAILSITTER_QUADROTOR=20, 
+        ///<summary> Tiltrotor VTOL. Fuselage and wings stay (nominally) horizontal in all flight phases. It able to tilt (some) rotors to provide thrust in cruise flight. | </summary>
+        [Description("Tiltrotor VTOL. Fuselage and wings stay (nominally) horizontal in all flight phases. It able to tilt (some) rotors to provide thrust in cruise flight.")]
         VTOL_TILTROTOR=21, 
-        ///<summary> VTOL reserved 2 | </summary>
-        [Description("VTOL reserved 2")]
-        VTOL_RESERVED2=22, 
-        ///<summary> VTOL reserved 3 | </summary>
-        [Description("VTOL reserved 3")]
-        VTOL_RESERVED3=23, 
-        ///<summary> VTOL reserved 4 | </summary>
-        [Description("VTOL reserved 4")]
-        VTOL_RESERVED4=24, 
+        ///<summary> VTOL with separate fixed rotors for hover and cruise flight. Fuselage and wings stay (nominally) horizontal in all flight phases. | </summary>
+        [Description("VTOL with separate fixed rotors for hover and cruise flight. Fuselage and wings stay (nominally) horizontal in all flight phases.")]
+        VTOL_FIXEDROTOR=22, 
+        ///<summary> Tailsitter VTOL. Fuselage and wings orientation changes depending on flight phase: vertical for hover, horizontal for cruise. Use more specific VTOL MAV_TYPE_VTOL_TAILSITTER_DUOROTOR or MAV_TYPE_VTOL_TAILSITTER_QUADROTOR if appropriate. | </summary>
+        [Description("Tailsitter VTOL. Fuselage and wings orientation changes depending on flight phase: vertical for hover, horizontal for cruise. Use more specific VTOL MAV_TYPE_VTOL_TAILSITTER_DUOROTOR or MAV_TYPE_VTOL_TAILSITTER_QUADROTOR if appropriate.")]
+        VTOL_TAILSITTER=23, 
+        ///<summary> Tiltwing VTOL. Fuselage stays horizontal in all flight phases. The whole wing, along with any attached engine, can tilt between vertical and horizontal mode. | </summary>
+        [Description("Tiltwing VTOL. Fuselage stays horizontal in all flight phases. The whole wing, along with any attached engine, can tilt between vertical and horizontal mode.")]
+        VTOL_TILTWING=24, 
         ///<summary> VTOL reserved 5 | </summary>
         [Description("VTOL reserved 5")]
         VTOL_RESERVED5=25, 
@@ -7336,14 +7488,17 @@ public partial class MAVLink
         ///<summary> Gripper | </summary>
         [Description("Gripper")]
         GRIPPER=48, 
+        ///<summary> Radio | </summary>
+        [Description("Radio")]
+        RADIO=49, 
         
     };
     
     ///<summary> These flags encode the MAV mode, see MAV_MODE enum for useful combinations. </summary>
     public enum MAV_MODE_FLAG: byte
     {
-        ///<summary> 0b00000001 Reserved for future use. | </summary>
-        [Description("0b00000001 Reserved for future use.")]
+        ///<summary> 0b00000001 system-specific custom mode is enabled. When using this flag to enable a custom mode all other flags should be ignored. | </summary>
+        [Description("0b00000001 system-specific custom mode is enabled. When using this flag to enable a custom mode all other flags should be ignored.")]
         CUSTOM_MODE_ENABLED=1, 
         ///<summary> 0b00000010 system has a test mode enabled. This flag is intended for temporary system tests and should not be used for stable implementations. | </summary>
         [Description("0b00000010 system has a test mode enabled. This flag is intended for temporary system tests and should not be used for stable implementations.")]
@@ -7363,8 +7518,8 @@ public partial class MAVLink
         ///<summary> 0b01000000 remote control input is enabled. | </summary>
         [Description("0b01000000 remote control input is enabled.")]
         MANUAL_INPUT_ENABLED=64, 
-        ///<summary> 0b10000000 MAV safety set to armed. Motors are enabled / running / can start. Ready to fly. Additional note: this flag is to be ignore when sent in the command MAV_CMD_DO_SET_MODE and MAV_CMD_COMPONENT_ARM_DISARM shall be used instead. The flag can still be used to report the armed state. | </summary>
-        [Description("0b10000000 MAV safety set to armed. Motors are enabled / running / can start. Ready to fly. Additional note: this flag is to be ignore when sent in the command MAV_CMD_DO_SET_MODE and MAV_CMD_COMPONENT_ARM_DISARM shall be used instead. The flag can still be used to report the armed state.")]
+        ///<summary> 0b10000000 MAV safety set to armed. Motors are enabled / running / can start. Ready to fly. Additional note: this flag is to be ignored when sent in the command MAV_CMD_DO_SET_MODE and MAV_CMD_COMPONENT_ARM_DISARM shall be used instead. The flag can still be used to report the armed state. | </summary>
+        [Description("0b10000000 MAV safety set to armed. Motors are enabled / running / can start. Ready to fly. Additional note: this flag is to be ignored when sent in the command MAV_CMD_DO_SET_MODE and MAV_CMD_COMPONENT_ARM_DISARM shall be used instead. The flag can still be used to report the armed state.")]
         SAFETY_ARMED=128, 
         
     };
@@ -7432,7 +7587,7 @@ public partial class MAVLink
         
     };
     
-    ///<summary> Component ids (values) for the different types and instances of onboard hardware/software that might make up a MAVLink system (autopilot, cameras, servos, GPS systems, avoidance systems etc.).       Components must use the appropriate ID in their source address when sending messages. Components can also use IDs to determine if they are the intended recipient of an incoming message. The MAV_COMP_ID_ALL value is used to indicate messages that must be processed by all components.       When creating new entries, components that can have multiple instances (e.g. cameras, servos etc.) should be allocated sequential values. An appropriate number of values should be left free after these components to allow the number of instances to be expanded. </summary>
+    ///<summary> Legacy component ID values for particular types of hardware/software that might make up a MAVLink system (autopilot, cameras, servos, avoidance systems etc.).          Components are not required or expected to use IDs with names that correspond to their type or function, but may choose to do so.         Using an ID that matches the type may slightly reduce the chances of component id clashes, as, for historical reasons, it is less likely to be used by some other type of component.         System integration will still need to ensure that all components have unique IDs.          Component IDs are used for addressing messages to a particular component within a system.         A component can use any unique ID between 1 and 255 (MAV_COMP_ID_ALL value is the broadcast address, used to send to all components).          Historically component ID were also used for identifying the type of component.         New code must not use component IDs to infer the component type, but instead check the MAV_TYPE in the HEARTBEAT message!        </summary>
     public enum MAV_COMPONENT: int /*default*/
     {
         ///<summary> Target id (target_component) used to broadcast messages to all components of the receiving system. Components should attempt to process messages with this component ID and forward to components on any other interfaces. Note: This is not a valid *source* component id for a message. | </summary>
@@ -7684,6 +7839,15 @@ public partial class MAVLink
         ///<summary> Camera #6. | </summary>
         [Description("Camera #6.")]
         MAV_COMP_ID_CAMERA6=105, 
+        ///<summary> Radio #1. | </summary>
+        [Description("Radio #1.")]
+        MAV_COMP_ID_RADIO=110, 
+        ///<summary> Radio #2. | </summary>
+        [Description("Radio #2.")]
+        MAV_COMP_ID_RADIO2=111, 
+        ///<summary> Radio #3. | </summary>
+        [Description("Radio #3.")]
+        MAV_COMP_ID_RADIO3=112, 
         ///<summary> Servo #1. | </summary>
         [Description("Servo #1.")]
         MAV_COMP_ID_SERVO1=140, 
@@ -7885,14 +8049,14 @@ public partial class MAVLink
         ///<summary> Autopilot supports the File Transfer Protocol v1: https://mavlink.io/en/services/ftp.html. | </summary>
         [Description("Autopilot supports the File Transfer Protocol v1: https://mavlink.io/en/services/ftp.html.")]
         FTP=32, 
-        ///<summary> Autopilot supports commanding attitude offboard. | </summary>
-        [Description("Autopilot supports commanding attitude offboard.")]
+        ///<summary> Autopilot supports the SET_ATTITUDE_TARGET message (for commanding attitude from an offboard controller). | </summary>
+        [Description("Autopilot supports the SET_ATTITUDE_TARGET message (for commanding attitude from an offboard controller).")]
         SET_ATTITUDE_TARGET=64, 
-        ///<summary> Autopilot supports commanding position and velocity targets in local NED frame. | </summary>
-        [Description("Autopilot supports commanding position and velocity targets in local NED frame.")]
+        ///<summary> Autopilot supports the SET_POSITION_TARGET_LOCAL_NED message (for commanding position and velocity targets in local NED frame). | </summary>
+        [Description("Autopilot supports the SET_POSITION_TARGET_LOCAL_NED message (for commanding position and velocity targets in local NED frame).")]
         SET_POSITION_TARGET_LOCAL_NED=128, 
-        ///<summary> Autopilot supports commanding position and velocity targets in global scaled integers. | </summary>
-        [Description("Autopilot supports commanding position and velocity targets in global scaled integers.")]
+        ///<summary> Autopilot supports the SET_POSITION_TARGET_GLOBAL_INT message (for commanding position and velocity targets in global scaled integers). | </summary>
+        [Description("Autopilot supports the SET_POSITION_TARGET_GLOBAL_INT message (for commanding position and velocity targets in global scaled integers).")]
         SET_POSITION_TARGET_GLOBAL_INT=256, 
         ///<summary> Autopilot supports terrain protocol / data handling. | </summary>
         [Description("Autopilot supports terrain protocol / data handling.")]
@@ -7956,61 +8120,6 @@ public partial class MAVLink
         
     };
     
-    
-    
-    ///<summary> Available autopilot modes for ualberta uav </summary>
-    public enum UALBERTA_AUTOPILOT_MODE: int /*default*/
-    {
-        ///<summary> Raw input pulse widts sent to output | </summary>
-        [Description("Raw input pulse widts sent to output")]
-        MODE_MANUAL_DIRECT=1, 
-        ///<summary> Inputs are normalized using calibration, the converted back to raw pulse widths for output | </summary>
-        [Description("Inputs are normalized using calibration, the converted back to raw pulse widths for output")]
-        MODE_MANUAL_SCALED=2, 
-        ///<summary>  dfsdfs | </summary>
-        [Description(" dfsdfs")]
-        MODE_AUTO_PID_ATT=3, 
-        ///<summary>  dfsfds | </summary>
-        [Description(" dfsfds")]
-        MODE_AUTO_PID_VEL=4, 
-        ///<summary>  dfsdfsdfs | </summary>
-        [Description(" dfsdfsdfs")]
-        MODE_AUTO_PID_POS=5, 
-        
-    };
-    
-    ///<summary> Navigation filter mode </summary>
-    public enum UALBERTA_NAV_MODE: int /*default*/
-    {
-        ///<summary>  | </summary>
-        [Description("")]
-        AHRS_INIT=1, 
-        ///<summary> AHRS mode | </summary>
-        [Description("AHRS mode")]
-        AHRS=2, 
-        ///<summary> INS/GPS initialization mode | </summary>
-        [Description("INS/GPS initialization mode")]
-        INS_GPS_INIT=3, 
-        ///<summary> INS/GPS mode | </summary>
-        [Description("INS/GPS mode")]
-        INS_GPS=4, 
-        
-    };
-    
-    ///<summary> Mode currently commanded by pilot </summary>
-    public enum UALBERTA_PILOT_MODE: int /*default*/
-    {
-        ///<summary>  sdf | </summary>
-        [Description(" sdf")]
-        PILOT_MANUAL=1, 
-        ///<summary>  dfs | </summary>
-        [Description(" dfs")]
-        PILOT_AUTO=2, 
-        ///<summary>  Rotomotion mode  | </summary>
-        [Description(" Rotomotion mode ")]
-        PILOT_ROTO=3, 
-        
-    };
     
     
     ///<summary> State flags for ADS-B transponder dynamic report </summary>
@@ -8690,6 +8799,156 @@ public partial class MAVLink
         ///<summary> Auth successful | </summary>
         [Description("Auth successful")]
         AIRLINK_AUTH_OK=1, 
+        
+    };
+    
+    
+    ///<summary> Component types for different nodes of the simulator network (flight model, controls, visualisation etc.). Components will always receive messages from the Manager relevant for their type. Only the first component in a network with a given system ID and type will have its messages forwarded by the Manager, all other ones will only be treated as output (will be shadowed). This enum is an extension of MAV_TYPE documented at https://mavlink.io/en/messages/minimal.html#MAV_TYPE </summary>
+    public enum MARSH_TYPE: int /*default*/
+    {
+        ///<summary> The simulation manager responsible for routing packets between different nodes. Typically MARSH Manager, see https://marsh-sim.github.io/manager.html | </summary>
+        [Description("The simulation manager responsible for routing packets between different nodes. Typically MARSH Manager, see https://marsh-sim.github.io/manager.html")]
+        MANAGER=100, 
+        ///<summary> Component simulating flight dynamics of the aircraft. | </summary>
+        [Description("Component simulating flight dynamics of the aircraft.")]
+        FLIGHT_MODEL=101, 
+        ///<summary> Component providing pilot control inputs. | </summary>
+        [Description("Component providing pilot control inputs.")]
+        CONTROLS=102, 
+        ///<summary> Component showing the visual situation to the pilot. | </summary>
+        [Description("Component showing the visual situation to the pilot.")]
+        VISUALISATION=103, 
+        ///<summary> Component implementing pilot instrument panel. | </summary>
+        [Description("Component implementing pilot instrument panel.")]
+        INSTRUMENTS=104, 
+        ///<summary> Component that moves the entire cockpit for motion cueing. | </summary>
+        [Description("Component that moves the entire cockpit for motion cueing.")]
+        MOTION_PLATFORM=105, 
+        ///<summary> Component for in-seat motion cueing. | </summary>
+        [Description("Component for in-seat motion cueing.")]
+        GSEAT=106, 
+        ///<summary> Component providing gaze data of pilot eyes. | </summary>
+        [Description("Component providing gaze data of pilot eyes.")]
+        EYE_TRACKER=107, 
+        ///<summary> Component measuring and actuating forces on pilot control inputs. | </summary>
+        [Description("Component measuring and actuating forces on pilot control inputs.")]
+        CONTROL_LOADING=108, 
+        ///<summary> Component providing vibrations for system identification, road rumble, gusts, etc. | </summary>
+        [Description("Component providing vibrations for system identification, road rumble, gusts, etc.")]
+        VIBRATION_SOURCE=109, 
+        ///<summary> Component providing target for the pilot to follow like controls positions, aircraft state, ILS path etc. | </summary>
+        [Description("Component providing target for the pilot to follow like controls positions, aircraft state, ILS path etc.")]
+        PILOT_TARGET=110, 
+        ///<summary> Principal component controlling the main scenario of a given test, (unlike lower level MARSH_TYPE_PILOT_TARGET or MARSH_TYPE_MANAGER for overall communication). | </summary>
+        [Description("Principal component controlling the main scenario of a given test, (unlike lower level MARSH_TYPE_PILOT_TARGET or MARSH_TYPE_MANAGER for overall communication).")]
+        EXPERIMENT_DIRECTOR=111, 
+        
+    };
+    
+    ///<summary> These values are MARSH-specific modes intended to be sent in custom_mode field of HEARTBEAT message.         Prefer defining values in the most significant byte (between 2^24 and 2^31) to leave the lower three bytes to contain a message id </summary>
+    [Flags]
+	public enum MARSH_MODE_FLAGS: int /*default*/
+    {
+        ///<summary> Request Manager to only send one specific message, advised for very resource limited nodes or with control flow limitations like Simulink.           That message id should be in the lower three bytes of the mode, which can be done by adding it to the flags. | </summary>
+        [Description("Request Manager to only send one specific message, advised for very resource limited nodes or with control flow limitations like Simulink.           That message id should be in the lower three bytes of the mode, which can be done by adding it to the flags.")]
+        MARSH_MODE_SINGLE_MESSAGE=16777216, 
+        ///<summary> Request Manager to send every message going out to any of the clients. | </summary>
+        [Description("Request Manager to send every message going out to any of the clients.")]
+        MARSH_MODE_ALL_MESSAGES=33554432, 
+        
+    };
+    
+    ///<summary> Specific axis of pilot control inputs, with order corresponding to x, y, z, r fields in MANUAL_CONTROL message. </summary>
+    public enum CONTROL_AXIS: byte
+    {
+        ///<summary> Roll axis, with positive values corresponding to stick right movement, causing the vehicle to roll right. For helicopters this is lateral cyclic. | </summary>
+        [Description("Roll axis, with positive values corresponding to stick right movement, causing the vehicle to roll right. For helicopters this is lateral cyclic.")]
+        ROLL=0, 
+        ///<summary> Pitch axis, with positive values corresponding to stick forward movement, causing the vehicle to move nose down. For helicopters this is longitudinal cyclic. | </summary>
+        [Description("Pitch axis, with positive values corresponding to stick forward movement, causing the vehicle to move nose down. For helicopters this is longitudinal cyclic.")]
+        PITCH=1, 
+        ///<summary> Main thrust, with positive values corresponding to going faster and higher. For helicopters this is collective. | </summary>
+        [Description("Main thrust, with positive values corresponding to going faster and higher. For helicopters this is collective.")]
+        THRUST=2, 
+        ///<summary> Yaw axis, with positive values corresponding to pushing right pedal, causing the vehicle to face right direction. For helicopters this is tail collective. | </summary>
+        [Description("Yaw axis, with positive values corresponding to pushing right pedal, causing the vehicle to face right direction. For helicopters this is tail collective.")]
+        YAW=3, 
+        
+    };
+    
+    ///<summary> Usage of MANUAL_SETPOINT message, sent in mode_switch field. </summary>
+    public enum MARSH_MANUAL_SETPOINT_MODE: int /*default*/
+    {
+        ///<summary> Values for target inceptors positions that the pilot should follow. | </summary>
+        [Description("Values for target inceptors positions that the pilot should follow.")]
+        TARGET=0, 
+        ///<summary> Values for inceptors trim positions, the exact meaning depends on the flight model. | </summary>
+        [Description("Values for inceptors trim positions, the exact meaning depends on the flight model.")]
+        TRIM=1, 
+        
+    };
+    
+    ///<summary> Mode of a motion platform system. </summary>
+    public enum MOTION_PLATFORM_MODE: byte
+    {
+        ///<summary> Mode information is unsupported on this device. | </summary>
+        [Description("Mode information is unsupported on this device.")]
+        UNKNOWN=0, 
+        ///<summary> Mode is currently not available, but may be in different condition. | </summary>
+        [Description("Mode is currently not available, but may be in different condition.")]
+        UNINITIALIZED=1, 
+        ///<summary> Platform actuators are turned off, but control system is responsive. | </summary>
+        [Description("Platform actuators are turned off, but control system is responsive.")]
+        OFF=2, 
+        ///<summary> Platform is in the lowest position and/or locked, appropriate for personnel entry. | </summary>
+        [Description("Platform is in the lowest position and/or locked, appropriate for personnel entry.")]
+        SETTLED=3, 
+        ///<summary> Platform is in a neutral reference position, not accepting movement commands. | </summary>
+        [Description("Platform is in a neutral reference position, not accepting movement commands.")]
+        NEUTRAL=4, 
+        ///<summary> Platform is stopped in any position, not accepting movement commands. | </summary>
+        [Description("Platform is stopped in any position, not accepting movement commands.")]
+        FROZEN=5, 
+        ///<summary> Platform is in any position, accepting movement commands. | </summary>
+        [Description("Platform is in any position, accepting movement commands.")]
+        ENGAGED=6, 
+        
+    };
+    
+    ///<summary> General error state of a motion platform system. </summary>
+    public enum MOTION_PLATFORM_HEALTH: byte
+    {
+        ///<summary> System is operating correctly. | </summary>
+        [Description("System is operating correctly.")]
+        OK=0, 
+        ///<summary> There is at least one warning present, but operation can be continued. | </summary>
+        [Description("There is at least one warning present, but operation can be continued.")]
+        WARNING=1, 
+        ///<summary> There is a failure or misconfiguration that requires operator's attention for correct operation. | </summary>
+        [Description("There is a failure or misconfiguration that requires operator's attention for correct operation.")]
+        ERROR=2, 
+        ///<summary> There is a major failure that requires immediate operator action to maintain safety. | </summary>
+        [Description("There is a major failure that requires immediate operator action to maintain safety.")]
+        CRITICAL=3, 
+        
+    };
+    
+    
+    ///<summary>          How to configure LEDs. We can:         - Set all LEDs to the first color in our colors array.         - Set up to 8 consecutive LEDs, starting from a given index, to colors provided in an array.         - Set the LED colors to change according to the flight mode.         - Turn all LEDs off (clear).        </summary>
+    public enum LED_CONFIG_MODE: byte
+    {
+        ///<summary> Set all LEDs in the target strip to the first color in our colors array. | </summary>
+        [Description("Set all LEDs in the target strip to the first color in our colors array.")]
+        ALL=0, 
+        ///<summary> Set up to 8 consecutive LEDs, starting from the given index, to the colors provided in the colors array. | </summary>
+        [Description("Set up to 8 consecutive LEDs, starting from the given index, to the colors provided in the colors array.")]
+        INDEX=1, 
+        ///<summary> Set all LEDs in target strip to change color according to the flight mode. | </summary>
+        [Description("Set all LEDs in target strip to change color according to the flight mode.")]
+        FOLLOW_FLIGHT_MODE=2, 
+        ///<summary> Set all LEDs in the target strip to black (turn off). | </summary>
+        [Description("Set all LEDs in the target strip to black (turn off).")]
+        CLEAR=3, 
         
     };
     
@@ -16373,14 +16632,125 @@ public partial class MAVLink
 		public byte[] key;
     };
 
+    [Obsolete]
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=36)]
+    ///<summary> Status generated in each node in the communication chain and injected into MAVLink stream. </summary>
+    public struct mavlink_link_node_status_t
+    {
+        /// packet ordered constructor
+        public mavlink_link_node_status_t(ulong timestamp,uint tx_rate,uint rx_rate,uint messages_sent,uint messages_received,uint messages_lost,ushort rx_parse_err,ushort tx_overflows,ushort rx_overflows,byte tx_buf,byte rx_buf) 
+        {
+            this.timestamp = timestamp;
+            this.tx_rate = tx_rate;
+            this.rx_rate = rx_rate;
+            this.messages_sent = messages_sent;
+            this.messages_received = messages_received;
+            this.messages_lost = messages_lost;
+            this.rx_parse_err = rx_parse_err;
+            this.tx_overflows = tx_overflows;
+            this.rx_overflows = rx_overflows;
+            this.tx_buf = tx_buf;
+            this.rx_buf = rx_buf;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_link_node_status_t PopulateXMLOrder(ulong timestamp,byte tx_buf,byte rx_buf,uint tx_rate,uint rx_rate,ushort rx_parse_err,ushort tx_overflows,ushort rx_overflows,uint messages_sent,uint messages_received,uint messages_lost) 
+        {
+            var msg = new mavlink_link_node_status_t();
+
+            msg.timestamp = timestamp;
+            msg.tx_buf = tx_buf;
+            msg.rx_buf = rx_buf;
+            msg.tx_rate = tx_rate;
+            msg.rx_rate = rx_rate;
+            msg.rx_parse_err = rx_parse_err;
+            msg.tx_overflows = tx_overflows;
+            msg.rx_overflows = rx_overflows;
+            msg.messages_sent = messages_sent;
+            msg.messages_received = messages_received;
+            msg.messages_lost = messages_lost;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Timestamp (time since system boot).  [ms] </summary>
+        [Units("[ms]")]
+        [Description("Timestamp (time since system boot).")]
+        //[FieldOffset(0)]
+        public  ulong timestamp;
+
+        /// <summary>Transmit rate  [bytes/s] </summary>
+        [Units("[bytes/s]")]
+        [Description("Transmit rate")]
+        //[FieldOffset(8)]
+        public  uint tx_rate;
+
+        /// <summary>Receive rate  [bytes/s] </summary>
+        [Units("[bytes/s]")]
+        [Description("Receive rate")]
+        //[FieldOffset(12)]
+        public  uint rx_rate;
+
+        /// <summary>Messages sent   </summary>
+        [Units("")]
+        [Description("Messages sent")]
+        //[FieldOffset(16)]
+        public  uint messages_sent;
+
+        /// <summary>Messages received (estimated from counting seq)   </summary>
+        [Units("")]
+        [Description("Messages received (estimated from counting seq)")]
+        //[FieldOffset(20)]
+        public  uint messages_received;
+
+        /// <summary>Messages lost (estimated from counting seq)   </summary>
+        [Units("")]
+        [Description("Messages lost (estimated from counting seq)")]
+        //[FieldOffset(24)]
+        public  uint messages_lost;
+
+        /// <summary>Number of bytes that could not be parsed correctly.  [bytes] </summary>
+        [Units("[bytes]")]
+        [Description("Number of bytes that could not be parsed correctly.")]
+        //[FieldOffset(28)]
+        public  ushort rx_parse_err;
+
+        /// <summary>Transmit buffer overflows. This number wraps around as it reaches UINT16_MAX  [bytes] </summary>
+        [Units("[bytes]")]
+        [Description("Transmit buffer overflows. This number wraps around as it reaches UINT16_MAX")]
+        //[FieldOffset(30)]
+        public  ushort tx_overflows;
+
+        /// <summary>Receive buffer overflows. This number wraps around as it reaches UINT16_MAX  [bytes] </summary>
+        [Units("[bytes]")]
+        [Description("Receive buffer overflows. This number wraps around as it reaches UINT16_MAX")]
+        //[FieldOffset(32)]
+        public  ushort rx_overflows;
+
+        /// <summary>Remaining free transmit buffer space  [%] </summary>
+        [Units("[%]")]
+        [Description("Remaining free transmit buffer space")]
+        //[FieldOffset(34)]
+        public  byte tx_buf;
+
+        /// <summary>Remaining free receive buffer space  [%] </summary>
+        [Units("[%]")]
+        [Description("Remaining free receive buffer space")]
+        //[FieldOffset(35)]
+        public  byte rx_buf;
+    };
+
     
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=6)]
-    ///<summary> Set the system mode, as defined by enum MAV_MODE. There is no target component id as the mode is by definition for the overall aircraft, not only for one component. </summary>
+    ///<summary> Set the system mode, as defined by enum MAV_MODE_FLAG. There is no target component id as the mode is by definition for the overall aircraft, not only for one component. </summary>
     public struct mavlink_set_mode_t
     {
         /// packet ordered constructor
-        public mavlink_set_mode_t(uint custom_mode,byte target_system,/*MAV_MODE*/byte base_mode) 
+        public mavlink_set_mode_t(uint custom_mode,byte target_system,/*MAV_MODE_FLAG*/byte base_mode) 
         {
             this.custom_mode = custom_mode;
             this.target_system = target_system;
@@ -16389,7 +16759,7 @@ public partial class MAVLink
         }
         
         /// packet xml order
-        public static mavlink_set_mode_t PopulateXMLOrder(byte target_system,/*MAV_MODE*/byte base_mode,uint custom_mode) 
+        public static mavlink_set_mode_t PopulateXMLOrder(byte target_system,/*MAV_MODE_FLAG*/byte base_mode,uint custom_mode) 
         {
             var msg = new mavlink_set_mode_t();
 
@@ -16413,11 +16783,11 @@ public partial class MAVLink
         //[FieldOffset(4)]
         public  byte target_system;
 
-        /// <summary>The new base mode. MAV_MODE  </summary>
+        /// <summary>The new base mode. MAV_MODE_FLAG  </summary>
         [Units("")]
         [Description("The new base mode.")]
         //[FieldOffset(5)]
-        public  /*MAV_MODE*/byte base_mode;
+        public  /*MAV_MODE_FLAG*/byte base_mode;
     };
 
     
@@ -16468,9 +16838,9 @@ public partial class MAVLink
         //[FieldOffset(3)]
         public  byte target_component;
 
-        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(4)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
@@ -16565,9 +16935,9 @@ public partial class MAVLink
         //[FieldOffset(6)]
         public  ushort param_index;
 
-        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(8)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
@@ -16629,9 +16999,9 @@ public partial class MAVLink
         //[FieldOffset(5)]
         public  byte target_component;
 
-        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(6)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
@@ -18730,9 +19100,9 @@ public partial class MAVLink
         //[FieldOffset(19)]
         public  byte target_component;
 
-        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(20)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
@@ -19661,7 +20031,7 @@ public partial class MAVLink
     
     /// extensions_start 6
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=30)]
-    ///<summary> This message provides an API for manually controlling the vehicle using standard joystick axes nomenclature, along with a joystick-like input device. Unused axes can be disabled and buttons states are transmitted as individual on/off bits of a bitmask </summary>
+    ///<summary> Manual (joystick) control message.         This message represents movement axes and button using standard joystick axes nomenclature. Unused axes can be disabled and buttons states are transmitted as individual on/off bits of a bitmask. For more information see https://mavlink.io/en/services/manual_control.html </summary>
     public struct mavlink_manual_control_t
     {
         /// packet ordered constructor
@@ -19730,15 +20100,15 @@ public partial class MAVLink
         //[FieldOffset(4)]
         public  short z;
 
-        /// <summary>R-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a twisting of the joystick, with counter-clockwise being 1000 and clockwise being -1000, and the yaw of a vehicle.   </summary>
+        /// <summary>R-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a twisting of the joystick, with clockwise being 1000 and counter-clockwise being -1000, and the yaw of a vehicle.   </summary>
         [Units("")]
-        [Description("R-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a twisting of the joystick, with counter-clockwise being 1000 and clockwise being -1000, and the yaw of a vehicle.")]
+        [Description("R-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a twisting of the joystick, with clockwise being 1000 and counter-clockwise being -1000, and the yaw of a vehicle.")]
         //[FieldOffset(6)]
         public  short r;
 
-        /// <summary>A bitfield corresponding to the joystick buttons' current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 1.   </summary>
+        /// <summary>A bitfield corresponding to the joystick buttons' 0-15 current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 1.   </summary>
         [Units("")]
-        [Description("A bitfield corresponding to the joystick buttons' current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 1.")]
+        [Description("A bitfield corresponding to the joystick buttons' 0-15 current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 1.")]
         //[FieldOffset(8)]
         public  ushort buttons;
 
@@ -20074,15 +20444,15 @@ public partial class MAVLink
         //[FieldOffset(16)]
         public  int x;
 
-        /// <summary>PARAM6 / y position: local: x position in meters * 1e4, global: longitude in degrees *10^7   </summary>
+        /// <summary>PARAM6 / local: y position in meters * 1e4, global: longitude in degrees * 10^7   </summary>
         [Units("")]
-        [Description("PARAM6 / y position: local: x position in meters * 1e4, global: longitude in degrees *10^7")]
+        [Description("PARAM6 / local: y position in meters * 1e4, global: longitude in degrees * 10^7")]
         //[FieldOffset(20)]
         public  int y;
 
-        /// <summary>PARAM7 / z position: global: altitude in meters (relative or absolute, depending on frame.   </summary>
+        /// <summary>PARAM7 / local: z position in meters, global: altitude in meters (relative or absolute, depending on frame).   </summary>
         [Units("")]
-        [Description("PARAM7 / z position: global: altitude in meters (relative or absolute, depending on frame.")]
+        [Description("PARAM7 / local: z position in meters, global: altitude in meters (relative or absolute, depending on frame).")]
         //[FieldOffset(24)]
         public  float z;
 
@@ -20290,9 +20660,9 @@ public partial class MAVLink
         //[FieldOffset(20)]
         public  int y;
 
-        /// <summary>PARAM7 / z position: global: altitude in meters (relative or absolute, depending on frame).   </summary>
+        /// <summary>PARAM7 / local: z position in meters, global: altitude in meters (relative or absolute, depending on frame).   </summary>
         [Units("")]
-        [Description("PARAM7 / z position: global: altitude in meters (relative or absolute, depending on frame).")]
+        [Description("PARAM7 / local: z position in meters, global: altitude in meters (relative or absolute, depending on frame).")]
         //[FieldOffset(24)]
         public  float z;
 
@@ -20512,6 +20882,53 @@ public partial class MAVLink
         [Units("")]
         [Description("Component which requested the command to be executed")]
         //[FieldOffset(9)]
+        public  byte target_component;
+    };
+
+    [Obsolete]
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=4)]
+    ///<summary> Cancel a long running command. The target system should respond with a COMMAND_ACK to the original command with result=MAV_RESULT_CANCELLED if the long running process was cancelled. If it has already completed, the cancel action can be ignored. The cancel action can be retried until some sort of acknowledgement to the original command has been received. The command microservice is documented at https://mavlink.io/en/services/command.html </summary>
+    public struct mavlink_command_cancel_t
+    {
+        /// packet ordered constructor
+        public mavlink_command_cancel_t(/*MAV_CMD*/ushort command,byte target_system,byte target_component) 
+        {
+            this.command = command;
+            this.target_system = target_system;
+            this.target_component = target_component;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_command_cancel_t PopulateXMLOrder(byte target_system,byte target_component,/*MAV_CMD*/ushort command) 
+        {
+            var msg = new mavlink_command_cancel_t();
+
+            msg.target_system = target_system;
+            msg.target_component = target_component;
+            msg.command = command;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Command ID (of command to cancel). MAV_CMD  </summary>
+        [Units("")]
+        [Description("Command ID (of command to cancel).")]
+        //[FieldOffset(0)]
+        public  /*MAV_CMD*/ushort command;
+
+        /// <summary>System executing long running command. Should not be broadcast (0).   </summary>
+        [Units("")]
+        [Description("System executing long running command. Should not be broadcast (0).")]
+        //[FieldOffset(2)]
+        public  byte target_system;
+
+        /// <summary>Component executing long running command.   </summary>
+        [Units("")]
+        [Description("Component executing long running command.")]
+        //[FieldOffset(3)]
         public  byte target_component;
     };
 
@@ -21200,9 +21617,9 @@ public partial class MAVLink
         //[FieldOffset(51)]
         public  byte target_component;
 
-        /// <summary>Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been deprecated) MAV_FRAME  </summary>
+        /// <summary>Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been superseded) MAV_FRAME  </summary>
         [Units("")]
-        [Description("Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been deprecated)")]
+        [Description("Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been superseded)")]
         //[FieldOffset(52)]
         public  /*MAV_FRAME*/byte coordinate_frame;
     };
@@ -21335,9 +21752,9 @@ public partial class MAVLink
         //[FieldOffset(48)]
         public  /*POSITION_TARGET_TYPEMASK*/ushort type_mask;
 
-        /// <summary>Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been deprecated) MAV_FRAME  </summary>
+        /// <summary>Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been superseded) MAV_FRAME  </summary>
         [Units("")]
-        [Description("Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been deprecated)")]
+        [Description("Valid options are: MAV_FRAME_GLOBAL = 0, MAV_FRAME_GLOBAL_RELATIVE_ALT = 3, MAV_FRAME_GLOBAL_TERRAIN_ALT = 10 (MAV_FRAME_GLOBAL_INT, MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, MAV_FRAME_GLOBAL_TERRAIN_ALT_INT are allowed synonyms, but have been superseded)")]
         //[FieldOffset(50)]
         public  /*MAV_FRAME*/byte coordinate_frame;
     };
@@ -23084,9 +23501,9 @@ public partial class MAVLink
         //[FieldOffset(2)]
         public  byte target_component;
 
-        /// <summary>Variable length payload. The length is defined by the remaining message length when subtracting the header and other fields. The content/format of this block is defined in https://mavlink.io/en/services/ftp.html.   </summary>
+        /// <summary>Variable length payload. The content/format of this block is defined in https://mavlink.io/en/services/ftp.html. The length is defined by the remaining message length when subtracting the header and other fields. See also MAV_FTP_OPCODE and MAV_FTP_ERR.   </summary>
         [Units("")]
-        [Description("Variable length payload. The length is defined by the remaining message length when subtracting the header and other fields. The content/format of this block is defined in https://mavlink.io/en/services/ftp.html.")]
+        [Description("Variable length payload. The content/format of this block is defined in https://mavlink.io/en/services/ftp.html. The length is defined by the remaining message length when subtracting the header and other fields. See also MAV_FTP_OPCODE and MAV_FTP_ERR.")]
         //[FieldOffset(3)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=251)]
 		public byte[] payload;
@@ -25655,7 +26072,7 @@ public partial class MAVLink
     public struct mavlink_follow_target_t
     {
         /// packet ordered constructor
-        public mavlink_follow_target_t(ulong timestamp,ulong custom_state,int lat,int lon,float alt,float[] vel,float[] acc,float[] attitude_q,float[] rates,float[] position_cov,byte est_capabilities) 
+        public mavlink_follow_target_t(ulong timestamp,ulong custom_state,int lat,int lon,float alt,float[] vel,float[] acc,float[] attitude_q,float[] rates,float[] position_cov,/*FOLLOW_TARGET_CAP_FLAGS*/byte est_capabilities) 
         {
             this.timestamp = timestamp;
             this.custom_state = custom_state;
@@ -25672,7 +26089,7 @@ public partial class MAVLink
         }
         
         /// packet xml order
-        public static mavlink_follow_target_t PopulateXMLOrder(ulong timestamp,byte est_capabilities,int lat,int lon,float alt,float[] vel,float[] acc,float[] attitude_q,float[] rates,float[] position_cov,ulong custom_state) 
+        public static mavlink_follow_target_t PopulateXMLOrder(ulong timestamp,/*FOLLOW_TARGET_CAP_FLAGS*/byte est_capabilities,int lat,int lon,float alt,float[] vel,float[] acc,float[] attitude_q,float[] rates,float[] position_cov,ulong custom_state) 
         {
             var msg = new mavlink_follow_target_t();
 
@@ -25722,30 +26139,30 @@ public partial class MAVLink
         //[FieldOffset(24)]
         public  float alt;
 
-        /// <summary>target velocity (0,0,0) for unknown  [m/s] </summary>
+        /// <summary>Target velocity in MAV_FRAME_LOCAL_NED frame. (0,0,0) for unknown.  [m/s] </summary>
         [Units("[m/s]")]
-        [Description("target velocity (0,0,0) for unknown")]
+        [Description("Target velocity in MAV_FRAME_LOCAL_NED frame. (0,0,0) for unknown.")]
         //[FieldOffset(28)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=3)]
 		public float[] vel;
 
-        /// <summary>linear target acceleration (0,0,0) for unknown  [m/s/s] </summary>
+        /// <summary>Target linear acceleration in MAV_FRAME_LOCAL_NED frame. (0,0,0) for unknown.  [m/s/s] </summary>
         [Units("[m/s/s]")]
-        [Description("linear target acceleration (0,0,0) for unknown")]
+        [Description("Target linear acceleration in MAV_FRAME_LOCAL_NED frame. (0,0,0) for unknown.")]
         //[FieldOffset(40)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=3)]
 		public float[] acc;
 
-        /// <summary>(1 0 0 0 for unknown)   </summary>
+        /// <summary>Target orientation as a quaternion rotating from MAV_FRAME_BODY_FRD to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is [1, 0, 0, 0]). (0, 0, 0, 0) for unknown.   </summary>
         [Units("")]
-        [Description("(1 0 0 0 for unknown)")]
+        [Description("Target orientation as a quaternion rotating from MAV_FRAME_BODY_FRD to MAV_FRAME_LOCAL_NED (w, x, y, z order, zero-rotation is [1, 0, 0, 0]). (0, 0, 0, 0) for unknown.")]
         //[FieldOffset(52)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=4)]
 		public float[] attitude_q;
 
-        /// <summary>(0 0 0 for unknown)   </summary>
-        [Units("")]
-        [Description("(0 0 0 for unknown)")]
+        /// <summary>Target angular rates (roll, pitch, yaw) in MAV_FRAME_BODY_FRD frame. (0,0,0) for unknown.  [rad/s] </summary>
+        [Units("[rad/s]")]
+        [Description("Target angular rates (roll, pitch, yaw) in MAV_FRAME_BODY_FRD frame. (0,0,0) for unknown.")]
         //[FieldOffset(68)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=3)]
 		public float[] rates;
@@ -25757,11 +26174,11 @@ public partial class MAVLink
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=3)]
 		public float[] position_cov;
 
-        /// <summary>bit positions for tracker reporting capabilities (POS = 0, VEL = 1, ACCEL = 2, ATT + RATES = 3)   </summary>
+        /// <summary>Bitmask indicating which fields in this message contain valid data. FOLLOW_TARGET_CAP_FLAGS  </summary>
         [Units("")]
-        [Description("bit positions for tracker reporting capabilities (POS = 0, VEL = 1, ACCEL = 2, ATT + RATES = 3)")]
+        [Description("Bitmask indicating which fields in this message contain valid data.")]
         //[FieldOffset(92)]
-        public  byte est_capabilities;
+        public  /*FOLLOW_TARGET_CAP_FLAGS*/byte est_capabilities;
     };
 
     
@@ -25929,7 +26346,7 @@ public partial class MAVLink
     
     /// extensions_start 9
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=54)]
-    ///<summary> Battery information </summary>
+    ///<summary> Battery information. Updates GCS with flight controller battery status. Smart batteries also use this message, but may additionally send BATTERY_INFO. </summary>
     public struct mavlink_battery_status_t
     {
         /// packet ordered constructor
@@ -26192,9 +26609,9 @@ public partial class MAVLink
         //[FieldOffset(58)]
         public  /*LANDING_TARGET_TYPE*/byte type;
 
-        /// <summary>Position fields (x, y, z, q, type) contain valid target position information (MAV_BOOL_FALSE: invalid values). Values not equal to 0 or 1 are invalid. MAV_BOOL  </summary>
+        /// <summary>Position fields (x, y, z, q, type) contain valid target position information (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE indicates the position information is invalid. Values not equal to 0 or 1 are invalid. MAV_BOOL  </summary>
         [Units("")]
-        [Description("Position fields (x, y, z, q, type) contain valid target position information (MAV_BOOL_FALSE: invalid values). Values not equal to 0 or 1 are invalid.")]
+        [Description("Position fields (x, y, z, q, type) contain valid target position information (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE indicates the position information is invalid. Values not equal to 0 or 1 are invalid.")]
         //[FieldOffset(59)]
         public  /*MAV_BOOL*/byte position_valid;
     };
@@ -26607,7 +27024,7 @@ public partial class MAVLink
     
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=42)]
-    ///<summary> Estimator status message including flags, innovation test ratios and estimated accuracies. The flags message is an integer bitmask containing information on which EKF outputs are valid. See the ESTIMATOR_STATUS_FLAGS enum definition for further information. The innovation test ratios show the magnitude of the sensor innovation divided by the innovation check threshold. Under normal operation the innovation test ratios should be below 0.5 with occasional values up to 1.0. Values greater than 1.0 should be rare under normal operation and indicate that a measurement has been rejected by the filter. The user should be notified if an innovation test ratio greater than 1.0 is recorded. Notifications for values in the range between 0.5 and 1.0 should be optional and controllable by the user. </summary>
+    ///<summary> Estimator status message including flags, innovation test ratios and estimated accuracies.          The flags message is an integer bitmask containing information on which EKF outputs are valid. See the ESTIMATOR_STATUS_FLAGS enum definition for further information. The innovation test ratios show the magnitude of the sensor innovation divided by the innovation check threshold, i.e. `|innovation| / (gate * sqrt(innovation variance))`, where the gate is the check threshold in standard deviations. This is the square root of the test statistic `innovation^2 / (gate^2 * innovation variance)` that estimators commonly use internally: the two agree only at 0 and 1.0 (a ratio of 0.5 is a test statistic of 0.25). A ratio may be low-pass filtered, and where a measurement has several components or sources the sender reports a single combined value. A ratio may be NaN if the corresponding measurement is not being fused. Under normal operation the innovation test ratios should be below 0.5 with occasional values up to 1.0. Values greater than 1.0 should be rare under normal operation and indicate that a measurement has been rejected by the filter. The user should be notified if an innovation test ratio greater than 1.0 is recorded. Notifications for values in the range between 0.5 and 1.0 should be optional and controllable by the user.        </summary>
     public struct mavlink_estimator_status_t
     {
         /// packet ordered constructor
@@ -26809,7 +27226,7 @@ public partial class MAVLink
     public struct mavlink_gps_input_t
     {
         /// packet ordered constructor
-        public mavlink_gps_input_t(ulong time_usec,uint time_week_ms,int lat,int lon,float alt,float hdop,float vdop,float vn,float ve,float vd,float speed_accuracy,float horiz_accuracy,float vert_accuracy,/*GPS_INPUT_IGNORE_FLAGS*/ushort ignore_flags,ushort time_week,byte gps_id,byte fix_type,byte satellites_visible,ushort yaw) 
+        public mavlink_gps_input_t(ulong time_usec,uint time_week_ms,int lat,int lon,float alt,float hdop,float vdop,float vn,float ve,float vd,float speed_accuracy,float horiz_accuracy,float vert_accuracy,/*GPS_INPUT_IGNORE_FLAGS*/ushort ignore_flags,ushort time_week,byte gps_id,/*GPS_FIX_TYPE*/byte fix_type,byte satellites_visible,ushort yaw) 
         {
             this.time_usec = time_usec;
             this.time_week_ms = time_week_ms;
@@ -26834,7 +27251,7 @@ public partial class MAVLink
         }
         
         /// packet xml order
-        public static mavlink_gps_input_t PopulateXMLOrder(ulong time_usec,byte gps_id,/*GPS_INPUT_IGNORE_FLAGS*/ushort ignore_flags,uint time_week_ms,ushort time_week,byte fix_type,int lat,int lon,float alt,float hdop,float vdop,float vn,float ve,float vd,float speed_accuracy,float horiz_accuracy,float vert_accuracy,byte satellites_visible,ushort yaw) 
+        public static mavlink_gps_input_t PopulateXMLOrder(ulong time_usec,byte gps_id,/*GPS_INPUT_IGNORE_FLAGS*/ushort ignore_flags,uint time_week_ms,ushort time_week,/*GPS_FIX_TYPE*/byte fix_type,int lat,int lon,float alt,float hdop,float vdop,float vn,float ve,float vd,float speed_accuracy,float horiz_accuracy,float vert_accuracy,byte satellites_visible,ushort yaw) 
         {
             var msg = new mavlink_gps_input_t();
 
@@ -26958,11 +27375,11 @@ public partial class MAVLink
         //[FieldOffset(60)]
         public  byte gps_id;
 
-        /// <summary>0-1: no fix, 2: 2D fix, 3: 3D fix. 4: 3D with DGPS. 5: 3D with RTK   </summary>
+        /// <summary>GNSS fix type GPS_FIX_TYPE  </summary>
         [Units("")]
-        [Description("0-1: no fix, 2: 2D fix, 3: 3D fix. 4: 3D with DGPS. 5: 3D with RTK")]
+        [Description("GNSS fix type")]
         //[FieldOffset(61)]
-        public  byte fix_type;
+        public  /*GPS_FIX_TYPE*/byte fix_type;
 
         /// <summary>Number of satellites visible.   </summary>
         [Units("")]
@@ -27442,9 +27859,9 @@ public partial class MAVLink
         //[FieldOffset(35)]
         public  byte epv;
 
-        /// <summary>Air temperature from airspeed sensor  [degC] </summary>
+        /// <summary>Air temperature  [degC] </summary>
         [Units("[degC]")]
-        [Description("Air temperature from airspeed sensor")]
+        [Description("Air temperature")]
         //[FieldOffset(36)]
         public  sbyte temperature_air;
 
@@ -27793,7 +28210,7 @@ public partial class MAVLink
     
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=6)]
-    ///<summary>          The interval between messages for a particular MAVLink message ID.         This message is sent in response to the MAV_CMD_REQUEST_MESSAGE command with param1=244 (this message) and param2=message_id (the id of the message for which the interval is required). 	It may also be sent in response to MAV_CMD_GET_MESSAGE_INTERVAL. 	This interface replaces DATA_STREAM. </summary>
+    ///<summary>          The interval between messages for a particular MAVLink message ID.         This message is sent in response to the MAV_CMD_REQUEST_MESSAGE command with param1=244 (this message) and param2=message_id (the id of the message for which the interval is required).         This interface replaces DATA_STREAM. </summary>
     public struct mavlink_message_interval_t
     {
         /// packet ordered constructor
@@ -27934,9 +28351,9 @@ public partial class MAVLink
         //[FieldOffset(8)]
         public  int lon;
 
-        /// <summary>Altitude(ASL)  [mm] </summary>
+        /// <summary>Altitude (ASL)  [mm] </summary>
         [Units("[mm]")]
-        [Description("Altitude(ASL)")]
+        [Description("Altitude (ASL)")]
         //[FieldOffset(12)]
         public  int altitude;
 
@@ -27989,9 +28406,9 @@ public partial class MAVLink
         //[FieldOffset(36)]
         public  /*ADSB_EMITTER_TYPE*/byte emitter_type;
 
-        /// <summary>Time since last communication in seconds  [s] </summary>
+        /// <summary>Time since last communication. This is the age of the ADS-B information in this message, in seconds.  [s] </summary>
         [Units("[s]")]
-        [Description("Time since last communication in seconds")]
+        [Description("Time since last communication. This is the age of the ADS-B information in this message, in seconds.")]
         //[FieldOffset(37)]
         public  byte tslc;
     };
@@ -28676,9 +29093,9 @@ public partial class MAVLink
         //[FieldOffset(0)]
         public  uint time_boot_ms;
 
-        /// <summary>Version of the camera firmware, encoded as: (Dev & 0xff) << 24 | (Patch & 0xff) << 16 | (Minor & 0xff) << 8 | (Major & 0xff). Use 0 if not known.   </summary>
+        /// <summary>Version of the camera firmware, encoded as: `(Dev & 0xff) << 24 + (Patch & 0xff) << 16 + (Minor & 0xff) << 8 + (Major & 0xff)`. Use 0 if not known.   </summary>
         [Units("")]
-        [Description("Version of the camera firmware, encoded as: (Dev & 0xff) << 24 | (Patch & 0xff) << 16 | (Minor & 0xff) << 8 | (Major & 0xff). Use 0 if not known.")]
+        [Description("Version of the camera firmware, encoded as: `(Dev & 0xff) << 24 + (Patch & 0xff) << 16 + (Minor & 0xff) << 8 + (Major & 0xff)`. Use 0 if not known.")]
         //[FieldOffset(4)]
         public  uint firmware_version;
 
@@ -29037,7 +29454,7 @@ public partial class MAVLink
     
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=255)]
-    ///<summary> Information about a captured image. This is emitted every time a message is captured.         MAV_CMD_REQUEST_MESSAGE can be used to (re)request this message for a specific sequence number or range of sequence numbers:         MAV_CMD_REQUEST_MESSAGE.param2 indicates the sequence number the first image to send, or set to -1 to send the message for all sequence numbers.         MAV_CMD_REQUEST_MESSAGE.param3 is used to specify a range of messages to send:         set to 0 (default) to send just the the message for the sequence number in param 2,         set to -1 to send the message for the sequence number in param 2 and all the following sequence numbers,         set to the sequence number of the final message in the range. </summary>
+    ///<summary> Information about a captured image. This is emitted every time a message is captured.         MAV_CMD_REQUEST_MESSAGE can be used to (re)request this message for a specific sequence number or range of sequence numbers:         MAV_CMD_REQUEST_MESSAGE.param2 indicates the sequence number the first image to send, or set to -1 to send the message for all sequence numbers.         MAV_CMD_REQUEST_MESSAGE.param3 is used to specify a range of messages to send:         set to 0 (default) to send just the message for the sequence number in param 2,         set to -1 to send the message for the sequence number in param 2 and all the following sequence numbers,         set to the sequence number of the final message in the range. </summary>
     public struct mavlink_camera_image_captured_t
     {
         /// packet ordered constructor
@@ -29466,12 +29883,12 @@ public partial class MAVLink
 
     
     /// extensions_start 12
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=215)]
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=217)]
     ///<summary> Information about video stream. It may be requested using MAV_CMD_REQUEST_MESSAGE, where param2 indicates the video stream id: 0 for all streams, 1 for first, 2 for second, etc. </summary>
     public struct mavlink_video_stream_information_t
     {
         /// packet ordered constructor
-        public mavlink_video_stream_information_t(float framerate,uint bitrate,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,ushort resolution_h,ushort resolution_v,ushort rotation,ushort hfov,byte stream_id,byte count,/*VIDEO_STREAM_TYPE*/byte type,byte[] name,byte[] uri,/*VIDEO_STREAM_ENCODING*/byte encoding,byte camera_device_id) 
+        public mavlink_video_stream_information_t(float framerate,uint bitrate,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,ushort resolution_h,ushort resolution_v,ushort rotation,ushort hfov,byte stream_id,byte count,/*VIDEO_STREAM_TYPE*/byte type,byte[] name,byte[] uri,/*VIDEO_STREAM_ENCODING*/byte encoding,byte camera_device_id,ushort vfov) 
         {
             this.framerate = framerate;
             this.bitrate = bitrate;
@@ -29487,11 +29904,12 @@ public partial class MAVLink
             this.uri = uri;
             this.encoding = encoding;
             this.camera_device_id = camera_device_id;
+            this.vfov = vfov;
             
         }
         
         /// packet xml order
-        public static mavlink_video_stream_information_t PopulateXMLOrder(byte stream_id,byte count,/*VIDEO_STREAM_TYPE*/byte type,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,float framerate,ushort resolution_h,ushort resolution_v,uint bitrate,ushort rotation,ushort hfov,byte[] name,byte[] uri,/*VIDEO_STREAM_ENCODING*/byte encoding,byte camera_device_id) 
+        public static mavlink_video_stream_information_t PopulateXMLOrder(byte stream_id,byte count,/*VIDEO_STREAM_TYPE*/byte type,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,float framerate,ushort resolution_h,ushort resolution_v,uint bitrate,ushort rotation,ushort hfov,byte[] name,byte[] uri,/*VIDEO_STREAM_ENCODING*/byte encoding,byte camera_device_id,ushort vfov) 
         {
             var msg = new mavlink_video_stream_information_t();
 
@@ -29509,6 +29927,7 @@ public partial class MAVLink
             msg.uri = uri;
             msg.encoding = encoding;
             msg.camera_device_id = camera_device_id;
+            msg.vfov = vfov;
             
             return msg;
         }
@@ -29581,9 +30000,9 @@ public partial class MAVLink
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=32)]
 		public byte[] name;
 
-        /// <summary>Video stream URI (TCP or RTSP URI ground station should connect to) or port number (UDP port ground station should listen to).   </summary>
+        /// <summary>Video stream URI (TCP, RTSP or SRT URI ground station should connect to) or port number (UDP port ground station should listen to).   </summary>
         [Units("")]
-        [Description("Video stream URI (TCP or RTSP URI ground station should connect to) or port number (UDP port ground station should listen to).")]
+        [Description("Video stream URI (TCP, RTSP or SRT URI ground station should connect to) or port number (UDP port ground station should listen to).")]
         //[FieldOffset(53)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=160)]
 		public byte[] uri;
@@ -29599,16 +30018,22 @@ public partial class MAVLink
         [Description("Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id).")]
         //[FieldOffset(214)]
         public  byte camera_device_id;
+
+        /// <summary>Vertical field of view (0 if unknown).  [cdeg] </summary>
+        [Units("[cdeg]")]
+        [Description("Vertical field of view (0 if unknown).")]
+        //[FieldOffset(215)]
+        public  ushort vfov;
     };
 
     
     /// extensions_start 8
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=20)]
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=22)]
     ///<summary> Information about the status of a video stream. It may be requested using MAV_CMD_REQUEST_MESSAGE. </summary>
     public struct mavlink_video_stream_status_t
     {
         /// packet ordered constructor
-        public mavlink_video_stream_status_t(float framerate,uint bitrate,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,ushort resolution_h,ushort resolution_v,ushort rotation,ushort hfov,byte stream_id,byte camera_device_id) 
+        public mavlink_video_stream_status_t(float framerate,uint bitrate,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,ushort resolution_h,ushort resolution_v,ushort rotation,ushort hfov,byte stream_id,byte camera_device_id,ushort vfov) 
         {
             this.framerate = framerate;
             this.bitrate = bitrate;
@@ -29619,11 +30044,12 @@ public partial class MAVLink
             this.hfov = hfov;
             this.stream_id = stream_id;
             this.camera_device_id = camera_device_id;
+            this.vfov = vfov;
             
         }
         
         /// packet xml order
-        public static mavlink_video_stream_status_t PopulateXMLOrder(byte stream_id,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,float framerate,ushort resolution_h,ushort resolution_v,uint bitrate,ushort rotation,ushort hfov,byte camera_device_id) 
+        public static mavlink_video_stream_status_t PopulateXMLOrder(byte stream_id,/*VIDEO_STREAM_STATUS_FLAGS*/ushort flags,float framerate,ushort resolution_h,ushort resolution_v,uint bitrate,ushort rotation,ushort hfov,byte camera_device_id,ushort vfov) 
         {
             var msg = new mavlink_video_stream_status_t();
 
@@ -29636,6 +30062,7 @@ public partial class MAVLink
             msg.rotation = rotation;
             msg.hfov = hfov;
             msg.camera_device_id = camera_device_id;
+            msg.vfov = vfov;
             
             return msg;
         }
@@ -29694,16 +30121,22 @@ public partial class MAVLink
         [Description("Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id).")]
         //[FieldOffset(19)]
         public  byte camera_device_id;
+
+        /// <summary>Vertical field of view (0 if unknown).  [cdeg] </summary>
+        [Units("[cdeg]")]
+        [Description("Vertical field of view (0 if unknown).")]
+        //[FieldOffset(20)]
+        public  ushort vfov;
     };
 
     
     /// extensions_start 10
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=53)]
-    ///<summary> Information about the field of view of a camera. Can be requested with a MAV_CMD_REQUEST_MESSAGE command. </summary>
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=54)]
+    ///<summary> Information about the field of view of a camera. Can be requested with a MAV_CMD_REQUEST_MESSAGE command, where param2 indicates the video stream id: 0 for all streams, 1 for first, 2 for second, etc. A camera with multiple streams that have different fields of view should send one message per stream, with stream_id set. </summary>
     public struct mavlink_camera_fov_status_t
     {
         /// packet ordered constructor
-        public mavlink_camera_fov_status_t(uint time_boot_ms,int lat_camera,int lon_camera,int alt_camera,int lat_image,int lon_image,int alt_image,float[] q,float hfov,float vfov,byte camera_device_id) 
+        public mavlink_camera_fov_status_t(uint time_boot_ms,int lat_camera,int lon_camera,int alt_camera,int lat_image,int lon_image,int alt_image,float[] q,float hfov,float vfov,byte camera_device_id,byte stream_id) 
         {
             this.time_boot_ms = time_boot_ms;
             this.lat_camera = lat_camera;
@@ -29716,11 +30149,12 @@ public partial class MAVLink
             this.hfov = hfov;
             this.vfov = vfov;
             this.camera_device_id = camera_device_id;
+            this.stream_id = stream_id;
             
         }
         
         /// packet xml order
-        public static mavlink_camera_fov_status_t PopulateXMLOrder(uint time_boot_ms,int lat_camera,int lon_camera,int alt_camera,int lat_image,int lon_image,int alt_image,float[] q,float hfov,float vfov,byte camera_device_id) 
+        public static mavlink_camera_fov_status_t PopulateXMLOrder(uint time_boot_ms,int lat_camera,int lon_camera,int alt_camera,int lat_image,int lon_image,int alt_image,float[] q,float hfov,float vfov,byte camera_device_id,byte stream_id) 
         {
             var msg = new mavlink_camera_fov_status_t();
 
@@ -29735,6 +30169,7 @@ public partial class MAVLink
             msg.hfov = hfov;
             msg.vfov = vfov;
             msg.camera_device_id = camera_device_id;
+            msg.stream_id = stream_id;
             
             return msg;
         }
@@ -29806,6 +30241,12 @@ public partial class MAVLink
         [Description("Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id).")]
         //[FieldOffset(52)]
         public  byte camera_device_id;
+
+        /// <summary>Video Stream ID (1 for first, 2 for second, etc.), as in VIDEO_STREAM_INFORMATION. 0 if unknown or the field of view is not specific to a stream.   </summary>
+        [Units("")]
+        [Description("Video Stream ID (1 for first, 2 for second, etc.), as in VIDEO_STREAM_INFORMATION. 0 if unknown or the field of view is not specific to a stream.")]
+        //[FieldOffset(53)]
+        public  byte stream_id;
     };
 
     
@@ -30479,15 +30920,15 @@ public partial class MAVLink
         //[FieldOffset(8)]
         public  uint time_boot_ms;
 
-        /// <summary>Version of the gimbal firmware, encoded as: (Dev & 0xff) << 24 | (Patch & 0xff) << 16 | (Minor & 0xff) << 8 | (Major & 0xff).   </summary>
+        /// <summary>Version of the gimbal firmware, encoded as: `(Dev & 0xff) << 24 + (Patch & 0xff) << 16 + (Minor & 0xff) << 8 + (Major & 0xff)`.   </summary>
         [Units("")]
-        [Description("Version of the gimbal firmware, encoded as: (Dev & 0xff) << 24 | (Patch & 0xff) << 16 | (Minor & 0xff) << 8 | (Major & 0xff).")]
+        [Description("Version of the gimbal firmware, encoded as: `(Dev & 0xff) << 24 + (Patch & 0xff) << 16 + (Minor & 0xff) << 8 + (Major & 0xff)`.")]
         //[FieldOffset(12)]
         public  uint firmware_version;
 
-        /// <summary>Version of the gimbal hardware, encoded as: (Dev & 0xff) << 24 | (Patch & 0xff) << 16 | (Minor & 0xff) << 8 | (Major & 0xff).   </summary>
+        /// <summary>Version of the gimbal hardware, encoded as: `(Dev & 0xff) << 24 + (Patch & 0xff) << 16 + (Minor & 0xff) << 8 + (Major & 0xff)`.   </summary>
         [Units("")]
-        [Description("Version of the gimbal hardware, encoded as: (Dev & 0xff) << 24 | (Patch & 0xff) << 16 | (Minor & 0xff) << 8 | (Major & 0xff).")]
+        [Description("Version of the gimbal hardware, encoded as: `(Dev & 0xff) << 24 + (Patch & 0xff) << 16 + (Minor & 0xff) << 8 + (Major & 0xff)`.")]
         //[FieldOffset(16)]
         public  uint hardware_version;
 
@@ -31266,26 +31707,30 @@ public partial class MAVLink
     };
 
     
-    /// extensions_start 0
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=96)]
+    /// extensions_start 2
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=98)]
     ///<summary> Configure WiFi AP SSID, password, and mode. This message is re-emitted as an acknowledgement by the AP. The message may also be explicitly requested using MAV_CMD_REQUEST_MESSAGE </summary>
     public struct mavlink_wifi_config_ap_t
     {
         /// packet ordered constructor
-        public mavlink_wifi_config_ap_t(byte[] ssid,byte[] password) 
+        public mavlink_wifi_config_ap_t(byte[] ssid,byte[] password,/*WIFI_CONFIG_AP_MODE*/sbyte mode,/*WIFI_CONFIG_AP_RESPONSE*/sbyte response) 
         {
             this.ssid = ssid;
             this.password = password;
+            this.mode = mode;
+            this.response = response;
             
         }
         
         /// packet xml order
-        public static mavlink_wifi_config_ap_t PopulateXMLOrder(byte[] ssid,byte[] password) 
+        public static mavlink_wifi_config_ap_t PopulateXMLOrder(byte[] ssid,byte[] password,/*WIFI_CONFIG_AP_MODE*/sbyte mode,/*WIFI_CONFIG_AP_RESPONSE*/sbyte response) 
         {
             var msg = new mavlink_wifi_config_ap_t();
 
             msg.ssid = ssid;
             msg.password = password;
+            msg.mode = mode;
+            msg.response = response;
             
             return msg;
         }
@@ -31304,6 +31749,83 @@ public partial class MAVLink
         //[FieldOffset(32)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=64)]
 		public byte[] password;
+
+        /// <summary>WiFi Mode. WIFI_CONFIG_AP_MODE  </summary>
+        [Units("")]
+        [Description("WiFi Mode.")]
+        //[FieldOffset(96)]
+        public  /*WIFI_CONFIG_AP_MODE*/sbyte mode;
+
+        /// <summary>Message acceptance response (sent back to GS). WIFI_CONFIG_AP_RESPONSE  </summary>
+        [Units("")]
+        [Description("Message acceptance response (sent back to GS).")]
+        //[FieldOffset(97)]
+        public  /*WIFI_CONFIG_AP_RESPONSE*/sbyte response;
+    };
+
+    [Obsolete]
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=22)]
+    ///<summary> Version and capability of protocol version. This message can be requested with MAV_CMD_REQUEST_MESSAGE and is used as part of the handshaking to establish which MAVLink version should be used on the network. Every node should respond to a request for PROTOCOL_VERSION to enable the handshaking. Library implementers should consider adding this into the default decoding state machine to allow the protocol core to respond directly. </summary>
+    public struct mavlink_protocol_version_t
+    {
+        /// packet ordered constructor
+        public mavlink_protocol_version_t(ushort version,ushort min_version,ushort max_version,byte[] spec_version_hash,byte[] library_version_hash) 
+        {
+            this.version = version;
+            this.min_version = min_version;
+            this.max_version = max_version;
+            this.spec_version_hash = spec_version_hash;
+            this.library_version_hash = library_version_hash;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_protocol_version_t PopulateXMLOrder(ushort version,ushort min_version,ushort max_version,byte[] spec_version_hash,byte[] library_version_hash) 
+        {
+            var msg = new mavlink_protocol_version_t();
+
+            msg.version = version;
+            msg.min_version = min_version;
+            msg.max_version = max_version;
+            msg.spec_version_hash = spec_version_hash;
+            msg.library_version_hash = library_version_hash;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Currently active MAVLink version number * 100: v1.0 is 100, v2.0 is 200, etc.   </summary>
+        [Units("")]
+        [Description("Currently active MAVLink version number * 100: v1.0 is 100, v2.0 is 200, etc.")]
+        //[FieldOffset(0)]
+        public  ushort version;
+
+        /// <summary>Minimum MAVLink version supported   </summary>
+        [Units("")]
+        [Description("Minimum MAVLink version supported")]
+        //[FieldOffset(2)]
+        public  ushort min_version;
+
+        /// <summary>Maximum MAVLink version supported (set to the same value as version by default)   </summary>
+        [Units("")]
+        [Description("Maximum MAVLink version supported (set to the same value as version by default)")]
+        //[FieldOffset(4)]
+        public  ushort max_version;
+
+        /// <summary>The first 8 bytes (not characters printed in hex!) of the git hash.   </summary>
+        [Units("")]
+        [Description("The first 8 bytes (not characters printed in hex!) of the git hash.")]
+        //[FieldOffset(6)]
+        [MarshalAs(UnmanagedType.ByValArray,SizeConst=8)]
+		public byte[] spec_version_hash;
+
+        /// <summary>The first 8 bytes (not characters printed in hex!) of the git hash.   </summary>
+        [Units("")]
+        [Description("The first 8 bytes (not characters printed in hex!) of the git hash.")]
+        //[FieldOffset(14)]
+        [MarshalAs(UnmanagedType.ByValArray,SizeConst=8)]
+		public byte[] library_version_hash;
     };
 
     
@@ -31410,9 +31932,9 @@ public partial class MAVLink
         //[FieldOffset(20)]
         public  ushort dimension_stern;
 
-        /// <summary>Time since last communication in seconds  [s] </summary>
+        /// <summary>Time since last communication. This is the age of the AIS information in this message, in seconds.  [s] </summary>
         [Units("[s]")]
-        [Description("Time since last communication in seconds")]
+        [Description("Time since last communication. This is the age of the AIS information in this message, in seconds.")]
         //[FieldOffset(22)]
         public  ushort tslc;
 
@@ -31452,16 +31974,16 @@ public partial class MAVLink
         //[FieldOffset(30)]
         public  byte dimension_starboard;
 
-        /// <summary>The vessel callsign   </summary>
+        /// <summary>The vessel callsign. Characters are encoded as 7-bit ASCII, but only characters in the [AIS 6-bit ASCII subset](https://en.wikipedia.org/wiki/Six-bit_character_code#AIS_SixBit_ASCII) are permitted. Also set AIS_FLAGS_VALID_CALLSIGN if valid. The string is NULL-terminated if it is shorter than the array length.   </summary>
         [Units("")]
-        [Description("The vessel callsign")]
+        [Description("The vessel callsign. Characters are encoded as 7-bit ASCII, but only characters in the [AIS 6-bit ASCII subset](https://en.wikipedia.org/wiki/Six-bit_character_code#AIS_SixBit_ASCII) are permitted. Also set AIS_FLAGS_VALID_CALLSIGN if valid. The string is NULL-terminated if it is shorter than the array length.")]
         //[FieldOffset(31)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=7)]
 		public byte[] callsign;
 
-        /// <summary>The vessel name   </summary>
+        /// <summary>The vessel name. Characters are encoded as 7-bit ASCII, but only characters in the [AIS 6-bit ASCII subset](https://en.wikipedia.org/wiki/Six-bit_character_code#AIS_SixBit_ASCII) are permitted. Also set AIS_FLAGS_VALID_NAME if valid. The string is NULL-terminated if it is shorter than the array length.   </summary>
         [Units("")]
-        [Description("The vessel name")]
+        [Description("The vessel name. Characters are encoded as 7-bit ASCII, but only characters in the [AIS 6-bit ASCII subset](https://en.wikipedia.org/wiki/Six-bit_character_code#AIS_SixBit_ASCII) are permitted. Also set AIS_FLAGS_VALID_NAME if valid. The string is NULL-terminated if it is shorter than the array length.")]
         //[FieldOffset(38)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=20)]
 		public byte[] name;
@@ -31541,7 +32063,7 @@ public partial class MAVLink
     
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=116)]
-    ///<summary> General information describing a particular UAVCAN node. Please refer to the definition of the UAVCAN service 'uavcan.protocol.GetNodeInfo' for the background information. This message should be emitted by the system whenever a new node appears online, or an existing node reboots. Additionally, it can be emitted upon request from the other end of the MAVLink channel (see MAV_CMD_UAVCAN_GET_NODE_INFO). It is also not prohibited to emit this message unconditionally at a low frequency. The UAVCAN specification is available at http://uavcan.org. </summary>
+    ///<summary> General information describing a particular UAVCAN node.         Please refer to the definition of the UAVCAN service 'uavcan.protocol.GetNodeInfo' for the background information.         This message should be emitted by the system whenever a new node appears online, or an existing node reboots.         The message may also be explicitly requested using MAV_CMD_REQUEST_MESSAGE.         It is also not prohibited to emit this message unconditionally at a low frequency.         The DroneCAN specification is available at https://dronecan.github.io/Specification/1._Introduction/.        </summary>
     public struct mavlink_uavcan_node_info_t
     {
         /// packet ordered constructor
@@ -31683,9 +32205,9 @@ public partial class MAVLink
         //[FieldOffset(3)]
         public  byte target_component;
 
-        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(4)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
@@ -31774,16 +32296,16 @@ public partial class MAVLink
         //[FieldOffset(2)]
         public  ushort param_index;
 
-        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(4)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
 
-        /// <summary>Parameter value   </summary>
+        /// <summary>Parameter value. Raw bytes, interpreted according to param_type; not a text string.   </summary>
         [Units("")]
-        [Description("Parameter value")]
+        [Description("Parameter value. Raw bytes, interpreted according to param_type; not a text string.")]
         //[FieldOffset(20)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=128)]
 		public byte[] param_value;
@@ -31839,16 +32361,16 @@ public partial class MAVLink
         //[FieldOffset(1)]
         public  byte target_component;
 
-        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(2)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
 
-        /// <summary>Parameter value   </summary>
+        /// <summary>Parameter value. Raw bytes, interpreted according to param_type; not a text string.   </summary>
         [Units("")]
-        [Description("Parameter value")]
+        [Description("Parameter value. Raw bytes, interpreted according to param_type; not a text string.")]
         //[FieldOffset(18)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=128)]
 		public byte[] param_value;
@@ -31890,16 +32412,16 @@ public partial class MAVLink
         }
         
 
-        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(0)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
 
-        /// <summary>Parameter value (new value if PARAM_ACK_ACCEPTED, current value otherwise)   </summary>
+        /// <summary>Parameter value (new value if PARAM_ACK_ACCEPTED, current value otherwise). Raw bytes, interpreted according to param_type; not a text string.   </summary>
         [Units("")]
-        [Description("Parameter value (new value if PARAM_ACK_ACCEPTED, current value otherwise)")]
+        [Description("Parameter value (new value if PARAM_ACK_ACCEPTED, current value otherwise). Raw bytes, interpreted according to param_type; not a text string.")]
         //[FieldOffset(16)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=128)]
 		public byte[] param_value;
@@ -32708,7 +33230,7 @@ public partial class MAVLink
         public  /*UTM_DATA_AVAIL_FLAGS*/byte flags;
     };
 
-    [Obsolete]
+    
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=21)]
     ///<summary> Parameter set/get error. Returned from a MAVLink node in response to an error in the parameter protocol, for example failing to set a parameter because it does not exist.        </summary>
@@ -32758,9 +33280,9 @@ public partial class MAVLink
         //[FieldOffset(3)]
         public  byte target_component;
 
-        /// <summary>Parameter id. Terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string   </summary>
+        /// <summary>Parameter id. Terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.   </summary>
         [Units("")]
-        [Description("Parameter id. Terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string")]
+        [Description("Parameter id. Terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII.")]
         //[FieldOffset(4)]
         [MarshalAs(UnmanagedType.ByValArray,SizeConst=16)]
 		public byte[] param_id;
@@ -32881,9 +33403,9 @@ public partial class MAVLink
         //[FieldOffset(12)]
         public  int x;
 
-        /// <summary>Y coordinate of center point.  Coordinate system depends on frame field: local = x position in meters * 1e4, global = latitude in degrees * 1e7.   </summary>
+        /// <summary>Y coordinate of center point. Coordinate system depends on frame field: local = y position in meters * 1e4, global = longitude in degrees * 1e7.   </summary>
         [Units("")]
-        [Description("Y coordinate of center point.  Coordinate system depends on frame field: local = x position in meters * 1e4, global = latitude in degrees * 1e7.")]
+        [Description("Y coordinate of center point. Coordinate system depends on frame field: local = y position in meters * 1e4, global = longitude in degrees * 1e7.")]
         //[FieldOffset(16)]
         public  int y;
 
@@ -32903,7 +33425,7 @@ public partial class MAVLink
     
     /// extensions_start 12
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=109)]
-    ///<summary> Smart Battery information (static/infrequent update). Use for updates from: smart battery to flight stack, flight stack to GCS. Use BATTERY_STATUS for smart battery frequent updates. </summary>
+    ///<summary> Smart Battery information (static/infrequent update). Use for updates from: smart battery to flight stack, flight stack to GCS. Use BATTERY_STATUS for the frequent battery updates. </summary>
     public struct mavlink_smart_battery_info_t
     {
         /// packet ordered constructor
@@ -33751,6 +34273,78 @@ public partial class MAVLink
         [Description("Bitmap of status flags.")]
         //[FieldOffset(238)]
         public  /*COMPUTER_STATUS_FLAGS*/ushort status_flags;
+    };
+
+    
+    /// extensions_start 5
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=73)]
+    ///<summary> RC channel outputs from a MAVLink RC receiver for input to a flight controller or other components (allows an RC receiver to connect via MAVLink instead of some other protocol such as PPM-Sum or S.BUS).         Note that this is not intended to be an over-the-air format, and does not replace RC_CHANNELS and similar messages reported by the flight controller.         The target_system field should normally be set to the system id of the system to control, typically the flight controller.         The target_component field can normally be set to 0, so that all components of the system can receive the message.         The channels array field can publish up to 32 channels; the number of channel items used in the array is specified in the count field.         The time_last_update_ms field contains the timestamp of the last received valid channels data in the receiver's time domain.         The count field indicates the first index of the channel array that is not used for channel data (this and later indexes are zero-filled).         The RADIO_RC_CHANNELS_FLAGS_OUTDATED flag is set by the receiver if the channels data is not up-to-date (for example, if new data from the transmitter could not be validated so the last valid data is resent).         The RADIO_RC_CHANNELS_FLAGS_FAILSAFE failsafe flag is set by the receiver if the receiver's failsafe condition is met (implementation dependent, e.g., connection to the RC radio is lost).         In this case time_last_update_ms still contains the timestamp of the last valid channels data, but the content of the channels data is not defined by the protocol (it is up to the implementation of the receiver).         For instance, the channels data could contain failsafe values configured in the receiver; the default is to carry the last valid data.         Note: The RC channels fields are extensions to ensure that they are located at the end of the serialized payload and subject to MAVLink's trailing-zero trimming.        </summary>
+    public struct mavlink_radio_rc_channels_t
+    {
+        /// packet ordered constructor
+        public mavlink_radio_rc_channels_t(uint time_last_update_ms,/*RADIO_RC_CHANNELS_FLAGS*/ushort flags,byte target_system,byte target_component,byte count,short[] channels) 
+        {
+            this.time_last_update_ms = time_last_update_ms;
+            this.flags = flags;
+            this.target_system = target_system;
+            this.target_component = target_component;
+            this.count = count;
+            this.channels = channels;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_radio_rc_channels_t PopulateXMLOrder(byte target_system,byte target_component,uint time_last_update_ms,/*RADIO_RC_CHANNELS_FLAGS*/ushort flags,byte count,short[] channels) 
+        {
+            var msg = new mavlink_radio_rc_channels_t();
+
+            msg.target_system = target_system;
+            msg.target_component = target_component;
+            msg.time_last_update_ms = time_last_update_ms;
+            msg.flags = flags;
+            msg.count = count;
+            msg.channels = channels;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Time when the data in the channels field were last updated (time since boot in the receiver's time domain).  [ms] </summary>
+        [Units("[ms]")]
+        [Description("Time when the data in the channels field were last updated (time since boot in the receiver's time domain).")]
+        //[FieldOffset(0)]
+        public  uint time_last_update_ms;
+
+        /// <summary>Radio RC channels status flags. RADIO_RC_CHANNELS_FLAGS  </summary>
+        [Units("")]
+        [Description("Radio RC channels status flags.")]
+        //[FieldOffset(4)]
+        public  /*RADIO_RC_CHANNELS_FLAGS*/ushort flags;
+
+        /// <summary>System ID (ID of target system, normally flight controller).   </summary>
+        [Units("")]
+        [Description("System ID (ID of target system, normally flight controller).")]
+        //[FieldOffset(6)]
+        public  byte target_system;
+
+        /// <summary>Component ID (normally 0 for broadcast).   </summary>
+        [Units("")]
+        [Description("Component ID (normally 0 for broadcast).")]
+        //[FieldOffset(7)]
+        public  byte target_component;
+
+        /// <summary>Total number of RC channels being received. This can be larger than 32, indicating that more channels are available but not given in this message.   </summary>
+        [Units("")]
+        [Description("Total number of RC channels being received. This can be larger than 32, indicating that more channels are available but not given in this message.")]
+        //[FieldOffset(8)]
+        public  byte count;
+
+        /// <summary>RC channels.         Channel values are in centered 13 bit format. Range is -4096 to 4096, center is 0. Conversion to PWM is x * 5/32 + 1500.         Channels with indexes equal or above count should be set to 0, to benefit from MAVLink's trailing-zero trimming.   </summary>
+        [Units("")]
+        [Description("RC channels.         Channel values are in centered 13 bit format. Range is -4096 to 4096, center is 0. Conversion to PWM is x * 5/32 + 1500.         Channels with indexes equal or above count should be set to 0, to benefit from MAVLink's trailing-zero trimming.")]
+        //[FieldOffset(9)]
+        [MarshalAs(UnmanagedType.ByValArray,SizeConst=32)]
+		public short[] channels;
     };
 
     
@@ -34779,78 +35373,6 @@ public partial class MAVLink
     };
 
     
-    /// extensions_start 5
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=73)]
-    ///<summary> RC channel outputs from a MAVLink RC receiver for input to a flight controller or other components (allows an RC receiver to connect via MAVLink instead of some other protocol such as PPM-Sum or S.BUS).         Note that this is not intended to be an over-the-air format, and does not replace RC_CHANNELS and similar messages reported by the flight controller.         The target_system field should normally be set to the system id of the system to control, typically the flight controller.         The target_component field can normally be set to 0, so that all components of the system can receive the message.         The channels array field can publish up to 32 channels; the number of channel items used in the array is specified in the count field.         The time_last_update_ms field contains the timestamp of the last received valid channels data in the receiver's time domain.         The count field indicates the first index of the channel array that is not used for channel data (this and later indexes are zero-filled).         The RADIO_RC_CHANNELS_FLAGS_OUTDATED flag is set by the receiver if the channels data is not up-to-date (for example, if new data from the transmitter could not be validated so the last valid data is resent).         The RADIO_RC_CHANNELS_FLAGS_FAILSAFE failsafe flag is set by the receiver if the receiver's failsafe condition is met (implementation dependent, e.g., connection to the RC radio is lost).         In this case time_last_update_ms still contains the timestamp of the last valid channels data, but the content of the channels data is not defined by the protocol (it is up to the implementation of the receiver).         For instance, the channels data could contain failsafe values configured in the receiver; the default is to carry the last valid data.         Note: The RC channels fields are extensions to ensure that they are located at the end of the serialized payload and subject to MAVLink's trailing-zero trimming.        </summary>
-    public struct mavlink_radio_rc_channels_t
-    {
-        /// packet ordered constructor
-        public mavlink_radio_rc_channels_t(uint time_last_update_ms,/*RADIO_RC_CHANNELS_FLAGS*/ushort flags,byte target_system,byte target_component,byte count,short[] channels) 
-        {
-            this.time_last_update_ms = time_last_update_ms;
-            this.flags = flags;
-            this.target_system = target_system;
-            this.target_component = target_component;
-            this.count = count;
-            this.channels = channels;
-            
-        }
-        
-        /// packet xml order
-        public static mavlink_radio_rc_channels_t PopulateXMLOrder(byte target_system,byte target_component,uint time_last_update_ms,/*RADIO_RC_CHANNELS_FLAGS*/ushort flags,byte count,short[] channels) 
-        {
-            var msg = new mavlink_radio_rc_channels_t();
-
-            msg.target_system = target_system;
-            msg.target_component = target_component;
-            msg.time_last_update_ms = time_last_update_ms;
-            msg.flags = flags;
-            msg.count = count;
-            msg.channels = channels;
-            
-            return msg;
-        }
-        
-
-        /// <summary>Time when the data in the channels field were last updated (time since boot in the receiver's time domain).  [ms] </summary>
-        [Units("[ms]")]
-        [Description("Time when the data in the channels field were last updated (time since boot in the receiver's time domain).")]
-        //[FieldOffset(0)]
-        public  uint time_last_update_ms;
-
-        /// <summary>Radio RC channels status flags. RADIO_RC_CHANNELS_FLAGS  </summary>
-        [Units("")]
-        [Description("Radio RC channels status flags.")]
-        //[FieldOffset(4)]
-        public  /*RADIO_RC_CHANNELS_FLAGS*/ushort flags;
-
-        /// <summary>System ID (ID of target system, normally flight controller).   </summary>
-        [Units("")]
-        [Description("System ID (ID of target system, normally flight controller).")]
-        //[FieldOffset(6)]
-        public  byte target_system;
-
-        /// <summary>Component ID (normally 0 for broadcast).   </summary>
-        [Units("")]
-        [Description("Component ID (normally 0 for broadcast).")]
-        //[FieldOffset(7)]
-        public  byte target_component;
-
-        /// <summary>Total number of RC channels being received. This can be larger than 32, indicating that more channels are available but not given in this message.   </summary>
-        [Units("")]
-        [Description("Total number of RC channels being received. This can be larger than 32, indicating that more channels are available but not given in this message.")]
-        //[FieldOffset(8)]
-        public  byte count;
-
-        /// <summary>RC channels.         Channel values are in centered 13 bit format. Range is -4096 to 4096, center is 0. Conversion to PWM is x * 5/32 + 1500.         Channels with indexes equal or above count should be set to 0, to benefit from MAVLink's trailing-zero trimming.   </summary>
-        [Units("")]
-        [Description("RC channels.         Channel values are in centered 13 bit format. Range is -4096 to 4096, center is 0. Conversion to PWM is x * 5/32 + 1500.         Channels with indexes equal or above count should be set to 0, to benefit from MAVLink's trailing-zero trimming.")]
-        //[FieldOffset(9)]
-        [MarshalAs(UnmanagedType.ByValArray,SizeConst=32)]
-		public short[] channels;
-    };
-
-    
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=46)]
     ///<summary> Get information about a particular flight modes.         The message can be enumerated or requested for a particular mode using MAV_CMD_REQUEST_MESSAGE.         Specify 0 in param2 to request that the message is emitted for all available modes or the specific index for just one mode.         The modes must be available/settable for the current vehicle/frame type.         Each modes should only be emitted once (even if it is both standard and custom).        </summary>
@@ -34972,7 +35494,7 @@ public partial class MAVLink
     
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=1)]
-    ///<summary> A change to the sequence number indicates that the set of AVAILABLE_MODES has changed.         A receiver must re-request all available modes whenever the sequence number changes.         This is only emitted after the first change and should then be broadcast at low rate (nominally 0.3 Hz) and on change.        </summary>
+    ///<summary> A change to the sequence number indicates that the set of AVAILABLE_MODES has changed, and that the receiver should re-request all available modes.          The message is optional, and is only needed when the set of modes can change dynamically after boot.         It should be emitted whenever the set of modes change.         It should be streamed at low rate (nominally 0.3 Hz).        </summary>
     public struct mavlink_available_modes_monitor_t
     {
         /// packet ordered constructor
@@ -35000,7 +35522,63 @@ public partial class MAVLink
         public  byte seq;
     };
 
-    
+    [Obsolete]
+    /// extensions_start 3
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=70)]
+    ///<summary>          Highly bandwidth-efficient RC override message for professional networked operations (LTE, Zigbee, GCP).         Supersedes RC_CHANNELS_OVERRIDE by adding 32-channel support and a bitmask for multi-master conflict avoidance.         Uses centered-at-zero values and extension-field placement to maximize MAVLink 2 trailing-zero truncation.        </summary>
+    public struct mavlink_rc_channels_override_v2_t
+    {
+        /// packet ordered constructor
+        public mavlink_rc_channels_override_v2_t(uint active_mask,byte target_system,byte target_component,short[] channels) 
+        {
+            this.active_mask = active_mask;
+            this.target_system = target_system;
+            this.target_component = target_component;
+            this.channels = channels;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_rc_channels_override_v2_t PopulateXMLOrder(byte target_system,byte target_component,uint active_mask,short[] channels) 
+        {
+            var msg = new mavlink_rc_channels_override_v2_t();
+
+            msg.target_system = target_system;
+            msg.target_component = target_component;
+            msg.active_mask = active_mask;
+            msg.channels = channels;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Bitmap of included channels (bit 0 = CH1). 1: Valid/Override, 0: Ignore.   </summary>
+        [Units("")]
+        [Description("Bitmap of included channels (bit 0 = CH1). 1: Valid/Override, 0: Ignore.")]
+        //[FieldOffset(0)]
+        public  uint active_mask;
+
+        /// <summary>System ID.   </summary>
+        [Units("")]
+        [Description("System ID.")]
+        //[FieldOffset(4)]
+        public  byte target_system;
+
+        /// <summary>Component ID.   </summary>
+        [Units("")]
+        [Description("Component ID.")]
+        //[FieldOffset(5)]
+        public  byte target_component;
+
+        /// <summary>         RC channels in centered 13-bit format. Range: -4096 to 4096, Center: 0.         Conversion to PWM: (x * 5/32) + 1500.         Unused channels must be set to 0 to enable MAVLink 2 trailing-zero trimming.          </summary>
+        [Units("")]
+        [Description("         RC channels in centered 13-bit format. Range: -4096 to 4096, Center: 0.         Conversion to PWM: (x * 5/32) + 1500.         Unused channels must be set to 0 to enable MAVLink 2 trailing-zero trimming.       ")]
+        //[FieldOffset(6)]
+        [MarshalAs(UnmanagedType.ByValArray,SizeConst=32)]
+		public short[] channels;
+    };
+
+    [Obsolete]
     /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=17)]
     ///<summary> Information about key components of GNSS receivers, like signal authentication, interference and system errors. </summary>
@@ -36446,209 +37024,6 @@ public partial class MAVLink
 
     
     /// extensions_start 0
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=32)]
-    ///<summary> Accelerometer and Gyro biases from the navigation filter </summary>
-    public struct mavlink_nav_filter_bias_t
-    {
-        /// packet ordered constructor
-        public mavlink_nav_filter_bias_t(ulong usec,float accel_0,float accel_1,float accel_2,float gyro_0,float gyro_1,float gyro_2) 
-        {
-            this.usec = usec;
-            this.accel_0 = accel_0;
-            this.accel_1 = accel_1;
-            this.accel_2 = accel_2;
-            this.gyro_0 = gyro_0;
-            this.gyro_1 = gyro_1;
-            this.gyro_2 = gyro_2;
-            
-        }
-        
-        /// packet xml order
-        public static mavlink_nav_filter_bias_t PopulateXMLOrder(ulong usec,float accel_0,float accel_1,float accel_2,float gyro_0,float gyro_1,float gyro_2) 
-        {
-            var msg = new mavlink_nav_filter_bias_t();
-
-            msg.usec = usec;
-            msg.accel_0 = accel_0;
-            msg.accel_1 = accel_1;
-            msg.accel_2 = accel_2;
-            msg.gyro_0 = gyro_0;
-            msg.gyro_1 = gyro_1;
-            msg.gyro_2 = gyro_2;
-            
-            return msg;
-        }
-        
-
-        /// <summary>Timestamp (microseconds)   </summary>
-        [Units("")]
-        [Description("Timestamp (microseconds)")]
-        //[FieldOffset(0)]
-        public  ulong usec;
-
-        /// <summary>b_f[0]   </summary>
-        [Units("")]
-        [Description("b_f[0]")]
-        //[FieldOffset(8)]
-        public  float accel_0;
-
-        /// <summary>b_f[1]   </summary>
-        [Units("")]
-        [Description("b_f[1]")]
-        //[FieldOffset(12)]
-        public  float accel_1;
-
-        /// <summary>b_f[2]   </summary>
-        [Units("")]
-        [Description("b_f[2]")]
-        //[FieldOffset(16)]
-        public  float accel_2;
-
-        /// <summary>b_f[0]   </summary>
-        [Units("")]
-        [Description("b_f[0]")]
-        //[FieldOffset(20)]
-        public  float gyro_0;
-
-        /// <summary>b_f[1]   </summary>
-        [Units("")]
-        [Description("b_f[1]")]
-        //[FieldOffset(24)]
-        public  float gyro_1;
-
-        /// <summary>b_f[2]   </summary>
-        [Units("")]
-        [Description("b_f[2]")]
-        //[FieldOffset(28)]
-        public  float gyro_2;
-    };
-
-    
-    /// extensions_start 0
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=42)]
-    ///<summary> Complete set of calibration parameters for the radio </summary>
-    public struct mavlink_radio_calibration_t
-    {
-        /// packet ordered constructor
-        public mavlink_radio_calibration_t(ushort[] aileron,ushort[] elevator,ushort[] rudder,ushort[] gyro,ushort[] pitch,ushort[] throttle) 
-        {
-            this.aileron = aileron;
-            this.elevator = elevator;
-            this.rudder = rudder;
-            this.gyro = gyro;
-            this.pitch = pitch;
-            this.throttle = throttle;
-            
-        }
-        
-        /// packet xml order
-        public static mavlink_radio_calibration_t PopulateXMLOrder(ushort[] aileron,ushort[] elevator,ushort[] rudder,ushort[] gyro,ushort[] pitch,ushort[] throttle) 
-        {
-            var msg = new mavlink_radio_calibration_t();
-
-            msg.aileron = aileron;
-            msg.elevator = elevator;
-            msg.rudder = rudder;
-            msg.gyro = gyro;
-            msg.pitch = pitch;
-            msg.throttle = throttle;
-            
-            return msg;
-        }
-        
-
-        /// <summary>Aileron setpoints: left, center, right   </summary>
-        [Units("")]
-        [Description("Aileron setpoints: left, center, right")]
-        //[FieldOffset(0)]
-        [MarshalAs(UnmanagedType.ByValArray,SizeConst=3)]
-		public ushort[] aileron;
-
-        /// <summary>Elevator setpoints: nose down, center, nose up   </summary>
-        [Units("")]
-        [Description("Elevator setpoints: nose down, center, nose up")]
-        //[FieldOffset(6)]
-        [MarshalAs(UnmanagedType.ByValArray,SizeConst=3)]
-		public ushort[] elevator;
-
-        /// <summary>Rudder setpoints: nose left, center, nose right   </summary>
-        [Units("")]
-        [Description("Rudder setpoints: nose left, center, nose right")]
-        //[FieldOffset(12)]
-        [MarshalAs(UnmanagedType.ByValArray,SizeConst=3)]
-		public ushort[] rudder;
-
-        /// <summary>Tail gyro mode/gain setpoints: heading hold, rate mode   </summary>
-        [Units("")]
-        [Description("Tail gyro mode/gain setpoints: heading hold, rate mode")]
-        //[FieldOffset(18)]
-        [MarshalAs(UnmanagedType.ByValArray,SizeConst=2)]
-		public ushort[] gyro;
-
-        /// <summary>Pitch curve setpoints (every 25%)   </summary>
-        [Units("")]
-        [Description("Pitch curve setpoints (every 25%)")]
-        //[FieldOffset(22)]
-        [MarshalAs(UnmanagedType.ByValArray,SizeConst=5)]
-		public ushort[] pitch;
-
-        /// <summary>Throttle curve setpoints (every 25%)   </summary>
-        [Units("")]
-        [Description("Throttle curve setpoints (every 25%)")]
-        //[FieldOffset(32)]
-        [MarshalAs(UnmanagedType.ByValArray,SizeConst=5)]
-		public ushort[] throttle;
-    };
-
-    
-    /// extensions_start 0
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=3)]
-    ///<summary> System status specific to ualberta uav </summary>
-    public struct mavlink_ualberta_sys_status_t
-    {
-        /// packet ordered constructor
-        public mavlink_ualberta_sys_status_t(byte mode,byte nav_mode,byte pilot) 
-        {
-            this.mode = mode;
-            this.nav_mode = nav_mode;
-            this.pilot = pilot;
-            
-        }
-        
-        /// packet xml order
-        public static mavlink_ualberta_sys_status_t PopulateXMLOrder(byte mode,byte nav_mode,byte pilot) 
-        {
-            var msg = new mavlink_ualberta_sys_status_t();
-
-            msg.mode = mode;
-            msg.nav_mode = nav_mode;
-            msg.pilot = pilot;
-            
-            return msg;
-        }
-        
-
-        /// <summary>System mode, see UALBERTA_AUTOPILOT_MODE ENUM   </summary>
-        [Units("")]
-        [Description("System mode, see UALBERTA_AUTOPILOT_MODE ENUM")]
-        //[FieldOffset(0)]
-        public  byte mode;
-
-        /// <summary>Navigation mode, see UALBERTA_NAV_MODE ENUM   </summary>
-        [Units("")]
-        [Description("Navigation mode, see UALBERTA_NAV_MODE ENUM")]
-        //[FieldOffset(1)]
-        public  byte nav_mode;
-
-        /// <summary>Pilot mode, see UALBERTA_PILOT_MODE   </summary>
-        [Units("")]
-        [Description("Pilot mode, see UALBERTA_PILOT_MODE")]
-        //[FieldOffset(2)]
-        public  byte pilot;
-    };
-
-    
-    /// extensions_start 0
     [StructLayout(LayoutKind.Sequential,Pack=1,Size=20)]
     ///<summary> Static data to configure the ADS-B transponder (send within 10 sec of a POR and every 10 sec thereafter) </summary>
     public struct mavlink_uavionix_adsb_out_cfg_t
@@ -37870,9 +38245,9 @@ public partial class MAVLink
         //[FieldOffset(0)]
         public  ulong time_boot_us;
 
-        /// <summary>Wind X speed in NED (North,Est, Down). NAN if unknown.  [m/s] </summary>
+        /// <summary>Wind X speed in NED (North, East, Down). NAN if unknown.  [m/s] </summary>
         [Units("[m/s]")]
-        [Description("Wind X speed in NED (North,Est, Down). NAN if unknown.")]
+        [Description("Wind X speed in NED (North, East, Down). NAN if unknown.")]
         //[FieldOffset(8)]
         public  float wind_x;
 
@@ -38067,7 +38442,7 @@ public partial class MAVLink
         }
         
 
-        /// <summary>Radio link statistics flags. MLRS_RADIO_LINK_STATS_FLAGS  bitmask</summary>
+        /// <summary>Radio link statistics flags. MLRS_RADIO_LINK_STATS_FLAGS  </summary>
         [Units("")]
         [Description("Radio link statistics flags.")]
         //[FieldOffset(0)]
@@ -39027,6 +39402,809 @@ public partial class MAVLink
         [Description("Response type")]
         //[FieldOffset(0)]
         public  /*AIRLINK_AUTH_RESPONSE_TYPE*/byte resp_type;
+    };
+
+    [Obsolete]
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=17)]
+    ///<summary> Send data about a control axis from a control loading system. This is the primary message for logging data from MARSH_TYPE_CONTROL_LOADING. </summary>
+    public struct mavlink_control_loading_axis_t
+    {
+        /// packet ordered constructor
+        public mavlink_control_loading_axis_t(uint time_boot_ms,float position,float velocity,float force,/*CONTROL_AXIS*/byte axis) 
+        {
+            this.time_boot_ms = time_boot_ms;
+            this.position = position;
+            this.velocity = velocity;
+            this.force = force;
+            this.axis = axis;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_control_loading_axis_t PopulateXMLOrder(uint time_boot_ms,/*CONTROL_AXIS*/byte axis,float position,float velocity,float force) 
+        {
+            var msg = new mavlink_control_loading_axis_t();
+
+            msg.time_boot_ms = time_boot_ms;
+            msg.axis = axis;
+            msg.position = position;
+            msg.velocity = velocity;
+            msg.force = force;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Timestamp (time since system boot).  [ms] </summary>
+        [Units("[ms]")]
+        [Description("Timestamp (time since system boot).")]
+        //[FieldOffset(0)]
+        public  uint time_boot_ms;
+
+        /// <summary>Axis position  [deg] </summary>
+        [Units("[deg]")]
+        [Description("Axis position")]
+        //[FieldOffset(4)]
+        public  float position;
+
+        /// <summary>Axis velocity  [deg/s] </summary>
+        [Units("[deg/s]")]
+        [Description("Axis velocity")]
+        //[FieldOffset(8)]
+        public  float velocity;
+
+        /// <summary>Force applied in the pilot in the direction of movement axis (not gripping force), measured at the position of pilot's third finger (ring). Unit N (Newton), currently not part of mavschema.xsd   </summary>
+        [Units("")]
+        [Description("Force applied in the pilot in the direction of movement axis (not gripping force), measured at the position of pilot's third finger (ring). Unit N (Newton), currently not part of mavschema.xsd")]
+        //[FieldOffset(12)]
+        public  float force;
+
+        /// <summary>Control axis on which the measurements were taken. CONTROL_AXIS  </summary>
+        [Units("")]
+        [Description("Control axis on which the measurements were taken.")]
+        //[FieldOffset(16)]
+        public  /*CONTROL_AXIS*/byte axis;
+    };
+
+    [Obsolete]
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=78)]
+    ///<summary> State report for motion platform used for moving the cockpit with the pilot for motion cueing. This is the primary message for MARSH_TYPE_MOTION_PLATFORM. </summary>
+    public struct mavlink_motion_platform_state_t
+    {
+        /// packet ordered constructor
+        public mavlink_motion_platform_state_t(uint time_boot_ms,float x,float y,float z,float roll,float pitch,float yaw,float vel_x,float vel_y,float vel_z,float vel_roll,float vel_pitch,float vel_yaw,float acc_x,float acc_y,float acc_z,float acc_roll,float acc_pitch,float acc_yaw,/*MOTION_PLATFORM_HEALTH*/byte health,/*MOTION_PLATFORM_MODE*/byte mode) 
+        {
+            this.time_boot_ms = time_boot_ms;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.roll = roll;
+            this.pitch = pitch;
+            this.yaw = yaw;
+            this.vel_x = vel_x;
+            this.vel_y = vel_y;
+            this.vel_z = vel_z;
+            this.vel_roll = vel_roll;
+            this.vel_pitch = vel_pitch;
+            this.vel_yaw = vel_yaw;
+            this.acc_x = acc_x;
+            this.acc_y = acc_y;
+            this.acc_z = acc_z;
+            this.acc_roll = acc_roll;
+            this.acc_pitch = acc_pitch;
+            this.acc_yaw = acc_yaw;
+            this.health = health;
+            this.mode = mode;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_motion_platform_state_t PopulateXMLOrder(uint time_boot_ms,/*MOTION_PLATFORM_HEALTH*/byte health,/*MOTION_PLATFORM_MODE*/byte mode,float x,float y,float z,float roll,float pitch,float yaw,float vel_x,float vel_y,float vel_z,float vel_roll,float vel_pitch,float vel_yaw,float acc_x,float acc_y,float acc_z,float acc_roll,float acc_pitch,float acc_yaw) 
+        {
+            var msg = new mavlink_motion_platform_state_t();
+
+            msg.time_boot_ms = time_boot_ms;
+            msg.health = health;
+            msg.mode = mode;
+            msg.x = x;
+            msg.y = y;
+            msg.z = z;
+            msg.roll = roll;
+            msg.pitch = pitch;
+            msg.yaw = yaw;
+            msg.vel_x = vel_x;
+            msg.vel_y = vel_y;
+            msg.vel_z = vel_z;
+            msg.vel_roll = vel_roll;
+            msg.vel_pitch = vel_pitch;
+            msg.vel_yaw = vel_yaw;
+            msg.acc_x = acc_x;
+            msg.acc_y = acc_y;
+            msg.acc_z = acc_z;
+            msg.acc_roll = acc_roll;
+            msg.acc_pitch = acc_pitch;
+            msg.acc_yaw = acc_yaw;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Timestamp (time since system boot).  [ms] </summary>
+        [Units("[ms]")]
+        [Description("Timestamp (time since system boot).")]
+        //[FieldOffset(0)]
+        public  uint time_boot_ms;
+
+        /// <summary>X axis (surge) position, positive forward.  [m] </summary>
+        [Units("[m]")]
+        [Description("X axis (surge) position, positive forward.")]
+        //[FieldOffset(4)]
+        public  float x;
+
+        /// <summary>Y axis (sway) position, positive right.  [m] </summary>
+        [Units("[m]")]
+        [Description("Y axis (sway) position, positive right.")]
+        //[FieldOffset(8)]
+        public  float y;
+
+        /// <summary>Z axis (heave) position, positive down.  [m] </summary>
+        [Units("[m]")]
+        [Description("Z axis (heave) position, positive down.")]
+        //[FieldOffset(12)]
+        public  float z;
+
+        /// <summary>Roll position, positive right.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Roll position, positive right.")]
+        //[FieldOffset(16)]
+        public  float roll;
+
+        /// <summary>Pitch position, positive nose up.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Pitch position, positive nose up.")]
+        //[FieldOffset(20)]
+        public  float pitch;
+
+        /// <summary>Yaw position, positive right.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Yaw position, positive right.")]
+        //[FieldOffset(24)]
+        public  float yaw;
+
+        /// <summary>X axis (surge) velocity, positive forward.  [m/s] </summary>
+        [Units("[m/s]")]
+        [Description("X axis (surge) velocity, positive forward.")]
+        //[FieldOffset(28)]
+        public  float vel_x;
+
+        /// <summary>Y axis (sway) velocity, positive right.  [m/s] </summary>
+        [Units("[m/s]")]
+        [Description("Y axis (sway) velocity, positive right.")]
+        //[FieldOffset(32)]
+        public  float vel_y;
+
+        /// <summary>Z axis (heave) velocity, positive down.  [m/s] </summary>
+        [Units("[m/s]")]
+        [Description("Z axis (heave) velocity, positive down.")]
+        //[FieldOffset(36)]
+        public  float vel_z;
+
+        /// <summary>Roll velocity, positive right.  [rad/s] </summary>
+        [Units("[rad/s]")]
+        [Description("Roll velocity, positive right.")]
+        //[FieldOffset(40)]
+        public  float vel_roll;
+
+        /// <summary>Pitch velocity, positive nose up.  [rad/s] </summary>
+        [Units("[rad/s]")]
+        [Description("Pitch velocity, positive nose up.")]
+        //[FieldOffset(44)]
+        public  float vel_pitch;
+
+        /// <summary>Yaw velocity, positive right.  [rad/s] </summary>
+        [Units("[rad/s]")]
+        [Description("Yaw velocity, positive right.")]
+        //[FieldOffset(48)]
+        public  float vel_yaw;
+
+        /// <summary>X axis (surge) acceleration, positive forward.  [m/s/s] </summary>
+        [Units("[m/s/s]")]
+        [Description("X axis (surge) acceleration, positive forward.")]
+        //[FieldOffset(52)]
+        public  float acc_x;
+
+        /// <summary>Y axis (sway) acceleration, positive right.  [m/s/s] </summary>
+        [Units("[m/s/s]")]
+        [Description("Y axis (sway) acceleration, positive right.")]
+        //[FieldOffset(56)]
+        public  float acc_y;
+
+        /// <summary>Z axis (heave) acceleration, positive down.  [m/s/s] </summary>
+        [Units("[m/s/s]")]
+        [Description("Z axis (heave) acceleration, positive down.")]
+        //[FieldOffset(60)]
+        public  float acc_z;
+
+        /// <summary>Roll acceleration, positive right. Unit rad/s/s, currently not part of mavschema.xsd   </summary>
+        [Units("")]
+        [Description("Roll acceleration, positive right. Unit rad/s/s, currently not part of mavschema.xsd")]
+        //[FieldOffset(64)]
+        public  float acc_roll;
+
+        /// <summary>Pitch acceleration, positive nose up. Unit rad/s/s, currently not part of mavschema.xsd   </summary>
+        [Units("")]
+        [Description("Pitch acceleration, positive nose up. Unit rad/s/s, currently not part of mavschema.xsd")]
+        //[FieldOffset(68)]
+        public  float acc_pitch;
+
+        /// <summary>Yaw acceleration, positive right. Unit rad/s/s, currently not part of mavschema.xsd   </summary>
+        [Units("")]
+        [Description("Yaw acceleration, positive right. Unit rad/s/s, currently not part of mavschema.xsd")]
+        //[FieldOffset(72)]
+        public  float acc_yaw;
+
+        /// <summary>Generic system health (error and warning) status. MOTION_PLATFORM_HEALTH  </summary>
+        [Units("")]
+        [Description("Generic system health (error and warning) status.")]
+        //[FieldOffset(76)]
+        public  /*MOTION_PLATFORM_HEALTH*/byte health;
+
+        /// <summary>Generic system operating mode. MOTION_PLATFORM_MODE  </summary>
+        [Units("")]
+        [Description("Generic system operating mode.")]
+        //[FieldOffset(77)]
+        public  /*MOTION_PLATFORM_MODE*/byte mode;
+    };
+
+    [Obsolete]
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=85)]
+    ///<summary> State report specific for eMotion Motion System by Bosch Rexroth B.V. Values applicable to motion platforms in general are sent in MOTION_PLATFORM_STATE with the same timestamp. Actuators are numbered in a clockwise direction when looking from above, starting from the front right. Actuator position is 0 when actuator is in mid-stroke. </summary>
+    public struct mavlink_rexroth_motion_platform_t
+    {
+        /// packet ordered constructor
+        public mavlink_rexroth_motion_platform_t(uint time_boot_ms,uint frame_count,uint motion_status,float actuator1,float actuator2,float actuator3,float actuator4,float actuator5,float actuator6,float platform_setpoint_x,float platform_setpoint_y,float platform_setpoint_z,float platform_setpoint_roll,float platform_setpoint_pitch,float platform_setpoint_yaw,float effect_setpoint_x,float effect_setpoint_y,float effect_setpoint_z,float effect_setpoint_roll,float effect_setpoint_pitch,float effect_setpoint_yaw,byte error_code) 
+        {
+            this.time_boot_ms = time_boot_ms;
+            this.frame_count = frame_count;
+            this.motion_status = motion_status;
+            this.actuator1 = actuator1;
+            this.actuator2 = actuator2;
+            this.actuator3 = actuator3;
+            this.actuator4 = actuator4;
+            this.actuator5 = actuator5;
+            this.actuator6 = actuator6;
+            this.platform_setpoint_x = platform_setpoint_x;
+            this.platform_setpoint_y = platform_setpoint_y;
+            this.platform_setpoint_z = platform_setpoint_z;
+            this.platform_setpoint_roll = platform_setpoint_roll;
+            this.platform_setpoint_pitch = platform_setpoint_pitch;
+            this.platform_setpoint_yaw = platform_setpoint_yaw;
+            this.effect_setpoint_x = effect_setpoint_x;
+            this.effect_setpoint_y = effect_setpoint_y;
+            this.effect_setpoint_z = effect_setpoint_z;
+            this.effect_setpoint_roll = effect_setpoint_roll;
+            this.effect_setpoint_pitch = effect_setpoint_pitch;
+            this.effect_setpoint_yaw = effect_setpoint_yaw;
+            this.error_code = error_code;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_rexroth_motion_platform_t PopulateXMLOrder(uint time_boot_ms,uint frame_count,uint motion_status,byte error_code,float actuator1,float actuator2,float actuator3,float actuator4,float actuator5,float actuator6,float platform_setpoint_x,float platform_setpoint_y,float platform_setpoint_z,float platform_setpoint_roll,float platform_setpoint_pitch,float platform_setpoint_yaw,float effect_setpoint_x,float effect_setpoint_y,float effect_setpoint_z,float effect_setpoint_roll,float effect_setpoint_pitch,float effect_setpoint_yaw) 
+        {
+            var msg = new mavlink_rexroth_motion_platform_t();
+
+            msg.time_boot_ms = time_boot_ms;
+            msg.frame_count = frame_count;
+            msg.motion_status = motion_status;
+            msg.error_code = error_code;
+            msg.actuator1 = actuator1;
+            msg.actuator2 = actuator2;
+            msg.actuator3 = actuator3;
+            msg.actuator4 = actuator4;
+            msg.actuator5 = actuator5;
+            msg.actuator6 = actuator6;
+            msg.platform_setpoint_x = platform_setpoint_x;
+            msg.platform_setpoint_y = platform_setpoint_y;
+            msg.platform_setpoint_z = platform_setpoint_z;
+            msg.platform_setpoint_roll = platform_setpoint_roll;
+            msg.platform_setpoint_pitch = platform_setpoint_pitch;
+            msg.platform_setpoint_yaw = platform_setpoint_yaw;
+            msg.effect_setpoint_x = effect_setpoint_x;
+            msg.effect_setpoint_y = effect_setpoint_y;
+            msg.effect_setpoint_z = effect_setpoint_z;
+            msg.effect_setpoint_roll = effect_setpoint_roll;
+            msg.effect_setpoint_pitch = effect_setpoint_pitch;
+            msg.effect_setpoint_yaw = effect_setpoint_yaw;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Timestamp (time since system boot).  [ms] </summary>
+        [Units("[ms]")]
+        [Description("Timestamp (time since system boot).")]
+        //[FieldOffset(0)]
+        public  uint time_boot_ms;
+
+        /// <summary>Number of message as sent by the Motion System.   </summary>
+        [Units("")]
+        [Description("Number of message as sent by the Motion System.")]
+        //[FieldOffset(4)]
+        public  uint frame_count;
+
+        /// <summary>Motion Status variable as sent by the system.   </summary>
+        [Units("")]
+        [Description("Motion Status variable as sent by the system.")]
+        //[FieldOffset(8)]
+        public  uint motion_status;
+
+        /// <summary>Current actuator 1 position.  [m] </summary>
+        [Units("[m]")]
+        [Description("Current actuator 1 position.")]
+        //[FieldOffset(12)]
+        public  float actuator1;
+
+        /// <summary>Current actuator 2 position.  [m] </summary>
+        [Units("[m]")]
+        [Description("Current actuator 2 position.")]
+        //[FieldOffset(16)]
+        public  float actuator2;
+
+        /// <summary>Current actuator 3 position.  [m] </summary>
+        [Units("[m]")]
+        [Description("Current actuator 3 position.")]
+        //[FieldOffset(20)]
+        public  float actuator3;
+
+        /// <summary>Current actuator 4 position.  [m] </summary>
+        [Units("[m]")]
+        [Description("Current actuator 4 position.")]
+        //[FieldOffset(24)]
+        public  float actuator4;
+
+        /// <summary>Current actuator 5 position.  [m] </summary>
+        [Units("[m]")]
+        [Description("Current actuator 5 position.")]
+        //[FieldOffset(28)]
+        public  float actuator5;
+
+        /// <summary>Current actuator 6 position.  [m] </summary>
+        [Units("[m]")]
+        [Description("Current actuator 6 position.")]
+        //[FieldOffset(32)]
+        public  float actuator6;
+
+        /// <summary>X axis (surge) platform setpoint, positive forward.  [m] </summary>
+        [Units("[m]")]
+        [Description("X axis (surge) platform setpoint, positive forward.")]
+        //[FieldOffset(36)]
+        public  float platform_setpoint_x;
+
+        /// <summary>Y axis (sway) platform setpoint, positive right.  [m] </summary>
+        [Units("[m]")]
+        [Description("Y axis (sway) platform setpoint, positive right.")]
+        //[FieldOffset(40)]
+        public  float platform_setpoint_y;
+
+        /// <summary>Z axis (heave) platform setpoint, positive down.  [m] </summary>
+        [Units("[m]")]
+        [Description("Z axis (heave) platform setpoint, positive down.")]
+        //[FieldOffset(44)]
+        public  float platform_setpoint_z;
+
+        /// <summary>Roll platform setpoint, positive right.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Roll platform setpoint, positive right.")]
+        //[FieldOffset(48)]
+        public  float platform_setpoint_roll;
+
+        /// <summary>Pitch platform setpoint, positive nose up.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Pitch platform setpoint, positive nose up.")]
+        //[FieldOffset(52)]
+        public  float platform_setpoint_pitch;
+
+        /// <summary>Yaw platform setpoint, positive right.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Yaw platform setpoint, positive right.")]
+        //[FieldOffset(56)]
+        public  float platform_setpoint_yaw;
+
+        /// <summary>X axis (surge) special effect setpoint, positive forward.  [m] </summary>
+        [Units("[m]")]
+        [Description("X axis (surge) special effect setpoint, positive forward.")]
+        //[FieldOffset(60)]
+        public  float effect_setpoint_x;
+
+        /// <summary>Y axis (sway) special effect setpoint, positive right.  [m] </summary>
+        [Units("[m]")]
+        [Description("Y axis (sway) special effect setpoint, positive right.")]
+        //[FieldOffset(64)]
+        public  float effect_setpoint_y;
+
+        /// <summary>Z axis (heave) special effect setpoint, positive down.  [m] </summary>
+        [Units("[m]")]
+        [Description("Z axis (heave) special effect setpoint, positive down.")]
+        //[FieldOffset(68)]
+        public  float effect_setpoint_z;
+
+        /// <summary>Roll special effect setpoint, positive right.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Roll special effect setpoint, positive right.")]
+        //[FieldOffset(72)]
+        public  float effect_setpoint_roll;
+
+        /// <summary>Pitch special effect setpoint, positive nose up.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Pitch special effect setpoint, positive nose up.")]
+        //[FieldOffset(76)]
+        public  float effect_setpoint_pitch;
+
+        /// <summary>Yaw special effect setpoint, positive right.  [rad] </summary>
+        [Units("[rad]")]
+        [Description("Yaw special effect setpoint, positive right.")]
+        //[FieldOffset(80)]
+        public  float effect_setpoint_yaw;
+
+        /// <summary>Error code extracted from motion status.   </summary>
+        [Units("")]
+        [Description("Error code extracted from motion status.")]
+        //[FieldOffset(84)]
+        public  byte error_code;
+    };
+
+    
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=28)]
+    ///<summary> These values are an extra cue that should be added to accelerations and rotations etc. resulting from aircraft state, with the resulting cue being the sum of the latest aircraft and extra values. An example use case would be a cockpit shaker. </summary>
+    public struct mavlink_motion_cue_extra_t
+    {
+        /// packet ordered constructor
+        public mavlink_motion_cue_extra_t(uint time_boot_ms,float vel_roll,float vel_pitch,float vel_yaw,float acc_x,float acc_y,float acc_z) 
+        {
+            this.time_boot_ms = time_boot_ms;
+            this.vel_roll = vel_roll;
+            this.vel_pitch = vel_pitch;
+            this.vel_yaw = vel_yaw;
+            this.acc_x = acc_x;
+            this.acc_y = acc_y;
+            this.acc_z = acc_z;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_motion_cue_extra_t PopulateXMLOrder(uint time_boot_ms,float vel_roll,float vel_pitch,float vel_yaw,float acc_x,float acc_y,float acc_z) 
+        {
+            var msg = new mavlink_motion_cue_extra_t();
+
+            msg.time_boot_ms = time_boot_ms;
+            msg.vel_roll = vel_roll;
+            msg.vel_pitch = vel_pitch;
+            msg.vel_yaw = vel_yaw;
+            msg.acc_x = acc_x;
+            msg.acc_y = acc_y;
+            msg.acc_z = acc_z;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Timestamp (time since system boot).  [ms] </summary>
+        [Units("[ms]")]
+        [Description("Timestamp (time since system boot).")]
+        //[FieldOffset(0)]
+        public  uint time_boot_ms;
+
+        /// <summary>Roll velocity, positive right.  [rad/s] </summary>
+        [Units("[rad/s]")]
+        [Description("Roll velocity, positive right.")]
+        //[FieldOffset(4)]
+        public  float vel_roll;
+
+        /// <summary>Pitch velocity, positive nose up.  [rad/s] </summary>
+        [Units("[rad/s]")]
+        [Description("Pitch velocity, positive nose up.")]
+        //[FieldOffset(8)]
+        public  float vel_pitch;
+
+        /// <summary>Yaw velocity, positive right.  [rad/s] </summary>
+        [Units("[rad/s]")]
+        [Description("Yaw velocity, positive right.")]
+        //[FieldOffset(12)]
+        public  float vel_yaw;
+
+        /// <summary>X axis (surge) acceleration, positive forward.  [m/s/s] </summary>
+        [Units("[m/s/s]")]
+        [Description("X axis (surge) acceleration, positive forward.")]
+        //[FieldOffset(16)]
+        public  float acc_x;
+
+        /// <summary>Y axis (sway) acceleration, positive right.  [m/s/s] </summary>
+        [Units("[m/s/s]")]
+        [Description("Y axis (sway) acceleration, positive right.")]
+        //[FieldOffset(20)]
+        public  float acc_y;
+
+        /// <summary>Z axis (heave) acceleration, positive down.  [m/s/s] </summary>
+        [Units("[m/s/s]")]
+        [Description("Z axis (heave) acceleration, positive down.")]
+        //[FieldOffset(24)]
+        public  float acc_z;
+    };
+
+    [Obsolete]
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=50)]
+    ///<summary> Data for tracking of pilot eye gaze. This is the primary message for MARSH_TYPE_EYE_TRACKER. </summary>
+    public struct mavlink_eye_tracking_data_t
+    {
+        /// packet ordered constructor
+        public mavlink_eye_tracking_data_t(ulong time_usec,float gaze_origin_x,float gaze_origin_y,float gaze_origin_z,float gaze_direction_x,float gaze_direction_y,float gaze_direction_z,float video_gaze_x,float video_gaze_y,float surface_gaze_x,float surface_gaze_y,byte sensor_id,byte surface_id) 
+        {
+            this.time_usec = time_usec;
+            this.gaze_origin_x = gaze_origin_x;
+            this.gaze_origin_y = gaze_origin_y;
+            this.gaze_origin_z = gaze_origin_z;
+            this.gaze_direction_x = gaze_direction_x;
+            this.gaze_direction_y = gaze_direction_y;
+            this.gaze_direction_z = gaze_direction_z;
+            this.video_gaze_x = video_gaze_x;
+            this.video_gaze_y = video_gaze_y;
+            this.surface_gaze_x = surface_gaze_x;
+            this.surface_gaze_y = surface_gaze_y;
+            this.sensor_id = sensor_id;
+            this.surface_id = surface_id;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_eye_tracking_data_t PopulateXMLOrder(ulong time_usec,byte sensor_id,float gaze_origin_x,float gaze_origin_y,float gaze_origin_z,float gaze_direction_x,float gaze_direction_y,float gaze_direction_z,float video_gaze_x,float video_gaze_y,byte surface_id,float surface_gaze_x,float surface_gaze_y) 
+        {
+            var msg = new mavlink_eye_tracking_data_t();
+
+            msg.time_usec = time_usec;
+            msg.sensor_id = sensor_id;
+            msg.gaze_origin_x = gaze_origin_x;
+            msg.gaze_origin_y = gaze_origin_y;
+            msg.gaze_origin_z = gaze_origin_z;
+            msg.gaze_direction_x = gaze_direction_x;
+            msg.gaze_direction_y = gaze_direction_y;
+            msg.gaze_direction_z = gaze_direction_z;
+            msg.video_gaze_x = video_gaze_x;
+            msg.video_gaze_y = video_gaze_y;
+            msg.surface_id = surface_id;
+            msg.surface_gaze_x = surface_gaze_x;
+            msg.surface_gaze_y = surface_gaze_y;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Timestamp (time since system boot).  [us] </summary>
+        [Units("[us]")]
+        [Description("Timestamp (time since system boot).")]
+        //[FieldOffset(0)]
+        public  ulong time_usec;
+
+        /// <summary>X axis of gaze origin point, NaN if unknown. The reference system depends on specific application.  [m] </summary>
+        [Units("[m]")]
+        [Description("X axis of gaze origin point, NaN if unknown. The reference system depends on specific application.")]
+        //[FieldOffset(8)]
+        public  float gaze_origin_x;
+
+        /// <summary>Y axis of gaze origin point, NaN if unknown. The reference system depends on specific application.  [m] </summary>
+        [Units("[m]")]
+        [Description("Y axis of gaze origin point, NaN if unknown. The reference system depends on specific application.")]
+        //[FieldOffset(12)]
+        public  float gaze_origin_y;
+
+        /// <summary>Z axis of gaze origin point, NaN if unknown. The reference system depends on specific application.  [m] </summary>
+        [Units("[m]")]
+        [Description("Z axis of gaze origin point, NaN if unknown. The reference system depends on specific application.")]
+        //[FieldOffset(16)]
+        public  float gaze_origin_z;
+
+        /// <summary>X axis of gaze direction vector, expected to be normalized to unit magnitude, NaN if unknown. The reference system should match origin point.   </summary>
+        [Units("")]
+        [Description("X axis of gaze direction vector, expected to be normalized to unit magnitude, NaN if unknown. The reference system should match origin point.")]
+        //[FieldOffset(20)]
+        public  float gaze_direction_x;
+
+        /// <summary>Y axis of gaze direction vector, expected to be normalized to unit magnitude, NaN if unknown. The reference system should match origin point.   </summary>
+        [Units("")]
+        [Description("Y axis of gaze direction vector, expected to be normalized to unit magnitude, NaN if unknown. The reference system should match origin point.")]
+        //[FieldOffset(24)]
+        public  float gaze_direction_y;
+
+        /// <summary>Z axis of gaze direction vector, expected to be normalized to unit magnitude, NaN if unknown. The reference system should match origin point.   </summary>
+        [Units("")]
+        [Description("Z axis of gaze direction vector, expected to be normalized to unit magnitude, NaN if unknown. The reference system should match origin point.")]
+        //[FieldOffset(28)]
+        public  float gaze_direction_z;
+
+        /// <summary>Gaze focal point on video feed x value (normalized 0..1, 0 is left, 1 is right), NaN if unknown   </summary>
+        [Units("")]
+        [Description("Gaze focal point on video feed x value (normalized 0..1, 0 is left, 1 is right), NaN if unknown")]
+        //[FieldOffset(32)]
+        public  float video_gaze_x;
+
+        /// <summary>Gaze focal point on video feed y value (normalized 0..1, 0 is top, 1 is bottom), NaN if unknown   </summary>
+        [Units("")]
+        [Description("Gaze focal point on video feed y value (normalized 0..1, 0 is top, 1 is bottom), NaN if unknown")]
+        //[FieldOffset(36)]
+        public  float video_gaze_y;
+
+        /// <summary>Gaze focal point on surface x value (normalized 0..1, 0 is left, 1 is right), NaN if unknown   </summary>
+        [Units("")]
+        [Description("Gaze focal point on surface x value (normalized 0..1, 0 is left, 1 is right), NaN if unknown")]
+        //[FieldOffset(40)]
+        public  float surface_gaze_x;
+
+        /// <summary>Gaze focal point on surface y value (normalized 0..1, 0 is top, 1 is bottom), NaN if unknown   </summary>
+        [Units("")]
+        [Description("Gaze focal point on surface y value (normalized 0..1, 0 is top, 1 is bottom), NaN if unknown")]
+        //[FieldOffset(44)]
+        public  float surface_gaze_y;
+
+        /// <summary>Sensor ID, used for identifying the device and/or person tracked. Set to zero if unknown/unused.   </summary>
+        [Units("")]
+        [Description("Sensor ID, used for identifying the device and/or person tracked. Set to zero if unknown/unused.")]
+        //[FieldOffset(48)]
+        public  byte sensor_id;
+
+        /// <summary>Identifier of surface for 2D gaze point, or an identified region when surface point is invalid. Set to zero if unknown/unused.   </summary>
+        [Units("")]
+        [Description("Identifier of surface for 2D gaze point, or an identified region when surface point is invalid. Set to zero if unknown/unused.")]
+        //[FieldOffset(49)]
+        public  byte surface_id;
+    };
+
+    
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=38)]
+    ///<summary>          Set the colors on an LED strip. The mode field determines how the colors are set. We can:         - Set all LEDs to the first color in our colors array.         - Set up to 8 consecutive LEDs, starting from a given index, to colors provided in an array.         - Set the LED colors to change according to the flight mode.         - Turn all LEDs off (clear).         Which LED strip to configure is specified by the id field.         The colors field is an array of up to 8 colors, each represented as a 32-bit integer in the format 0xWWRRGGBB         where WW is white, RR is the intensity of the red color channel, GG is green, and BB is blue.        </summary>
+    public struct mavlink_led_strip_config_t
+    {
+        /// packet ordered constructor
+        public mavlink_led_strip_config_t(uint[] colors,byte target_system,byte target_component,/*LED_CONFIG_MODE*/byte mode,byte index,byte length,byte id) 
+        {
+            this.colors = colors;
+            this.target_system = target_system;
+            this.target_component = target_component;
+            this.mode = mode;
+            this.index = index;
+            this.length = length;
+            this.id = id;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_led_strip_config_t PopulateXMLOrder(byte target_system,byte target_component,/*LED_CONFIG_MODE*/byte mode,byte index,byte length,byte id,uint[] colors) 
+        {
+            var msg = new mavlink_led_strip_config_t();
+
+            msg.target_system = target_system;
+            msg.target_component = target_component;
+            msg.mode = mode;
+            msg.index = index;
+            msg.length = length;
+            msg.id = id;
+            msg.colors = colors;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Array of 32-bit color values (0xWWRRGGBB).   </summary>
+        [Units("")]
+        [Description("Array of 32-bit color values (0xWWRRGGBB).")]
+        //[FieldOffset(0)]
+        [MarshalAs(UnmanagedType.ByValArray,SizeConst=8)]
+		public uint[] colors;
+
+        /// <summary>System ID.   </summary>
+        [Units("")]
+        [Description("System ID.")]
+        //[FieldOffset(32)]
+        public  byte target_system;
+
+        /// <summary>Component ID (Normally 134 for an LED Strip Controller).   </summary>
+        [Units("")]
+        [Description("Component ID (Normally 134 for an LED Strip Controller).")]
+        //[FieldOffset(33)]
+        public  byte target_component;
+
+        /// <summary>How to configure LEDs. LED_CONFIG_MODE  </summary>
+        [Units("")]
+        [Description("How to configure LEDs.")]
+        //[FieldOffset(34)]
+        public  /*LED_CONFIG_MODE*/byte mode;
+
+        /// <summary>Set LEDs starting from this index.   </summary>
+        [Units("")]
+        [Description("Set LEDs starting from this index.")]
+        //[FieldOffset(35)]
+        public  byte index;
+
+        /// <summary>The number of LEDs to set (up to 8).   </summary>
+        [Units("")]
+        [Description("The number of LEDs to set (up to 8).")]
+        //[FieldOffset(36)]
+        public  byte length;
+
+        /// <summary>Which strip to configure. UINT8_MAX for all strips.   </summary>
+        [Units("")]
+        [Description("Which strip to configure. UINT8_MAX for all strips.")]
+        //[FieldOffset(37)]
+        public  byte id;
+    };
+
+    
+    /// extensions_start 0
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=36)]
+    ///<summary> Current LED State. Can be emitted by LED Strip Controller. </summary>
+    public struct mavlink_led_strip_state_t
+    {
+        /// packet ordered constructor
+        public mavlink_led_strip_state_t(uint[] colors,byte length,byte index,byte id,byte following_flight_mode) 
+        {
+            this.colors = colors;
+            this.length = length;
+            this.index = index;
+            this.id = id;
+            this.following_flight_mode = following_flight_mode;
+            
+        }
+        
+        /// packet xml order
+        public static mavlink_led_strip_state_t PopulateXMLOrder(byte length,byte index,byte id,byte following_flight_mode,uint[] colors) 
+        {
+            var msg = new mavlink_led_strip_state_t();
+
+            msg.length = length;
+            msg.index = index;
+            msg.id = id;
+            msg.following_flight_mode = following_flight_mode;
+            msg.colors = colors;
+            
+            return msg;
+        }
+        
+
+        /// <summary>Array of 32-bit color values (0xWWRRGGBB).   </summary>
+        [Units("")]
+        [Description("Array of 32-bit color values (0xWWRRGGBB).")]
+        //[FieldOffset(0)]
+        [MarshalAs(UnmanagedType.ByValArray,SizeConst=8)]
+		public uint[] colors;
+
+        /// <summary>How many LEDs are being reported in this message.   </summary>
+        [Units("")]
+        [Description("How many LEDs are being reported in this message.")]
+        //[FieldOffset(32)]
+        public  byte length;
+
+        /// <summary>Index of first LED being reported.   </summary>
+        [Units("")]
+        [Description("Index of first LED being reported.")]
+        //[FieldOffset(33)]
+        public  byte index;
+
+        /// <summary>Which strip is being reported.   </summary>
+        [Units("")]
+        [Description("Which strip is being reported.")]
+        //[FieldOffset(34)]
+        public  byte id;
+
+        /// <summary>Are the LED colors changing according to the flight mode (1) or not (0).   </summary>
+        [Units("")]
+        [Description("Are the LED colors changing according to the flight mode (1) or not (0).")]
+        //[FieldOffset(35)]
+        public  byte following_flight_mode;
     };
 
 }

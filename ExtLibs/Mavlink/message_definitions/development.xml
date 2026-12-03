@@ -5,15 +5,6 @@
   <version>0</version>
   <dialect>0</dialect>
   <enums>
-    <enum name="RADIO_RC_CHANNELS_FLAGS" bitmask="true">
-      <description>RADIO_RC_CHANNELS flags (bitmask).</description>
-      <entry value="1" name="RADIO_RC_CHANNELS_FLAGS_FAILSAFE">
-        <description>Failsafe is active. The content of the RC channels data in the RADIO_RC_CHANNELS message is implementation dependent.</description>
-      </entry>
-      <entry value="2" name="RADIO_RC_CHANNELS_FLAGS_OUTDATED">
-        <description>Channel data may be out of date. This is set when the receiver is unable to validate incoming data from the transmitter and has therefore resent the last valid data it received.</description>
-      </entry>
-    </enum>
     <enum name="MAV_MODE_PROPERTY" bitmask="true">
       <description>Mode properties.
       </description>
@@ -34,7 +25,9 @@
     <!--  * the data payload of mavlink commands (as used in the COMMAND_INT and COMMAND_LONG messages) -->
     <!-- ALL the entries in the MAV_CMD enum have a maximum of 7 parameters -->
     <enum name="MAV_CMD">
-      <entry value="610" name="MAV_CMD_DO_SET_SYS_CMP_ID" hasLocation="false" isDestination="false">
+      <entry value="610" name="MAV_CMD_DO_SET_SYS_CMP_ID" command="true">
+        <wip since="2024-03"/>
+        <!-- This command is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
         <description>
           Set system and component id.
           This allows moving of a system and all its components to a new system id, or moving a particular component to a new system/component id.
@@ -43,54 +36,24 @@
         <param index="1" label="System ID" minValue="1" maxValue="255" increment="1">New system ID for target component(s). 0: ignore and reject command (broadcast system ID not allowed).</param>
         <param index="2" label="Component ID" minValue="0" maxValue="255" increment="1">New component ID for target component(s). 0: ignore (component IDs don't change).</param>
         <param index="3" label="Reboot">Reboot components after ID change. Any non-zero value triggers the reboot.</param>
-        <param index="4" reserved="true" default="NaN"/>
       </entry>
-      <entry value="611" name="MAV_CMD_DO_SET_GLOBAL_ORIGIN" hasLocation="true" isDestination="false">
-        <description>Sets the GNSS coordinates of the vehicle local origin (0,0,0) position.
-          Vehicle should emit GPS_GLOBAL_ORIGIN irrespective of whether the origin is changed.
-          This enables transform between the local coordinate frame and the global (GNSS) coordinate frame, which may be necessary when (for example) indoor and outdoor settings are connected and the MAV should move from in- to outdoor.
-          This command supersedes SET_GPS_GLOBAL_ORIGIN.
-          Should be sent in a COMMAND_INT (Expected frame is MAV_FRAME_GLOBAL, and this should be assumed when sent in COMMAND_LONG).
-        </description>
-        <param index="1">Empty</param>
-        <param index="2">Empty</param>
-        <param index="3">Empty</param>
-        <param index="4">Empty</param>
-        <param index="5" label="Latitude">Latitude</param>
-        <param index="6" label="Longitude">Longitude</param>
-        <param index="7" label="Altitude" units="m">Altitude</param>
-      </entry>
-      <entry value="2020" name="MAV_CMD_CAMERA_START_MTI" hasLocation="false" isDestination="false">
-        <wip/>
-        <!-- This message is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
+      <entry value="2020" name="MAV_CMD_CAMERA_START_MTI" command="true">
+        <wip since="2025-08"/>
+        <!-- This command is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
         <description>Enable Moving Target Indicators (MTI) on streamed video.
           Support for feature can be checked with CAMERA_CAP_FLAGS_HAS_MTI, and disabled with MAV_CMD_CAMERA_STOP_MTI.</description>
         <param index="1" label="Target Camera ID" minValue="0" maxValue="255" increment="1">Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission.</param>
       </entry>
-      <entry value="2021" name="MAV_CMD_CAMERA_STOP_MTI" hasLocation="false" isDestination="false">
-        <wip/>
-        <!-- This message is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
+      <entry value="2021" name="MAV_CMD_CAMERA_STOP_MTI" command="true">
+        <wip since="2025-08"/>
+        <!-- This command is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
         <description>Disable Moving Target Indicators (MTI) on streamed video.</description>
         <param index="1" label="Target Camera ID" minValue="0" maxValue="255" increment="1">Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission.</param>
       </entry>
-      <entry value="5005" name="MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION" hasLocation="false" isDestination="false">
-        <wip/>
-        <!-- This message is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
-        <description>Circular fence area centered on home. The vehicle must stay inside this area. If home is moved, the fence moves.</description>
-        <param index="1" label="Radius" units="m">Radius.</param>
-        <param index="2" label="Inclusion Group" minValue="0" increment="1">Vehicle must be inside ALL inclusion zones in a single group, vehicle must be inside at least one group. Ignored when sent as a command.</param>
-      </entry>
-      <entry value="43004" name="MAV_CMD_EXTERNAL_WIND_ESTIMATE" hasLocation="false" isDestination="false">
-        <description>Set an external estimate of wind direction and speed.
-          This might be used to provide an initial wind estimate to the estimator (EKF) in the case where the vehicle is wind dead-reckoning, extending the time when operating without GPS before before position drift builds to an unsafe level. For this use case the command might reasonably be sent every few minutes when operating at altitude, and the value is cleared if the estimator resets itself.
-        </description>
-        <param index="1" label="Wind speed" units="m/s" minValue="0">Horizontal wind speed.</param>
-        <param index="2" label="Wind speed accuracy" units="m/s">Estimated 1 sigma accuracy of wind speed. Set to NaN if unknown.</param>
-        <param index="3" label="Direction" units="deg" minValue="0" maxValue="360">Azimuth (relative to true north) from where the wind is blowing.</param>
-        <param index="4" label="Direction accuracy" units="deg">Estimated 1 sigma accuracy of wind direction. Set to NaN if unknown.</param>
-      </entry>
     </enum>
     <enum name="GPS_SYSTEM_ERROR_FLAGS" bitmask="true">
+      <wip since="2024-06"/>
+      <!-- This enum is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Flags indicating errors in a GPS receiver.</description>
       <entry value="1" name="GPS_SYSTEM_ERROR_INCOMING_CORRECTIONS">
         <description>There are problems with incoming correction streams.</description>
@@ -115,6 +78,8 @@
       </entry>
     </enum>
     <enum name="GPS_AUTHENTICATION_STATE">
+      <wip since="2024-06"/>
+      <!-- This enum is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Signal authentication state in a GPS receiver.</description>
       <entry value="0" name="GPS_AUTHENTICATION_STATE_UNKNOWN">
         <description>The GPS receiver does not provide GPS signal authentication info.</description>
@@ -133,6 +98,8 @@
       </entry>
     </enum>
     <enum name="GPS_JAMMING_STATE">
+      <wip since="2024-06"/>
+      <!-- This enum is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Signal jamming state in a GPS receiver.</description>
       <entry value="0" name="GPS_JAMMING_STATE_UNKNOWN">
         <description>The GPS receiver does not provide GPS signal jamming info.</description>
@@ -148,6 +115,8 @@
       </entry>
     </enum>
     <enum name="GPS_SPOOFING_STATE">
+      <wip since="2024-06"/>
+      <!-- This enum is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Signal spoofing state in a GPS receiver.</description>
       <entry value="0" name="GPS_SPOOFING_STATE_UNKNOWN">
         <description>The GPS receiver does not provide GPS signal spoofing info.</description>
@@ -163,6 +132,8 @@
       </entry>
     </enum>
     <enum name="GPS_RAIM_STATE">
+      <wip since="2024-06"/>
+      <!-- This enum is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>State of RAIM processing.</description>
       <entry value="0" name="GPS_RAIM_STATE_UNKNOWN">
         <description>RAIM capability is unknown.</description>
@@ -178,6 +149,8 @@
       </entry>
     </enum>
     <enum name="RANGING_BEACON_ALT_TYPE">
+      <wip since="2026-03"/>
+      <!-- This enum is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Altitude reference for RANGING_BEACON alt field.</description>
       <entry value="0" name="RANGING_BEACON_ALT_TYPE_WGS84">
         <description>Altitude above WGS84 ellipsoid.</description>
@@ -187,6 +160,8 @@
       </entry>
     </enum>
     <enum name="RANGING_BEACON_STATUS_FLAG" bitmask="true">
+      <wip since="2026-03"/>
+      <!-- This enum is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Status flags for a RANGING_BEACON.</description>
       <entry value="1" name="RANGING_BEACON_STATUS_FLAG_STATION_SIGNAL_POOR">
         <description>Station signal is poor. This might indicate channel fading, interference, or other signal quality issues.</description>
@@ -207,30 +182,6 @@
       </description>
       <field type="uint8_t" name="mission_type" enum="MAV_MISSION_TYPE">Mission type.</field>
       <field type="uint32_t" name="checksum">CRC32 checksum of current plan for specified type.</field>
-    </message>
-    <message id="420" name="RADIO_RC_CHANNELS">
-      <description>RC channel outputs from a MAVLink RC receiver for input to a flight controller or other components (allows an RC receiver to connect via MAVLink instead of some other protocol such as PPM-Sum or S.BUS).
-        Note that this is not intended to be an over-the-air format, and does not replace RC_CHANNELS and similar messages reported by the flight controller.
-        The target_system field should normally be set to the system id of the system to control, typically the flight controller.
-        The target_component field can normally be set to 0, so that all components of the system can receive the message.
-        The channels array field can publish up to 32 channels; the number of channel items used in the array is specified in the count field.
-        The time_last_update_ms field contains the timestamp of the last received valid channels data in the receiver's time domain.
-        The count field indicates the first index of the channel array that is not used for channel data (this and later indexes are zero-filled).
-        The RADIO_RC_CHANNELS_FLAGS_OUTDATED flag is set by the receiver if the channels data is not up-to-date (for example, if new data from the transmitter could not be validated so the last valid data is resent).
-        The RADIO_RC_CHANNELS_FLAGS_FAILSAFE failsafe flag is set by the receiver if the receiver's failsafe condition is met (implementation dependent, e.g., connection to the RC radio is lost).
-        In this case time_last_update_ms still contains the timestamp of the last valid channels data, but the content of the channels data is not defined by the protocol (it is up to the implementation of the receiver).
-        For instance, the channels data could contain failsafe values configured in the receiver; the default is to carry the last valid data.
-        Note: The RC channels fields are extensions to ensure that they are located at the end of the serialized payload and subject to MAVLink's trailing-zero trimming.
-      </description>
-      <field type="uint8_t" name="target_system">System ID (ID of target system, normally flight controller).</field>
-      <field type="uint8_t" name="target_component">Component ID (normally 0 for broadcast).</field>
-      <field type="uint32_t" name="time_last_update_ms" units="ms">Time when the data in the channels field were last updated (time since boot in the receiver's time domain).</field>
-      <field type="uint16_t" name="flags" enum="RADIO_RC_CHANNELS_FLAGS">Radio RC channels status flags.</field>
-      <field type="uint8_t" name="count">Total number of RC channels being received. This can be larger than 32, indicating that more channels are available but not given in this message.</field>
-      <extensions/>
-      <field type="int16_t[32]" name="channels" minValue="-4096" maxValue="4096">RC channels.
-        Channel values are in centered 13 bit format. Range is -4096 to 4096, center is 0. Conversion to PWM is x * 5/32 + 1500.
-        Channels with indexes equal or above count should be set to 0, to benefit from MAVLink's trailing-zero trimming.</field>
     </message>
     <message id="435" name="AVAILABLE_MODES">
       <description>Get information about a particular flight modes.
@@ -256,13 +207,35 @@
       <field type="uint32_t" name="intended_custom_mode" invalid="0">The custom_mode of the mode that was last commanded by the user (for example, with MAV_CMD_DO_SET_STANDARD_MODE, MAV_CMD_DO_SET_MODE or via RC). This should usually be the same as custom_mode. It will be different if the vehicle is unable to enter the intended mode, or has left that mode due to a failsafe condition. 0 indicates the intended custom mode is unknown/not supplied</field>
     </message>
     <message id="437" name="AVAILABLE_MODES_MONITOR">
-      <description>A change to the sequence number indicates that the set of AVAILABLE_MODES has changed.
-        A receiver must re-request all available modes whenever the sequence number changes.
-        This is only emitted after the first change and should then be broadcast at low rate (nominally 0.3 Hz) and on change.
+      <description>A change to the sequence number indicates that the set of AVAILABLE_MODES has changed, and that the receiver should re-request all available modes.
+
+        The message is optional, and is only needed when the set of modes can change dynamically after boot.
+        It should be emitted whenever the set of modes change.
+        It should be streamed at low rate (nominally 0.3 Hz).
       </description>
       <field type="uint8_t" name="seq">Sequence number. The value iterates sequentially whenever AVAILABLE_MODES changes (e.g. support for a new mode is added/removed dynamically).</field>
     </message>
+    <message id="421" name="RC_CHANNELS_OVERRIDE_V2">
+      <wip since="2026-03"/>
+      <!-- This message is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
+      <description>
+        Highly bandwidth-efficient RC override message for professional networked operations (LTE, Zigbee, GCP).
+        Supersedes RC_CHANNELS_OVERRIDE by adding 32-channel support and a bitmask for multi-master conflict avoidance.
+        Uses centered-at-zero values and extension-field placement to maximize MAVLink 2 trailing-zero truncation.
+      </description>
+      <field type="uint8_t" name="target_system">System ID.</field>
+      <field type="uint8_t" name="target_component">Component ID.</field>
+      <field type="uint32_t" name="active_mask">Bitmap of included channels (bit 0 = CH1). 1: Valid/Override, 0: Ignore.</field>
+      <extensions/>
+      <field type="int16_t[32]" name="channels" minValue="-4096" maxValue="4096">
+        RC channels in centered 13-bit format. Range: -4096 to 4096, Center: 0.
+        Conversion to PWM: (x * 5/32) + 1500.
+        Unused channels must be set to 0 to enable MAVLink 2 trailing-zero trimming.
+      </field>
+    </message>
     <message id="441" name="GNSS_INTEGRITY">
+      <wip since="2024-06"/>
+      <!-- This message is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Information about key components of GNSS receivers, like signal authentication, interference and system errors.</description>
       <field type="uint8_t" name="id" instance="true">GNSS receiver id. Must match instance ids of other messages from same receiver.</field>
       <field type="uint32_t" name="system_errors" enum="GPS_SYSTEM_ERROR_FLAGS">Errors in the GPS system.</field>
@@ -278,7 +251,7 @@
       <field type="uint8_t" name="post_processing_quality" minValue="0" maxValue="10" invalid="UINT8_MAX">An abstract value representing the estimated PPK quality, or 255 if not available.</field>
     </message>
     <message id="513" name="RANGING_BEACON">
-      <wip/>
+      <wip since="2026-03"/>
       <!-- This message is work-in-progress and it can therefore change. It should NOT be used in stable production environments. -->
       <description>Range information from a radio beacon for trilateration-based positioning.
         This message is telemetry intended for consumption by an autopilot (MAVLink does not define the mechanism used to determine the range).
