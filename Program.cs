@@ -169,9 +169,15 @@ namespace MissionPlanner
             Thread = Thread.CurrentThread;
 
             System.Windows.Forms.Application.EnableVisualStyles();
-            // the netstandard build of log4net (used on .NET) does not read the app config file by itself
-            XmlConfigurator.Configure(LogManager.GetRepository(Assembly.GetCallingAssembly()),
-                new FileInfo(Assembly.GetEntryAssembly().Location + ".config"));
+            // the netstandard build of log4net (used on .NET) does not read the app config file by itself.
+            // On Android Program.Main runs on a thread the Xamarin host starts, so there is no entry
+            // assembly; configure from the repository as before there
+            var entryAssembly = Assembly.GetEntryAssembly();
+            if (!string.IsNullOrEmpty(entryAssembly?.Location))
+                XmlConfigurator.Configure(LogManager.GetRepository(Assembly.GetCallingAssembly()),
+                    new FileInfo(entryAssembly.Location + ".config"));
+            else
+                XmlConfigurator.Configure(LogManager.GetRepository(Assembly.GetCallingAssembly()));
             if (Environment.OSVersion.Platform == PlatformID.Unix)
             {
                 var repository = LogManager.GetRepository() as Hierarchy;
