@@ -6847,7 +6847,7 @@ Mission Planner waits for 2 valid heartbeat packets before connecting
                             MAVlist[sysid, compid].cs.firmware = Firmwares.ArduPlane;
                             break;
 
-                        case MAV_TYPE n when (n >= MAV_TYPE.VTOL_DUOROTOR && n <= MAV_TYPE.VTOL_RESERVED5):
+                        case MAV_TYPE n when (n >= MAV_TYPE.VTOL_TAILSITTER_DUOROTOR && n <= MAV_TYPE.VTOL_RESERVED5):
                             MAVlist[sysid, compid].cs.firmware = Firmwares.ArduPlane;
                             break;
 
