@@ -111,6 +111,77 @@ namespace MissionPlanner.Comms
 
         public bool DtrEnable { get; set; }
 
+        private Uri casterUri;
+
+        /// <summary>
+        /// Set the caster that <see cref="Open()"/> connects to, so it doesn't prompt for a URL.
+        /// The username and password are escaped here, so they can hold characters such as @ : / %
+        /// that the single-URL form can't carry.
+        /// </summary>
+        public void SetCaster(string host, int port, string mountpoint, string username, string password,
+            bool tls = false)
+        {
+            casterUri = BuildCasterUri(host, port, mountpoint, username, password, tls);
+        }
+
+        /// <summary>
+        /// Build the caster address from separate fields. Throws if the host, port or mount point is unusable.
+        /// </summary>
+        public static Uri BuildCasterUri(string host, int port, string mountpoint, string username,
+            string password, bool tls = false)
+        {
+            host = (host ?? "").Trim();
+            mountpoint = (mountpoint ?? "").Trim().Trim('/');
+
+            // an IPv6 address goes in brackets in a URL; take it with or without them
+            if (host.StartsWith("[", StringComparison.Ordinal) && host.EndsWith("]", StringComparison.Ordinal))
+                host = host.Substring(1, host.Length - 2).Trim();
+            var ipv6 = host.Contains(":");
+
+            if (host == "")
+                throw new ArgumentException("No caster host given");
+            if (port < 1 || port > 65535)
+                throw new ArgumentException("Caster port must be between 1 and 65535");
+            if (mountpoint == "")
+                throw new ArgumentException("No mount point given");
+
+            var url = new StringBuilder(tls ? "https://" : "http://");
+            if (!string.IsNullOrEmpty(username) || !string.IsNullOrEmpty(password))
+            {
+                url.Append(Uri.EscapeDataString(username ?? ""));
+                url.Append(':');
+                url.Append(Uri.EscapeDataString(password ?? ""));
+                url.Append('@');
+            }
+
+            url.Append(ipv6 ? "[" + host + "]" : host);
+            url.Append(':');
+            url.Append(port.ToString(CultureInfo.InvariantCulture));
+            url.Append('/');
+            url.Append(Uri.EscapeDataString(mountpoint));
+
+            // a host holding characters such as / ? # @ would be read as part of the address, not the host
+            Uri uri;
+            if (!Uri.TryCreate(url.ToString(), UriKind.Absolute, out uri) || uri.Port != port ||
+                !IsSameHost(uri, host, ipv6))
+                throw new ArgumentException("Caster host isn't a valid host name or IP address: " + host);
+
+            return uri;
+        }
+
+        private static bool IsSameHost(Uri uri, string host, bool ipv6)
+        {
+            if (!ipv6)
+                return string.Equals(uri.Host, host, StringComparison.OrdinalIgnoreCase);
+
+            // Uri writes an IPv6 address in brackets and in its shortest form, so compare the addresses
+            IPAddress given, parsed;
+            return uri.HostNameType == UriHostNameType.IPv6 &&
+                   IPAddress.TryParse(host, out given) &&
+                   IPAddress.TryParse(uri.Host.Trim('[', ']'), out parsed) &&
+                   given.Equals(parsed);
+        }
+
         public void Open()
         {
             if (client.Client.Connected)
@@ -120,6 +191,13 @@ namespace MissionPlanner.Comms
             }
 
             log.Info("ntrip Open");
+
+            if (casterUri != null)
+            {
+                remoteUri = casterUri;
+                doConnect();
+                return;
+            }
 
             var url = OnSettings("NTRIP_url", "");
 

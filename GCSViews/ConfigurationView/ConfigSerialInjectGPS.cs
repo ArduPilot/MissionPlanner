@@ -366,7 +366,18 @@ namespace MissionPlanner.GCSViews.ConfigurationView
                     switch (CMB_serialport.Text)
                     {
                         case "NTRIP":
+                            var caster = NtripCasterForm.Choose(FindForm(), chk_sendgga.Checked,
+                                check_sendntripv1.Checked);
+                            if (caster == null)
+                                return;
+
+                            // each saved caster keeps its own GGA and NTRIP v1.0 settings
+                            chk_sendgga.Checked = caster.SendGGA;
+                            check_sendntripv1.Checked = caster.NtripV1;
+
                             comPort = new CommsNTRIP();
+                            ((CommsNTRIP) comPort).SetCaster(caster.Host, caster.Port, caster.MountPoint,
+                                caster.Username, caster.Password, caster.UseTls);
                             CMB_baudrate.SelectedIndex = 0;
                             if (chk_sendgga.Checked)
                             {
