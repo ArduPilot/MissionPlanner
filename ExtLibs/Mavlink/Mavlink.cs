@@ -1298,6 +1298,10 @@ public partial class MAVLink
         ///<summary> Circular fence area centered on home. The vehicle must stay inside this area. If home is moved, the fence moves. |Radius.| Vehicle must be inside ALL inclusion zones in a single group, vehicle must be inside at least one group.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
         [Description("Circular fence area centered on home. The vehicle must stay inside this area. If home is moved, the fence moves.")]
         FENCE_HOME_CIRCLE_INCLUSION=5005, 
+        ///<summary> Breach action for the next fence area in a geofence definition.           This item applies only to the fence area immediately after it: a polygon (all of its vertices, e.g. MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION) or a circle (e.g. MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION, MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION).           Fence areas without a preceding MAV_CMD_NAV_SET_FENCE_ACTION use the action configured on the vehicle.           The actions are tried in order: if the vehicle cannot start an action when the area is breached (for example RTL without a home position), it tries the next one.           MAV_FENCE_ACTION_DEFAULT (or NaN) ends the list; any later actions must also be MAV_FENCE_ACTION_DEFAULT.           The actions of a fence area are taken when that area becomes breached. If several areas become breached at the same time (for example where they overlap), which area's actions are taken is undefined.           A flight stack must reject a geofence definition containing an action it does not support (MAV_MISSION_INVALID_PARAM1 to MAV_MISSION_INVALID_PARAM3), or in which this item is not immediately followed by a polygon or circle fence area (MAV_MISSION_ERROR).           Flight stacks that do not support this item reject the geofence definition with MAV_MISSION_UNSUPPORTED.          |Action on breach. MAV_FENCE_ACTION_DEFAULT: the action configured on the vehicle.| Action if the Action cannot be taken. MAV_FENCE_ACTION_DEFAULT: the flight stack's own fallback behaviour.| Action if the Fallback Action cannot be taken either. MAV_FENCE_ACTION_DEFAULT: the flight stack's own fallback behaviour.| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)| Reserved (default:0)|  </summary>
+        [Description("Breach action for the next fence area in a geofence definition.           This item applies only to the fence area immediately after it: a polygon (all of its vertices, e.g. MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION) or a circle (e.g. MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION, MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION).           Fence areas without a preceding MAV_CMD_NAV_SET_FENCE_ACTION use the action configured on the vehicle.           The actions are tried in order: if the vehicle cannot start an action when the area is breached (for example RTL without a home position), it tries the next one.           MAV_FENCE_ACTION_DEFAULT (or NaN) ends the list; any later actions must also be MAV_FENCE_ACTION_DEFAULT.           The actions of a fence area are taken when that area becomes breached. If several areas become breached at the same time (for example where they overlap), which area's actions are taken is undefined.           A flight stack must reject a geofence definition containing an action it does not support (MAV_MISSION_INVALID_PARAM1 to MAV_MISSION_INVALID_PARAM3), or in which this item is not immediately followed by a polygon or circle fence area (MAV_MISSION_ERROR).           Flight stacks that do not support this item reject the geofence definition with MAV_MISSION_UNSUPPORTED.         ")]
+        [Obsolete]
+        SET_FENCE_ACTION=5006, 
         ///<summary> Rally point. You can have multiple rally points defined.          |Reserved| Reserved| Reserved| Reserved| Latitude| Longitude| Altitude|  </summary>
         [Description("Rally point. You can have multiple rally points defined.         ")]
         [hasLocation()]
@@ -7095,6 +7099,42 @@ public partial class MAVLink
         ///<summary> If set, this mode should not be added to the list of selectable modes.           The mode might still be selected by the FC directly (for example as part of a failsafe).          | </summary>
         [Description("If set, this mode should not be added to the list of selectable modes.           The mode might still be selected by the FC directly (for example as part of a failsafe).         ")]
         NOT_USER_SELECTABLE=2, 
+        
+    };
+    
+    ///<summary> Action taken when a fence area is breached, used in MAV_CMD_NAV_SET_FENCE_ACTION.         MAV_FENCE_ACTION_DEFAULT and MAV_FENCE_ACTION_CONTINGENCY stand for an action configured on the vehicle.        </summary>
+    public enum MAV_FENCE_ACTION: int /*default*/
+    {
+        ///<summary> The action configured on the vehicle for a fence breach (as a fallback action: the flight stack's own fallback behaviour). | </summary>
+        [Description("The action configured on the vehicle for a fence breach (as a fallback action: the flight stack's own fallback behaviour).")]
+        DEFAULT=0, 
+        ///<summary> Report the breach to the GCS only; the vehicle carries on. | </summary>
+        [Description("Report the breach to the GCS only; the vehicle carries on.")]
+        REPORT=1, 
+        ///<summary> Hold position, in the way appropriate to the vehicle (e.g. hover, loiter, stop). | </summary>
+        [Description("Hold position, in the way appropriate to the vehicle (e.g. hover, loiter, stop).")]
+        HOLD=2, 
+        ///<summary> Go to the fence return point (MAV_CMD_NAV_FENCE_RETURN_POINT) and hold there. | </summary>
+        [Description("Go to the fence return point (MAV_CMD_NAV_FENCE_RETURN_POINT) and hold there.")]
+        GOTO_RETURN_POINT=3, 
+        ///<summary> Return to launch along the path travelled. | </summary>
+        [Description("Return to launch along the path travelled.")]
+        SMART_RTL=4, 
+        ///<summary> Return to launch (MAV_CMD_NAV_RETURN_TO_LAUNCH). | </summary>
+        [Description("Return to launch (MAV_CMD_NAV_RETURN_TO_LAUNCH).")]
+        RTL=5, 
+        ///<summary> Land at the current location. | </summary>
+        [Description("Land at the current location.")]
+        LAND=6, 
+        ///<summary> Descend and land without using a position estimate (e.g. level attitude at a fixed descent rate). | </summary>
+        [Description("Descend and land without using a position estimate (e.g. level attitude at a fixed descent rate).")]
+        DESCEND=7, 
+        ///<summary> Flight termination (MAV_CMD_DO_FLIGHTTERMINATION). | </summary>
+        [Description("Flight termination (MAV_CMD_DO_FLIGHTTERMINATION).")]
+        TERMINATE=8, 
+        ///<summary> The action configured on the vehicle for a contingency fence breach. | </summary>
+        [Description("The action configured on the vehicle for a contingency fence breach.")]
+        CONTINGENCY=9, 
         
     };
     

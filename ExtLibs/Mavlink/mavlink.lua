@@ -537,6 +537,7 @@ local enumEntryName = {
         [5003] = "MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION",
         [5004] = "MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION",
         [5005] = "MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION",
+        [5006] = "MAV_CMD_NAV_SET_FENCE_ACTION",
         [5100] = "MAV_CMD_NAV_RALLY_POINT",
         [5200] = "MAV_CMD_UAVCAN_GET_NODE_INFO",
         [5300] = "MAV_CMD_DO_SET_SAFETY_SWITCH_STATE",
@@ -2449,6 +2450,18 @@ local enumEntryName = {
         [1] = "MAV_MODE_PROPERTY_ADVANCED",
         [2] = "MAV_MODE_PROPERTY_NOT_USER_SELECTABLE",
     },
+    ["MAV_FENCE_ACTION"] = {
+        [0] = "MAV_FENCE_ACTION_DEFAULT",
+        [1] = "MAV_FENCE_ACTION_REPORT",
+        [2] = "MAV_FENCE_ACTION_HOLD",
+        [3] = "MAV_FENCE_ACTION_GOTO_RETURN_POINT",
+        [4] = "MAV_FENCE_ACTION_SMART_RTL",
+        [5] = "MAV_FENCE_ACTION_RTL",
+        [6] = "MAV_FENCE_ACTION_LAND",
+        [7] = "MAV_FENCE_ACTION_DESCEND",
+        [8] = "MAV_FENCE_ACTION_TERMINATE",
+        [9] = "MAV_FENCE_ACTION_CONTINGENCY",
+    },
     ["GPS_SYSTEM_ERROR_FLAGS"] = {
         [1] = "GPS_SYSTEM_ERROR_INCOMING_CORRECTIONS",
         [2] = "GPS_SYSTEM_ERROR_CONFIGURATION",
@@ -3705,6 +3718,10 @@ f.cmd_MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION_param6 = ProtoField.new("param6: Longit
 
 f.cmd_MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION_param1 = ProtoField.new("param1: Radius (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION_param1", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION_param2 = ProtoField.new("param2: Inclusion Group (float)", "mavlink_proto.cmd_MAV_CMD_NAV_FENCE_HOME_CIRCLE_INCLUSION_param2", ftypes.FLOAT, nil)
+
+f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param1 = ProtoField.new("param1: Action (MAV_FENCE_ACTION)", "mavlink_proto.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param1", ftypes.UINT32, enumEntryName.MAV_FENCE_ACTION)
+f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param2 = ProtoField.new("param2: Fallback Action (MAV_FENCE_ACTION)", "mavlink_proto.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param2", ftypes.UINT32, enumEntryName.MAV_FENCE_ACTION)
+f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param3 = ProtoField.new("param3: Second Fallback Action (MAV_FENCE_ACTION)", "mavlink_proto.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param3", ftypes.UINT32, enumEntryName.MAV_FENCE_ACTION)
 
 f.cmd_MAV_CMD_NAV_RALLY_POINT_param5 = ProtoField.new("param5: Latitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_RALLY_POINT_param5", ftypes.FLOAT, nil)
 f.cmd_MAV_CMD_NAV_RALLY_POINT_param6 = ProtoField.new("param6: Longitude (float)", "mavlink_proto.cmd_MAV_CMD_NAV_RALLY_POINT_param6", ftypes.FLOAT, nil)
@@ -30528,6 +30545,56 @@ function payload_fns.payload_75_cmd5005(buffer, tree, msgid, offset, limit, pinf
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_INT_z, tvbrange, value)
 end
+-- dissect payload of message type COMMAND_INT with command MAV_CMD_NAV_SET_FENCE_ACTION
+function payload_fns.payload_75_cmd5006(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 35 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 35)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 30, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_target_system, tvbrange, value)
+    tvbrange = padded(offset + 31, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_target_component, tvbrange, value)
+    tvbrange = padded(offset + 32, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_frame, tvbrange, value)
+    tvbrange = padded(offset + 28, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_command, tvbrange, value)
+    tvbrange = padded(offset + 33, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_current, tvbrange, value)
+    tvbrange = padded(offset + 34, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_INT_autocontinue, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param1, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param2, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param3, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_INT_param4, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.COMMAND_INT_x, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_int()
+    subtree = tree:add_le(f.COMMAND_INT_y, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_INT_z, tvbrange, value)
+end
 -- dissect payload of message type COMMAND_INT with command MAV_CMD_NAV_RALLY_POINT
 function payload_fns.payload_75_cmd5100(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
@@ -40579,6 +40646,50 @@ function payload_fns.payload_76_cmd5005(buffer, tree, msgid, offset, limit, pinf
     tvbrange = padded(offset + 8, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param3, tvbrange, value)
+    tvbrange = padded(offset + 12, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param4, tvbrange, value)
+    tvbrange = padded(offset + 16, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param5, tvbrange, value)
+    tvbrange = padded(offset + 20, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param6, tvbrange, value)
+    tvbrange = padded(offset + 24, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.COMMAND_LONG_param7, tvbrange, value)
+end
+-- dissect payload of message type COMMAND_LONG with command MAV_CMD_NAV_SET_FENCE_ACTION
+function payload_fns.payload_76_cmd5006(buffer, tree, msgid, offset, limit, pinfo)
+    local padded, field_offset, value, subtree, tvbrange
+    if (offset + 33 > limit) then
+        padded = buffer(0, limit):bytes()
+        padded:set_size(offset + 33)
+        padded = padded:tvb("Untruncated payload")
+    else
+        padded = buffer
+    end
+    tvbrange = padded(offset + 30, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_target_system, tvbrange, value)
+    tvbrange = padded(offset + 31, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_target_component, tvbrange, value)
+    tvbrange = padded(offset + 28, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_command, tvbrange, value)
+    tvbrange = padded(offset + 32, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.COMMAND_LONG_confirmation, tvbrange, value)
+    tvbrange = padded(offset + 0, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param1, tvbrange, value)
+    tvbrange = padded(offset + 4, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param2, tvbrange, value)
+    tvbrange = padded(offset + 8, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.cmd_MAV_CMD_NAV_SET_FENCE_ACTION_param3, tvbrange, value)
     tvbrange = padded(offset + 12, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.COMMAND_LONG_param4, tvbrange, value)
