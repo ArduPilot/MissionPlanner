@@ -33,6 +33,7 @@ namespace MissionPlanner.Controls
         // guarded by locker: the worker is inside DoWork / a forced cancel closed the dialog without it
         private bool inDoWork;
         private bool abandoned;
+        private Thread worker;
 
 
         // This is the event that will be raised on the BG thread
@@ -48,11 +49,14 @@ namespace MissionPlanner.Controls
         }
 
         /// <summary>
-        /// Called at setup - will kick off the background process on a thread pool thread
+        /// Called at setup - will kick off the background process on a background thread
         /// </summary>
         public void RunBackgroundOperationAsync()
         {
-            ThreadPool.QueueUserWorkItem(RunBackgroundOperation);
+            // not a pool thread: a forced cancel interrupts it, and an interrupt still pending when the
+            // work ends must end with this thread instead of firing in the next pool work item
+            worker = new Thread(RunBackgroundOperation) { IsBackground = true };
+            worker.Start();
 
             var t = Type.GetType("Mono.Runtime");
             if ((t != null))
@@ -62,6 +66,19 @@ namespace MissionPlanner.Controls
         }
 
         private void RunBackgroundOperation(object o)
+        {
+            try
+            {
+                RunBackgroundOperationCore();
+            }
+            catch (ThreadInterruptedException)
+            {
+                // the forced-cancel interrupt arrived after DoWork returned; the dialog is closed
+                Running = false;
+            }
+        }
+
+        private void RunBackgroundOperationCore()
         {
             Running = true;
             log.Info("RunBackgroundOperation");
@@ -369,12 +386,15 @@ namespace MissionPlanner.Controls
                         abandoned = true;
                 }
 
-                // a thread cannot be aborted on .NET, so close now and let the worker finish on its own
+                // a thread cannot be aborted on .NET: close now and let the worker finish on its own. The
+                // interrupt only wakes it from a wait (Sleep, Join, Task.Result); the callers' CancelRequested
+                // checks are what keep a cancelled run from changing anything.
                 if (close)
                 {
                     log.Info("Forced cancel, closing without waiting for the worker");
                     timer1.Stop();
                     this.Close();
+                    worker?.Interrupt();
                 }
             }
         }

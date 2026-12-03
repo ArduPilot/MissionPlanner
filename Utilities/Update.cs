@@ -568,16 +568,25 @@ namespace MissionPlanner.Utilities
 
                 log.InfoFormat("unzip {0}", file);
 
-                using (var fo = File.Open(path + ".new", FileMode.Create))
+                using (var fo = File.Open(path + ".new.part", FileMode.Create))
                 {
                     entry.Open().CopyTo(fo, 1024 * 1024);
                     fo.Flush(true);
                     fo.Dispose();
                 }
+                MoveCompleteDownload(path);
 
                 zip.Dispose();
                 ds.Dispose();
             }
+        }
+
+        // Program and the updater apply every *.new file as it is, so a download cut short (a cancelled
+        // update) is written as *.new.part and only renamed once complete
+        static void MoveCompleteDownload(string path)
+        {
+            File.Delete(path + ".new");
+            File.Move(path + ".new.part", path + ".new");
         }
 
         static void GetNewFile(IProgressReporterDialogue frmProgressReporter, string baseurl, string subdir,
@@ -624,7 +633,7 @@ namespace MissionPlanner.Utilities
                         byte[] buf1 = new byte[4096];
 
                         // if the file doesnt exist. just save it inplace
-                        string fn = path + ".new";
+                        string fn = path + ".new.part";
 
                         using (FileStream fs = new FileStream(fn, FileMode.Create))
                         {
@@ -666,6 +675,7 @@ namespace MissionPlanner.Utilities
                             fs.Flush(true);
                             fs.Dispose();
                         }
+                        MoveCompleteDownload(path);
                     }
                 }
                 catch (Exception ex)
