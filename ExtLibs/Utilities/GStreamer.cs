@@ -1286,7 +1286,10 @@ namespace MissionPlanner.Utilities
                     var msg = NativeMethods.gst_bus_timed_pop_filtered(bus, GST_SECOND / 10,
                         (int)(GstMessageType.GST_MESSAGE_ERROR | GstMessageType.GST_MESSAGE_EOS));
                     if (msg != IntPtr.Zero)
+                    {
+                        NativeMethods.gst_mini_object_unref(msg);
                         break;
+                    }
                 }
 
                 threadShouldRun = false;
@@ -1296,7 +1299,10 @@ namespace MissionPlanner.Utilities
                 var msg = NativeMethods.gst_bus_timed_pop_filtered(bus, 0,
                      (int)(GstMessageType.GST_MESSAGE_ERROR | GstMessageType.GST_MESSAGE_EOS));
                 if (msg != IntPtr.Zero)
+                {
+                    NativeMethods.gst_mini_object_unref(msg);
                     threadShouldRun = false;
+                }
             }
 
             log.Info("start frame loop gst_app_sink_is_eos");

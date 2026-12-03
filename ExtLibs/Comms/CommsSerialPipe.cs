@@ -111,8 +111,18 @@ namespace MissionPlanner.Comms
                         uint read = 0;
 
                         // the timeouts make this return straight away, with nothing read when idle
-                        if (!ReadFile(safeFileHandle, buffer, (uint) buffer.Length, out read, IntPtr.Zero) ||
-                            read == 0)
+                        bool ok;
+                        try
+                        {
+                            ok = ReadFile(safeFileHandle, buffer, (uint) buffer.Length, out read, IntPtr.Zero);
+                        }
+                        catch (ObjectDisposedException)
+                        {
+                            // Close() disposed the handle after the IsOpen check above
+                            break;
+                        }
+
+                        if (!ok || read == 0)
                         {
                             Thread.Sleep(1);
                             continue;

@@ -228,20 +228,73 @@ namespace MissionPlanner.Controls
 
             if (InvokeRequired)
             {
-                try
+                // keep only the newest frame: if the UI falls behind, frames are dropped instead of queued
+                Bitmap replaced = null;
+                bool post;
+                lock (pendingLock)
                 {
-                    BeginInvoke(new Action(() => RenderFrame(frame)));
+                    if (hasPendingFrame)
+                        replaced = pendingFrame;
+                    pendingFrame = frame;
+                    hasPendingFrame = true;
+                    post = !renderPosted;
+                    renderPosted = true;
                 }
-                catch
+
+                replaced?.Dispose();
+
+                if (post)
                 {
-                    // the control is gone
-                    frame?.Dispose();
+                    try
+                    {
+                        BeginInvoke(new Action(RenderPendingFrame));
+                    }
+                    catch
+                    {
+                        // the control is gone
+                        DisposePendingFrame();
+                    }
                 }
 
                 return;
             }
 
             RenderFrame(frame);
+        }
+
+        private readonly object pendingLock = new object();
+        private Bitmap pendingFrame;
+        private bool hasPendingFrame;
+        private bool renderPosted;
+
+        private void RenderPendingFrame()
+        {
+            Bitmap frame;
+            lock (pendingLock)
+            {
+                renderPosted = false;
+                if (!hasPendingFrame)
+                    return;
+                frame = pendingFrame;
+                pendingFrame = null;
+                hasPendingFrame = false;
+            }
+
+            RenderFrame(frame);
+        }
+
+        private void DisposePendingFrame()
+        {
+            Bitmap frame;
+            lock (pendingLock)
+            {
+                frame = pendingFrame;
+                pendingFrame = null;
+                hasPendingFrame = false;
+                renderPosted = false;
+            }
+
+            frame?.Dispose();
         }
 
         /// <param name="frame">a bitmap this control now owns, or null for no video</param>
@@ -323,6 +376,8 @@ namespace MissionPlanner.Controls
             {
                 customSettingsForm?.Dispose();
                 Stop();
+                // a frame posted to the UI thread that will now never be rendered
+                DisposePendingFrame();
                 if (components != null)
                 {
                     components.Dispose();

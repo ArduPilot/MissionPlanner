@@ -267,6 +267,7 @@ namespace tlogThumbnailHandler
         }
 
         private string tmpfile = "";
+        private string createdfile = "";
 
         public long Initialize(IStream stream, int grfMode)
         {
@@ -276,8 +277,9 @@ namespace tlogThumbnailHandler
 
             stream = null;
 
-            // GetTempFileName creates the file it names
-            var createdfile = Path.GetTempFileName();
+            // GetTempFileName creates the file it names; it is kept until Dispose, as only while it exists
+            // is the name (and so the renamed copy below) reserved against other handlers
+            createdfile = Path.GetTempFileName();
             tmpfile = createdfile;
 
             if (data.Length > 20)
@@ -294,16 +296,6 @@ namespace tlogThumbnailHandler
                 {
                     tmpfile += ".tlog";
                 }
-            }
-
-            // the log goes into a renamed copy, so the file created above would be left behind for good
-            if (tmpfile != createdfile)
-            {
-                try
-                {
-                    File.Delete(createdfile);
-                }
-                catch { }
             }
 
             WriteLine("tlogThumbnailHandler GetThumbnail {0}", tmpfile);
@@ -345,8 +337,8 @@ namespace tlogThumbnailHandler
             // called from the finalizer as well: nothing in here may throw
             if (!string.IsNullOrEmpty(tmpfile))
             {
-                // the copy of the log and the map image generated next to it
-                foreach (var file in new[] {tmpfile, tmpfile + ".jpg"})
+                // the copy of the log, the map image generated next to it, and the file reserving the name
+                foreach (var file in new[] {tmpfile, tmpfile + ".jpg", createdfile})
                 {
                     try
                     {
@@ -357,6 +349,7 @@ namespace tlogThumbnailHandler
                 }
 
                 tmpfile = "";
+                createdfile = "";
             }
 
             try

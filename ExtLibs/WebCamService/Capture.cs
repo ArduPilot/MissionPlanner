@@ -40,6 +40,8 @@ namespace WebCamService
 
         /// <summary> Dimensions of the image, calculated once in constructor. </summary>
         private IntPtr m_handle = IntPtr.Zero;
+        // guards freeing m_handle against the frame callbacks copying into it from DirectShow's thread
+        private readonly object m_handleLock = new object();
         private int m_videoWidth;
         private int m_videoHeight;
         private int m_stride;
@@ -210,9 +212,12 @@ namespace WebCamService
             catch
             {
                 // clear it, the next call would otherwise free the same block again
-                var handle = m_handle;
-                m_handle = IntPtr.Zero;
-                Marshal.FreeCoTaskMem(handle);
+                lock (m_handleLock)
+                {
+                    var handle = m_handle;
+                    m_handle = IntPtr.Zero;
+                    Marshal.FreeCoTaskMem(handle);
+                }
                 throw;
             }
 	
@@ -527,6 +532,7 @@ namespace WebCamService
         /// <summary> sample callback, NOT USED. </summary>
         int ISampleGrabberCB.SampleCB( double SampleTime, IMediaSample pSample )
         {
+            lock (m_handleLock)
             if (!m_bGotOne && m_handle != IntPtr.Zero)
             {
                 // Set bGotOne to prevent further calls until we
@@ -560,6 +566,7 @@ namespace WebCamService
         /// <summary> buffer callback, COULD BE FROM FOREIGN THREAD. </summary>
         int ISampleGrabberCB.BufferCB( double SampleTime, IntPtr pBuffer, int BufferLen )
         {
+            lock (m_handleLock)
             if (!m_bGotOne && m_handle != IntPtr.Zero)
             {
                 // The buffer should be long enought
