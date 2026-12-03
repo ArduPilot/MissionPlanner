@@ -2,13 +2,11 @@
 using Microsoft.CodeAnalysis.CSharp;
 using MissionPlanner.Utilities;
 using System;
-using System.Collections;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Text.RegularExpressions;
 using Org.BouncyCastle.Crypto.Digests;
 
 namespace MissionPlanner
@@ -48,9 +46,24 @@ namespace MissionPlanner
 
                 if (File.Exists(Path.Combine(CachePath, md5hash + ".dll")) && File.Exists(Path.Combine(CachePath, md5hash + ".pdb")))
                 {
-                    // load the cached version
-                    return Assembly.Load(File.ReadAllBytes(Path.Combine(CachePath, md5hash + ".dll")),
-                        File.ReadAllBytes(Path.Combine(CachePath, md5hash + ".pdb")));
+                    // load the cached version; a damaged cache entry is removed and the plugin recompiled
+                    try
+                    {
+                        return Assembly.Load(File.ReadAllBytes(Path.Combine(CachePath, md5hash + ".dll")),
+                            File.ReadAllBytes(Path.Combine(CachePath, md5hash + ".pdb")));
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("CodeGenRoslyn " + Path.GetFileName(filepath) + ": cached build failed to load, recompiling: " + ex.Message);
+                        try
+                        {
+                            File.Delete(Path.Combine(CachePath, md5hash + ".dll"));
+                            File.Delete(Path.Combine(CachePath, md5hash + ".pdb"));
+                        }
+                        catch
+                        {
+                        }
+                    }
                 }
             }
             var syntaxTree =
