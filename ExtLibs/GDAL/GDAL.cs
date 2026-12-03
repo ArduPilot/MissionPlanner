@@ -21,32 +21,13 @@ namespace GDAL
 
         static List<GeoBitmap> _cache = new List<GeoBitmap>();
 
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        static extern IntPtr AddDllDirectory(string NewDirectory);
-
         static GDAL()
         {
             log.InfoFormat("GDAL static ctor");
-            try
-            {
-                string executingAssemblyFile = new Uri(Assembly.GetExecutingAssembly().GetName().CodeBase).LocalPath;
-                string executingDirectory = Path.GetDirectoryName(executingAssemblyFile);
-                string gdalPath = Path.Combine(executingDirectory, "gdal");
-                string nativePath = "";
-                if (Environment.Is64BitProcess)
-                    nativePath = Path.Combine(gdalPath, "x64");
-                else
-                    nativePath = Path.Combine(gdalPath, "x86");
-                
-                // not SetDllDirectory: child processes inherit that directory, and gst-plugin-scanner then
-                // loaded GDAL's libcurl / OpenSSL / VC++ runtime instead of GStreamer's and blacklisted plugins
-                AddDllDirectory(nativePath);
-            }
-            catch(Exception ex)
-            {
-                log.Error(ex);
-            }
 
+            // no SetDllDirectory here: child processes inherit it, and gst-plugin-scanner then loaded GDAL's
+            // libcurl / OpenSSL / VC++ runtime and blacklisted plugins. The GDAL 3 package's GdalConfiguration
+            // finds the native DLLs itself (SetDefaultDllDirectories + AddDllDirectory, PATH untouched).
             try
             {
                 GdalConfiguration.ConfigureGdal();

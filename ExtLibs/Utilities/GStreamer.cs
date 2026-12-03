@@ -32,7 +32,14 @@ namespace MissionPlanner.Utilities
             remove { _onNewImage -= value; }
         }
 
-        private bool threadShouldRun = true;
+        // one per Start: Stop can give up on a thread stuck in GStreamer, and that thread must not go on
+        // running when the next Start begins a new run
+        private sealed class RunState
+        {
+            public volatile bool ShouldRun = true;
+        }
+
+        private RunState _run = new RunState();
         private Thread _backgroundWorker;
 
 #pragma warning disable IDE1006 // Naming Styles
@@ -1336,9 +1343,10 @@ namespace MissionPlanner.Utilities
         public Thread Start(string stringpipeline)
         {
             Stop();
-            threadShouldRun = true;
-            _backgroundWorker = new Thread(ThreadStart) {IsBackground = true, Name = "gstreamer"};
-            _backgroundWorker.Start(stringpipeline);
+            var run = new RunState();
+            _run = run;
+            _backgroundWorker = new Thread(() => ThreadStart(stringpipeline, run)) {IsBackground = true, Name = "gstreamer"};
+            _backgroundWorker.Start();
 
             return _backgroundWorker;
         }
@@ -1385,32 +1393,31 @@ namespace MissionPlanner.Utilities
         }
 
         [HandleProcessCorruptedStateExceptions, SecurityCritical]
-        void ThreadStart(object datao)
+        void ThreadStart(string stringpipeline, RunState run)
         {
-            string stringpipeline = (string)datao;
-
             if (Init())
             {
                 var retryDelay = 1000;
-                while (threadShouldRun && RunPipeline(stringpipeline))
+                while (run.ShouldRun && RunPipeline(stringpipeline, run))
                 {
                     // the pipeline failed, e.g. the camera is not up yet or the link dropped: start it again
                     log.InfoFormat("GStreamer restart in {0} ms", retryDelay);
-                    for (int waited = 0; waited < retryDelay && threadShouldRun; waited += 100)
+                    for (int waited = 0; waited < retryDelay && run.ShouldRun; waited += 100)
                         Thread.Sleep(100);
                     retryDelay = Math.Min(retryDelay * 2, 5000);
                 }
             }
 
-            // cleanup
-            _onNewImage?.Invoke(null, null);
+            // cleanup; a thread that Stop gave up on must not blank the video of the run that replaced it
+            if (_run == run)
+                _onNewImage?.Invoke(null, null);
 
             log.Info("Gstreamer Exit");
         }
 
         // runs the pipeline until Stop, an error or the end of the stream; true = it failed and is worth a restart
         [HandleProcessCorruptedStateExceptions, SecurityCritical]
-        private bool RunPipeline(string stringpipeline)
+        private bool RunPipeline(string stringpipeline, RunState run)
         {
             log.InfoFormat("GStreamer parse {0}", stringpipeline);
             var pipeline = NativeMethods.gst_parse_launch(stringpipeline, out IntPtr error);
@@ -1455,7 +1462,7 @@ namespace MissionPlanner.Utilities
 
                 var firstFrame = true;
                 var frameErrors = 0;
-                while (threadShouldRun)
+                while (run.ShouldRun)
                 {
                     if (appsink != IntPtr.Zero)
                     {
@@ -1547,26 +1554,51 @@ namespace MissionPlanner.Utilities
 
             try
             {
-                // BGRA / BGRx rows can be padded: take the stride from the mapped size (GstMapInfo.size is
-                // only laid out right for 64 bit, where gsize is 8 bytes)
+                // BGRA / BGRx rows can be padded: then the mapped size is a whole number of longer rows
+                // (GstMapInfo.size is only laid out right for 64 bit, where gsize is 8 bytes)
                 var stride = 4 * width;
                 if (IntPtr.Size == 8)
                 {
-                    var rowbytes = (long)info.size / height;
-                    if (rowbytes < stride)
+                    var size = (long)info.size;
+                    if (size < (long)stride * height)
                         return;
-                    if (rowbytes % 4 == 0)
-                        stride = (int)rowbytes;
+                    if (size % height == 0 && size / height % 4 == 0)
+                        stride = (int)(size / height);
                 }
 
-                var image = new Bitmap(width, height, stride, SkiaSharp.SKColorType.Bgra8888, info.data);
-
-                _onNewImage?.Invoke(null, image);
+                _onNewImage?.Invoke(null, FrameToBitmap(info.data, width, height, stride));
             }
             finally
             {
                 NativeMethods.gst_buffer_unmap(buffer, out info);
             }
+        }
+
+        // Bitmap ignores the stride it is given and the OnNewImage handlers expect rows of 4 * width
+        // bytes, so padded rows are copied into a packed bitmap
+        public static Bitmap FrameToBitmap(IntPtr data, int width, int height, int stride)
+        {
+            var packed = 4 * width;
+            if (stride == packed)
+                return new Bitmap(width, height, packed, SkiaSharp.SKColorType.Bgra8888, data);
+
+            var image = new Bitmap(width, height, SkiaSharp.SKColorType.Bgra8888);
+            var bits = image.LockBits(Rectangle.Empty, null, SkiaSharp.SKColorType.Bgra8888);
+            try
+            {
+                var row = new byte[packed];
+                for (var y = 0; y < height; y++)
+                {
+                    Marshal.Copy(data + y * stride, row, 0, packed);
+                    Marshal.Copy(row, 0, bits.Scan0 + y * bits.Stride, packed);
+                }
+            }
+            finally
+            {
+                image.UnlockBits(bits);
+            }
+
+            return image;
         }
 
         ~GStreamer()
@@ -1786,11 +1818,17 @@ namespace MissionPlanner.Utilities
         public static string BundledPath { get; set; }
         public static bool Android { get; set; }
 
+        // Stop runs on the UI thread (menu, closing MP); a pipeline can block in set_state(NULL) much longer,
+        // e.g. rtspsrc against a camera that went away
+        private const int StopTimeout = 5000;
+
         public void Stop()
         {
-            threadShouldRun = false;
-            if (_backgroundWorker != null && _backgroundWorker != Thread.CurrentThread)
-                _backgroundWorker.Join();
+            _run.ShouldRun = false;
+            var worker = _backgroundWorker;
+            if (worker != null && worker != Thread.CurrentThread && !worker.Join(StopTimeout))
+                log.WarnFormat("GStreamer thread did not stop within {0} ms, left to end in the background",
+                    StopTimeout);
         }
 
         // version of the VC++ runtime in the system folder, null if there is none
