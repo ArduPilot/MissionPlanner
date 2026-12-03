@@ -40,6 +40,12 @@ namespace MissionPlanner.Utilities
         }
 
         private RunState _run = new RunState();
+
+        // padded frames are packed into this buffer. The OnNewImage handlers wrap the pixels without copying
+        // them, as they do with GStreamer's own (pooled) buffers, so it must outlive the frame: it is reused,
+        // and a smaller one is left allocated when the frame size grows, as it may still back the image shown
+        private IntPtr _packed;
+        private int _packedSize;
         private Thread _backgroundWorker;
 
 #pragma warning disable IDE1006 // Naming Styles
@@ -1566,7 +1572,22 @@ namespace MissionPlanner.Utilities
                         stride = (int)(size / height);
                 }
 
-                _onNewImage?.Invoke(null, FrameToBitmap(info.data, width, height, stride));
+                var data = info.data;
+                var packed = 4 * width;
+                if (stride != packed)
+                {
+                    // Bitmap ignores the stride it is given and the handlers expect rows of 4 * width bytes
+                    if (packed * height > _packedSize)
+                    {
+                        _packed = Marshal.AllocHGlobal(packed * height);
+                        _packedSize = packed * height;
+                    }
+
+                    PackRows(info.data, stride, _packed, width, height);
+                    data = _packed;
+                }
+
+                _onNewImage?.Invoke(null, new Bitmap(width, height, packed, SkiaSharp.SKColorType.Bgra8888, data));
             }
             finally
             {
@@ -1574,31 +1595,16 @@ namespace MissionPlanner.Utilities
             }
         }
 
-        // Bitmap ignores the stride it is given and the OnNewImage handlers expect rows of 4 * width
-        // bytes, so padded rows are copied into a packed bitmap
-        public static Bitmap FrameToBitmap(IntPtr data, int width, int height, int stride)
+        // copies BGRA rows of srcStride bytes into rows of 4 * width bytes
+        public static void PackRows(IntPtr src, int srcStride, IntPtr dst, int width, int height)
         {
             var packed = 4 * width;
-            if (stride == packed)
-                return new Bitmap(width, height, packed, SkiaSharp.SKColorType.Bgra8888, data);
-
-            var image = new Bitmap(width, height, SkiaSharp.SKColorType.Bgra8888);
-            var bits = image.LockBits(Rectangle.Empty, null, SkiaSharp.SKColorType.Bgra8888);
-            try
+            var row = new byte[packed];
+            for (var y = 0; y < height; y++)
             {
-                var row = new byte[packed];
-                for (var y = 0; y < height; y++)
-                {
-                    Marshal.Copy(data + y * stride, row, 0, packed);
-                    Marshal.Copy(row, 0, bits.Scan0 + y * bits.Stride, packed);
-                }
+                Marshal.Copy(src + y * srcStride, row, 0, packed);
+                Marshal.Copy(row, 0, dst + y * packed, packed);
             }
-            finally
-            {
-                image.UnlockBits(bits);
-            }
-
-            return image;
         }
 
         ~GStreamer()
