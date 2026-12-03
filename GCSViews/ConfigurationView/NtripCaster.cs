@@ -42,19 +42,16 @@ namespace MissionPlanner.GCSViews.ConfigurationView
         }
 
         /// <summary>
-        /// The single-URL form the old prompt took, and the NTRIP_url setting holds:
-        /// http://user:pass@host:port/mount, with the username and password as typed.
+        /// Saved casters are matched by name, ignoring case and surrounding spaces.
         /// </summary>
-        public string ToUrl()
+        public static bool SameName(string a, string b)
         {
-            var url = UseTls ? "https://" : "http://";
-            if (!string.IsNullOrEmpty(Username) || !string.IsNullOrEmpty(Password))
-                url += Username + ":" + Password + "@";
-            return url + Host + ":" + Port.ToString(CultureInfo.InvariantCulture) + "/" + MountPoint;
+            return string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.CurrentCultureIgnoreCase);
         }
 
         /// <summary>
         /// Read the single-URL form: [http:// | https:// | ntrip://][user[:pass]@]host[:port][/mount].
+        /// An IPv6 host is written in brackets when a port follows it: [2001:db8::1]:2101.
         /// Without a port it uses 2101, or the scheme's own port when a scheme is given (as the old
         /// prompt did). Returns null when there's no host in it.
         /// </summary>
@@ -111,18 +108,27 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             else
                 caster.Port = caster.UseTls ? DefaultTlsPort : 80;
 
-            var portSeparator = text.LastIndexOf(':');
-            if (portSeparator >= 0)
+            // an IPv6 address has colons of its own, so a port can only follow one that is in brackets
+            string portText = null;
+            var close = text.IndexOf(']');
+            if (text.StartsWith("[", StringComparison.Ordinal) && close > 0)
             {
-                int port;
-                if (int.TryParse(text.Substring(portSeparator + 1).Trim(), NumberStyles.None,
-                        CultureInfo.InvariantCulture, out port) && port >= 1 && port <= 65535)
-                {
-                    caster.Port = port;
-                    portGiven = true;
-                }
+                if (text.Length > close + 1 && text[close + 1] == ':')
+                    portText = text.Substring(close + 2);
+                text = text.Substring(1, close - 1);
+            }
+            else if (text.IndexOf(':') >= 0 && text.IndexOf(':') == text.LastIndexOf(':'))
+            {
+                portText = text.Substring(text.IndexOf(':') + 1);
+                text = text.Substring(0, text.IndexOf(':'));
+            }
 
-                text = text.Substring(0, portSeparator);
+            int port;
+            if (portText != null && int.TryParse(portText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture,
+                    out port) && port >= 1 && port <= 65535)
+            {
+                caster.Port = port;
+                portGiven = true;
             }
 
             caster.Host = text.Trim();
@@ -162,8 +168,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
                 var list = JsonConvert.DeserializeObject<List<NtripCaster>>(File.ReadAllText(file)) ??
                            new List<NtripCaster>();
 
-                return Sorted(list.Where(a => a != null && !string.IsNullOrWhiteSpace(a.Name) &&
-                                              !string.IsNullOrWhiteSpace(a.Host)));
+                return Sorted(KeepAll(list));
             }
             catch (Exception ex)
             {
@@ -182,6 +187,36 @@ namespace MissionPlanner.GCSViews.ConfigurationView
 
                 return new List<NtripCaster>();
             }
+        }
+
+        /// <summary>
+        /// Keep every entry of a hand-edited file, so the next save can't drop one: an entry without a
+        /// name gets one, and a repeated name gets a number, as casters are saved and replaced by name.
+        /// An entry without a host stays too, and is refused only if it is used to connect.
+        /// </summary>
+        private static List<NtripCaster> KeepAll(IEnumerable<NtripCaster> list)
+        {
+            var kept = new List<NtripCaster>();
+            foreach (var caster in list.Where(a => a != null))
+            {
+                caster.Host = (caster.Host ?? "").Trim();
+                caster.MountPoint = (caster.MountPoint ?? "").Trim();
+                caster.Username = caster.Username ?? "";
+                caster.Password = caster.Password ?? "";
+
+                var name = (caster.Name ?? "").Trim();
+                if (name == "")
+                    name = caster.Host != "" && caster.MountPoint != "" ? caster.DefaultName : "(unnamed)";
+
+                var unique = name;
+                for (var n = 2; kept.Any(a => NtripCaster.SameName(a.Name, unique)); n++)
+                    unique = name + " (" + n + ")";
+
+                caster.Name = unique;
+                kept.Add(caster);
+            }
+
+            return kept;
         }
 
         /// <summary>

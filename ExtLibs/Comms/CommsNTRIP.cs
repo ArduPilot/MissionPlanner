@@ -133,6 +133,11 @@ namespace MissionPlanner.Comms
             host = (host ?? "").Trim();
             mountpoint = (mountpoint ?? "").Trim().Trim('/');
 
+            // an IPv6 address goes in brackets in a URL; take it with or without them
+            if (host.StartsWith("[", StringComparison.Ordinal) && host.EndsWith("]", StringComparison.Ordinal))
+                host = host.Substring(1, host.Length - 2).Trim();
+            var ipv6 = host.Contains(":");
+
             if (host == "")
                 throw new ArgumentException("No caster host given");
             if (port < 1 || port > 65535)
@@ -149,7 +154,7 @@ namespace MissionPlanner.Comms
                 url.Append('@');
             }
 
-            url.Append(host);
+            url.Append(ipv6 ? "[" + host + "]" : host);
             url.Append(':');
             url.Append(port.ToString(CultureInfo.InvariantCulture));
             url.Append('/');
@@ -157,11 +162,24 @@ namespace MissionPlanner.Comms
 
             // a host holding characters such as / ? # @ would be read as part of the address, not the host
             Uri uri;
-            if (!Uri.TryCreate(url.ToString(), UriKind.Absolute, out uri) ||
-                !string.Equals(uri.Host, host, StringComparison.OrdinalIgnoreCase) || uri.Port != port)
+            if (!Uri.TryCreate(url.ToString(), UriKind.Absolute, out uri) || uri.Port != port ||
+                !IsSameHost(uri, host, ipv6))
                 throw new ArgumentException("Caster host isn't a valid host name or IP address: " + host);
 
             return uri;
+        }
+
+        private static bool IsSameHost(Uri uri, string host, bool ipv6)
+        {
+            if (!ipv6)
+                return string.Equals(uri.Host, host, StringComparison.OrdinalIgnoreCase);
+
+            // Uri writes an IPv6 address in brackets and in its shortest form, so compare the addresses
+            IPAddress given, parsed;
+            return uri.HostNameType == UriHostNameType.IPv6 &&
+                   IPAddress.TryParse(host, out given) &&
+                   IPAddress.TryParse(uri.Host.Trim('[', ']'), out parsed) &&
+                   given.Equals(parsed);
         }
 
         public void Open()

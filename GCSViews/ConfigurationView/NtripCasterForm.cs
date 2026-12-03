@@ -247,7 +247,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
 
         private static bool SameName(string a, string b)
         {
-            return string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.CurrentCultureIgnoreCase);
+            return NtripCaster.SameName(a, b);
         }
 
         private NtripCaster SelectedSaved()
@@ -417,9 +417,9 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             // connect even if saving failed; the error has been shown
             Store(caster);
 
+            // NTRIP_url is left to the old URL prompt: its parser can't carry every character a
+            // username or password may hold, so it is only read here, for the first open
             Settings.Instance[LastUsedSetting] = caster.Name;
-            // keep the old single-URL setting current too
-            Settings.Instance["NTRIP_url"] = caster.ToUrl();
 
             Caster = caster.Clone();
             DialogResult = DialogResult.OK;
