@@ -94,7 +94,9 @@ namespace MissionPlanner.Utilities
 
             string targetPorts = await ConfigureBaudAndDetectPort(receiverPort);
 
-            log.Info(targetPorts == DefaultPorts
+            bool fallback = string.Equals(targetPorts, DefaultPorts, StringComparison.OrdinalIgnoreCase);
+
+            log.Info(fallback
                 ? "Septentrio port not detected, falling back to the default ports"
                 : $"Detected Septentrio port: {targetPorts}");
 
@@ -103,17 +105,20 @@ namespace MissionPlanner.Utilities
             // On fallback the connected port is unknown, so RTCMv3 is appended on every default port
             string appendPorts = DefaultPorts;
 
-            if (targetPorts != DefaultPorts)
+            if (!fallback)
             {
                 // Plain RTCMv3 on the detected port, so leftover SBF/NMEA streams stop using the link
                 await SendAck(receiverPort, $"setDataInOut,{targetPorts},Auto,RTCMv3\n");
                 // The other default ports keep their streams and gain RTCMv3, e.g. a telemetry radio on COM2
                 string detected = targetPorts;
                 appendPorts = string.Join("+", Array.FindAll(DefaultPorts.Split('+'), port => !port.Equals(detected, StringComparison.OrdinalIgnoreCase)));
-                targetPorts = detected + "+" + appendPorts;
+                targetPorts = !string.IsNullOrEmpty(appendPorts) ? detected + "+" + appendPorts : detected;
             }
 
-            await SendAck(receiverPort, $"setDataInOut,{appendPorts},Auto,+RTCMv3\n");
+            if (!string.IsNullOrEmpty(appendPorts))
+            {
+                await SendAck(receiverPort, $"setDataInOut,{appendPorts},Auto,+RTCMv3\n");
+            }
             log.Info($"Septentrio RTCMv3 output enabled on: {targetPorts}");
 
             // Every port that now outputs RTCMv3, so SetEnabledRTCM configures the same set

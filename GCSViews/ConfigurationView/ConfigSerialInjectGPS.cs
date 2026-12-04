@@ -38,7 +38,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
 
         static nmea nmea = new nmea();
 
-        private string septentrioRtcmPorts = null;
+        private string septentrioRtcmPorts;
 
         static DroneCAN.DroneCAN can = new DroneCAN.DroneCAN();
         // background thread
