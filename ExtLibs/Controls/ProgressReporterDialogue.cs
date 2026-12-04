@@ -76,6 +76,14 @@ namespace MissionPlanner.Controls
                 // the forced-cancel interrupt arrived after DoWork returned; the dialog is closed
                 Running = false;
             }
+            catch (Exception ex) when ((ex is InvalidOperationException || ex is ObjectDisposedException) &&
+                                       (IsDisposed || !IsHandleCreated))
+            {
+                // the dialog was closed (Alt+F4, WM_CLOSE) while the worker was about to update or close it:
+                // on this thread the exception would end Mission Planner
+                log.Info("Dialog closed before the worker finished: " + ex.Message);
+                Running = false;
+            }
         }
 
         private void RunBackgroundOperationCore()
