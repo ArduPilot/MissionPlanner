@@ -50,20 +50,28 @@ namespace resedit
                     file);
                 try
                 {
-                    ResourceReader res = new ResourceReader(rgbxml);
+                    var res = new System.Resources.Extensions.DeserializingResourceReader(rgbxml);
                     IDictionaryEnumerator dict = res.GetEnumerator();
                     while (dict.MoveNext())
                     {
-                        if (dict.Value == null)
-                            continue;
-
-                        Console.WriteLine("   {0}: '{1}' (Type {2})",
-                            dict.Key, dict.Value, dict.Value.GetType().Name);
-
                         if (file.Contains("MissionPlanner.Strings.resources") ||
                             dict.Key.ToString().EndsWith(".ToolTip") || dict.Key.ToString().EndsWith(".Text") ||
                             dict.Key.ToString().EndsWith("HeaderText") || dict.Key.ToString().EndsWith("ToolTipText"))
                         {
+                            // only the texts: an image stored with BinaryFormatter cannot be read on .NET
+                            object value;
+                            try
+                            {
+                                value = dict.Value;
+                            }
+                            catch
+                            {
+                                continue;
+                            }
+
+                            if (value == null)
+                                continue;
+
                             dataGridView1.Rows.Add();
 
                             dataGridView1.Rows[dataGridView1.RowCount - 1].Cells[colFile.Index].Value =
@@ -71,9 +79,9 @@ namespace resedit
                             dataGridView1.Rows[dataGridView1.RowCount - 1].Cells[colInternal.Index].Value =
                                 dict.Key.ToString();
                             dataGridView1.Rows[dataGridView1.RowCount - 1].Cells[colEnglish.Index].Value =
-                                dict.Value.ToString();
+                                value.ToString();
                             dataGridView1.Rows[dataGridView1.RowCount - 1].Cells[colOtherLang.Index].Value =
-                                dict.Value.ToString();
+                                value.ToString();
                         }
                     }
                 }
@@ -340,7 +348,7 @@ namespace resedit
                     file);
                 try
                 {
-                    ResourceReader res = new ResourceReader(rgbxml);
+                    var res = new System.Resources.Extensions.DeserializingResourceReader(rgbxml);
                     IDictionaryEnumerator dict = res.GetEnumerator();
                     while (dict.MoveNext())
                     {
