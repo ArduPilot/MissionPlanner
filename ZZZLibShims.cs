@@ -168,6 +168,12 @@ public class FormsRender
         }
     }
 
+    static void DrawScaled(SKCanvas canvas, SKImage image, int x, int y)
+    {
+        canvas.DrawImage(image,
+            SKRect.Create(x, y, image.Width / Hwnd.PaintScale, image.Height / Hwnd.PaintScale), paint);
+    }
+
     static void DrawWindow(Hwnd hwnd, SKCanvas Canvas, bool forcerender, Dictionary<Hwnd, List<Hwnd>> children)
     {
         var x = 0;
@@ -204,10 +210,9 @@ public class FormsRender
                         if (hwnd.DrawNeeded || forcerender)
                         {
                             if (hwnd.hwndbmpNC != null)
-                                Canvas.DrawImage(hwnd.hwndbmpNC, 
-                                    new SKPoint(x - borders.left, y - borders.top), paint);
+                                DrawScaled(Canvas, hwnd.hwndbmpNC, x - borders.left, y - borders.top);
                             if (hwnd.hwndbmp != null)
-                                Canvas.DrawImage(hwnd.hwndbmp, x, y);
+                                DrawScaled(Canvas, hwnd.hwndbmp, x, y);
 
                             // we needed to draw this, so everything after this is forced to render
                             forcerender = true;
@@ -228,7 +233,7 @@ public class FormsRender
                         if (hwnd.DrawNeeded || forcerender)
                         {
                             if (hwnd.hwndbmp != null)
-                                Canvas.DrawImage(hwnd.hwndbmp, x, y);
+                                DrawScaled(Canvas, hwnd.hwndbmp, x, y);
 
                             // we needed to draw this, so everything after this is forced to render
                             forcerender = true;
