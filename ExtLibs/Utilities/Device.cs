@@ -117,7 +117,7 @@ namespace MissionPlanner.Utilities
                 DEVTYPE_IST8308 = 0x10,
                 DEVTYPE_RM3100 = 0x11,
                 DEVTYPE_RM3100_2 = 0x12, // unused, past mistake
-                DEVTYPE_MMC5883 = 0x13,
+                DEVTYPE_MMC5983 = 0x13,
                 DEVTYPE_AK09918 = 0x14,
                 DEVTYPE_AK09915 = 0x15,
                 DEVTYPE_QMC5883P = 0x16,
@@ -125,6 +125,7 @@ namespace MissionPlanner.Utilities
                 DEVTYPE_IIS2MDC = 0x18,
 				DEVTYPE_LIS2MDL = 0x19,
 				DEVTYPE_AF9838 = 0x1A,
+                DEVTYPE_AK09940A = 0x1B,
             }
 
             //https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_InertialSensor/AP_InertialSensor_Backend.h#L95
@@ -166,8 +167,13 @@ namespace MissionPlanner.Utilities
                 DEVTYPE_INS_ICM45686 = 0x3B,
                 DEVTYPE_INS_SCHA63T = 0x3C,
                 DEVTYPE_INS_IIM42653 = 0x3D,
-                DEVTYPE_INS_LSM6DSV = 0x3E,
+                DEVTYPE_INS_LSM6DSV16X = 0x3E,
                 DEVTYPE_INS_ASM330 = 0x3F,
+                DEVTYPE_INS_ADIS16607 = 0x40,
+                DEVTYPE_INS_ZEROONE_FPGA_SCH16T = 0x41,
+                DEVTYPE_INS_LSM6DSV32X = 0x42,
+                DEVTYPE_INS_LSM6DSK320X = 0x43,
+                DEVTYPE_INS_ICM56686 = 0x44,
             };
 
             //https://github.com/tridge/ardupilot/blob/master/libraries/AP_Baro/AP_Baro_Backend.h#L40
@@ -212,6 +218,8 @@ namespace MissionPlanner.Utilities
                 DEVTYPE_AIRSPEED_ANALOG = 0x08,
                 DEVTYPE_AIRSPEED_NMEA = 0x09,
                 DEVTYPE_AIRSPEED_ASP5033 = 0x0A,
+                DEVTYPE_AIRSPEED_AUAV = 0x0B,
+                DEVTYPE_AIRSPEED_SCRIPTING = 0x0C,
             };
 
             public enum px4_i2c_bus
