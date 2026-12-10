@@ -50,6 +50,14 @@ namespace MissionPlanner.Controls.BackstageView
                         if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
                             using (var g = Graphics.FromHwnd(IntPtr.Zero))
                                 scale = Math.Max(1f, g.DpiX / 96f);
+
+                        // Linux/run.sh pins libgdiplus at 96 DPI and passes the real scale here.
+                        float forced;
+                        var env = Environment.GetEnvironmentVariable("MP_HIDPI_SCALE");
+                        if (Type.GetType("Mono.Runtime") != null && !string.IsNullOrEmpty(env) &&
+                            float.TryParse(env, System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out forced) && forced >= 1f)
+                            scale = forced;
                     }
                     catch (Exception ex)
                     {

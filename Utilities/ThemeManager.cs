@@ -322,6 +322,12 @@ namespace MissionPlanner.Utilities
             if (control is ContainerControl)
                 ((ContainerControl)control).AutoScaleMode = AutoScaleMode.None;
 
+#if !LIB
+            // AutoScaleMode.None relies on Windows bitmap-scaling the window. Mono doesn't,
+            // so scale the tree ourselves there (no-op on Windows and at 96 DPI).
+            MonoHiDpi.Apply(control);
+#endif
+
             if (control.GetType().IsDefined(typeof(PreventThemingAttribute)))
                 return;
 
