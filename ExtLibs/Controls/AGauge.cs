@@ -1824,7 +1824,8 @@ System.ComponentModel.Description("Enables or disables the range selected by Nee
             {
                 m_NeedIdx = counter;
 
-                if (!m_NeedleEnabled[m_NeedIdx])
+                // NaN: nothing to point at
+                if (!m_NeedleEnabled[m_NeedIdx] || Single.IsNaN(m_value[m_NeedIdx]))
                     continue;
 
                 Single brushAngle = (Int32)(m_BaseArcStart + (m_value[m_NeedIdx] - m_MinValue) * m_BaseArcSweep / (m_MaxValue - m_MinValue)) % 360;
