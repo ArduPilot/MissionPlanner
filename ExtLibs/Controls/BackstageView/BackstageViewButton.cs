@@ -17,6 +17,48 @@ namespace MissionPlanner.Controls.BackstageView
         internal Color HighlightColor2 = SystemColors.MenuHighlight;
         private bool _isMouseOver;
 
+        // The old 10 * (100 / DpiX) pt was a no-op on Windows (DpiX is pinned at 96 by
+        // dpiAware=false) but shrank labels to a few pixels under Mono on HiDPI displays.
+        // 13.89px == 10.42pt at 96 DPI, the size Windows has always rendered.
+        private const float LabelFontPixels = 10 * (100f / 96f) * (96f / 72f);
+
+        private static float? _textCorrection;
+
+        /// <summary>
+        /// libgdiplus built with Pango reports DpiX from Xft.dpi but lays text out at Pango's
+        /// default 96 DPI, so every font renders at 96/DpiX of its size. Detect that once by
+        /// comparing the font's line height with the measured text height, and compensate.
+        /// On Windows (and any renderer that honours DpiX) the correction is 1.
+        /// </summary>
+        private static float TextCorrection(Graphics g, Font font)
+        {
+            if (_textCorrection == null)
+            {
+                float scale = BackstageView.DpiScale;
+                float correction = 1f;
+                if (scale > 1f)
+                {
+                    float measured = g.MeasureString("Xg", font).Height;
+                    float ratio = measured > 0 ? font.GetHeight(g) / measured : 1f;
+                    // Text that honours DpiX gives ~1; text stuck at 96 DPI gives ~scale.
+                    if (ratio > 1f + (scale - 1f) / 2f)
+                        correction = scale;
+                }
+                _textCorrection = correction;
+            }
+            return _textCorrection.Value;
+        }
+
+        private static Font CreateLabelFont(Graphics g, FontFamily family)
+        {
+            var font = new Font(family, LabelFontPixels * BackstageView.DpiScale, FontStyle.Bold, GraphicsUnit.Pixel);
+            float correction = TextCorrection(g, font);
+            if (correction == 1f)
+                return font;
+            font.Dispose();
+            return new Font(family, LabelFontPixels * BackstageView.DpiScale * correction, FontStyle.Bold, GraphicsUnit.Pixel);
+        }
+
         //internal Color HighlightColor1 = Color.FromArgb(0x94, 0xc1, 0x1f);
         //internal Color HighlightColor2 = Color.FromArgb(0xcd, 0xe2, 0x96);
 
@@ -84,7 +126,7 @@ namespace MissionPlanner.Controls.BackstageView
                var arrowBrush = new SolidBrush(this.ContentPageColor);
 
                var midheight = Height / 2;
-               var arSize = 8;
+               var arSize = (int)(8 * BackstageView.DpiScale);
 
                var arrowPoints = new[]
                                      {
@@ -93,7 +135,9 @@ namespace MissionPlanner.Controls.BackstageView
                                          new Point(Width, midheight - arSize)
                                      };
 
-               g.DrawString(Text, new Font(FontFamily.GenericSansSerif, 10 * (100 / g.DpiX), FontStyle.Bold), new SolidBrush(SelectedTextColor), 5, 6);
+               using (var font = CreateLabelFont(g, FontFamily.GenericSansSerif))
+               using (var brush = new SolidBrush(SelectedTextColor))
+                   g.DrawString(Text, font, brush, 5 * BackstageView.DpiScale, 6 * BackstageView.DpiScale);
 
                var pencilBrush = new Pen(this.PencilBorderColor);
 
@@ -117,7 +161,9 @@ namespace MissionPlanner.Controls.BackstageView
                    g.DrawLine(butPen, 0, Height - 1, Width, Height - 1);
                }
                 
-                g.DrawString(Text, new Font(this.Font.FontFamily,10 * (100/g.DpiX), FontStyle.Bold), new SolidBrush(this.UnSelectedTextColor), 5, 6);
+                using (var font = CreateLabelFont(g, this.Font.FontFamily))
+                using (var brush = new SolidBrush(this.UnSelectedTextColor))
+                    g.DrawString(Text, font, brush, 5 * BackstageView.DpiScale, 6 * BackstageView.DpiScale);
            }
         }
 
