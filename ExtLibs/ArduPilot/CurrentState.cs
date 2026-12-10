@@ -1108,7 +1108,9 @@ namespace MissionPlanner
             {
                 if (_alt_error == value) return;
                 _alt_error = value;
-                targetalt = targetalt * 0.5f + (float)Math.Round(alt + alt_error, 0) * 0.5f;
+                // a sender with setpoint fields gives targetalt from nav_alt instead
+                if (!nav_setpoints_sender)
+                    targetalt = targetalt * 0.5f + (float)Math.Round(alt + alt_error, 0) * 0.5f;
             }
         }
 
@@ -1131,7 +1133,9 @@ namespace MissionPlanner
             {
                 if (_aspd_error == value) return;
                 _aspd_error = value;
-                targetairspeed = targetairspeed * 0.5f + (float)Math.Round(airspeed + aspd_error, 0) * 0.5f;
+                // a sender with setpoint fields gives targetairspeed from nav_speed instead
+                if (!nav_setpoints_sender)
+                    targetairspeed = targetairspeed * 0.5f + (float)Math.Round(airspeed + aspd_error, 0) * 0.5f;
             }
         }
 
@@ -1139,6 +1143,154 @@ namespace MissionPlanner
         [DisplayFieldName("xtrack_error.Field")]
         [DisplayText("Xtrack Error (m)")]
         public float xtrack_error { get; set; }
+
+        /// <summary>
+        /// True once a NAV_CONTROLLER_OUTPUT from this vehicle has had a
+        /// non-zero setpoint_flags.  Such a sender always sets
+        /// CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED (older drafts sent 0
+        /// when nothing was controlled), and a MAVLink 1 link drops the
+        /// flags, so it stays set until ResetInternals (a new connection):
+        /// its targets then come from the setpoint fields only, and
+        /// nav_bearing is not used.
+        /// </summary>
+        private bool nav_setpoints_sender;
+
+        private float _nav_alt = float.NaN;
+        private float _nav_speed = float.NaN;
+        private float _speed_error = float.NaN;
+        private float _targetgroundspeed = float.NaN;
+
+        [GroupText("NAV")]
+        [DisplayFieldName("setpoint_flags.Field")]
+        [DisplayText("Setpoint Flags")]
+        public byte setpoint_flags { get; set; }
+
+        [GroupText("NAV")]
+        [DisplayFieldName("speed_type.Field")]
+        [DisplayText("Speed Setpoint Type")]
+        public byte speed_type { get; set; }
+
+        /// <summary>
+        /// Desired heading (where the vehicle points), NaN unless NAV_HEADING_VALID
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("nav_heading.Field")]
+        [DisplayText("Heading Setpoint (deg)")]
+        public float nav_heading { get; set; } = float.NaN;
+
+        /// <summary>
+        /// Desired course over ground (where the vehicle travels), NaN unless NAV_COURSE_VALID
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("nav_course.Field")]
+        [DisplayText("Course Setpoint (deg)")]
+        public float nav_course { get; set; } = float.NaN;
+
+        /// <summary>
+        /// Altitude setpoint, NaN unless NAV_ALT_VALID.  AMSL, or above
+        /// terrain if setpoint_flags has ALTITUDE_ABOVE_TERRAIN.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("nav_alt.Field")]
+        [DisplayText("Altitude Setpoint (alt)")]
+        public float nav_alt
+        {
+            get => _nav_alt * multiplieralt;
+            set => _nav_alt = value;
+        }
+
+        /// <summary>
+        /// Speed setpoint of the type in speed_type, NaN unless NAV_SPEED_VALID.
+        /// Negative when reversing.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("nav_speed.Field")]
+        [DisplayText("Speed Setpoint (speed)")]
+        public float nav_speed
+        {
+            get => _nav_speed * multiplierspeed;
+            set => _nav_speed = value;
+        }
+
+        /// <summary>
+        /// Speed setpoint minus current speed, of the type in speed_type, NaN
+        /// without NAV_SPEED_VALID (which also covers it) or when the vehicle does not
+        /// know its current speed.  aspd_error shows it when it is an airspeed.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("speed_error.Field")]
+        [DisplayText("Speed Error (speed)")]
+        public float speed_error
+        {
+            get => _speed_error * multiplierspeed;
+            set => _speed_error = value;
+        }
+
+        /// <summary>
+        /// Groundspeed target, NaN when there is none.
+        /// Negative when reversing.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("targetgroundspeed.Field")]
+        [DisplayText("Groundspeed Target (speed)")]
+        public float targetgroundspeed
+        {
+            get => _targetgroundspeed * multiplierspeed;
+            private set => _targetgroundspeed = value;
+        }
+
+        /// <summary>
+        /// Speed target for a single speed tape: the airspeed target, else the
+        /// groundspeed target as a magnitude.  NaN when there is neither.  An old
+        /// sender's is always its airspeed target.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("targetspeed.Field")]
+        [DisplayText("Speed Target (speed)")]
+        public float targetspeed =>
+            float.IsNaN(targetairspeed) ? Math.Abs(targetgroundspeed) : targetairspeed;
+
+        /// <summary>
+        /// True when targetspeed is a groundspeed: a speed tape then shows the
+        /// groundspeed, so the target is not drawn against the airspeed
+        /// </summary>
+        public bool targetspeedisgroundspeed =>
+            float.IsNaN(targetairspeed) && !float.IsNaN(targetgroundspeed);
+
+        /// <summary>
+        /// True when targetspeed is an airspeed setpoint from a sender with
+        /// setpoint fields: a speed tape then shows the airspeed even when it
+        /// is zero, so the target is not drawn against the groundspeed
+        /// </summary>
+        public bool targetspeedisairspeed =>
+            nav_setpoints_sender && !float.IsNaN(targetairspeed);
+
+        /// <summary>
+        /// Direction the vehicle should point (heading bugs, the copter target
+        /// line).  NaN when it has no heading setpoint.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("targetheading.Field")]
+        [DisplayText("Heading Target (deg)")]
+        public float targetheading => nav_setpoints_sender ? nav_heading : nav_bearing;
+
+        /// <summary>
+        /// Direction the vehicle should travel.  NaN when it has no course setpoint.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("targetcourse.Field")]
+        [DisplayText("Course Target (deg)")]
+        public float targetcourse => nav_setpoints_sender ? nav_course : nav_bearing;
+
+        /// <summary>
+        /// Whatever the autopilot steers: the course target, else the heading
+        /// target (the nav bearing line).  NaN when it steers neither.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("targetcourseorheading.Field")]
+        [DisplayText("Course or Heading Target (deg)")]
+        public float targetcourseorheading =>
+            float.IsNaN(targetcourse) ? targetheading : targetcourse;
 
         [GroupText("NAV")]
         [DisplayFieldName("wpno.Field")]
@@ -2480,6 +2632,9 @@ namespace MissionPlanner
                             altasl = highlatency.altitude_amsl;
                             alt = altasl - (float)HomeAlt;
                             alt_error = highlatency.altitude_sp - alt;
+                            // directly: the alt_error setter leaves targetalt alone for a
+                            // sender with setpoint fields.  In display units, like alt
+                            targetalt = (highlatency.altitude_sp - altoffsethome) * multiplieralt;
                             airspeed = highlatency.airspeed;
                             targetairspeed = highlatency.airspeed_sp;
                             groundspeed = highlatency.groundspeed;
@@ -3509,14 +3664,77 @@ namespace MissionPlanner
                         {
                             var nav = mavLinkMessage.ToStructure<MAVLink.mavlink_nav_controller_output_t>();
 
+                            var flags = (MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS)nav.setpoint_flags;
+                            bool has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS flag) => (flags & flag) != 0;
+
+                            // before alt_error and aspd_error, whose setters check it
+                            if (flags != 0)
+                                nav_setpoints_sender = true;
+
                             nav_roll = nav.nav_roll;
                             nav_pitch = nav.nav_pitch;
                             nav_bearing = nav.nav_bearing;
                             target_bearing = nav.target_bearing;
                             wp_dist = nav.wp_dist;
-                            alt_error = nav.alt_error;
-                            aspd_error = nav.aspd_error / 100.0f;
+                            // a new sender's alt_error is meaningless (stale) without NAV_ALT_VALID
+                            alt_error = nav_setpoints_sender && !has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_ALT_VALID)
+                                ? float.NaN
+                                : nav.alt_error;
+                            // aspd_error is legacy (ArduPilot sends cm/s): a new sender's
+                            // comes from speed_error below
+                            if (!nav_setpoints_sender)
+                                aspd_error = nav.aspd_error / 100.0f;
                             xtrack_error = nav.xtrack_error;
+
+                            setpoint_flags = nav.setpoint_flags;
+                            speed_type = nav.speed_type;
+                            // angles are in centidegrees; above 35999 they are
+                            // not valid: hidden, not wrapped
+                            nav_heading = has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_HEADING_VALID) &&
+                                          nav.nav_heading <= 35999
+                                ? nav.nav_heading / 100.0f
+                                : float.NaN;
+                            nav_course = has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_COURSE_VALID) &&
+                                         nav.nav_course <= 35999
+                                ? nav.nav_course / 100.0f
+                                : float.NaN;
+                            nav_alt = has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_ALT_VALID)
+                                ? nav.nav_alt
+                                : float.NaN;
+                            nav_speed = has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_SPEED_VALID)
+                                ? nav.nav_speed
+                                : float.NaN;
+                            // NAV_SPEED_VALID also covers speed_error, which is NaN if
+                            // the vehicle does not know its current speed
+                            speed_error = has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_SPEED_VALID)
+                                ? nav.speed_error
+                                : float.NaN;
+
+                            if (nav_setpoints_sender)
+                            {
+                                // targetalt is relative to home like alt: alt_error is nav_alt
+                                // minus the vehicle's altitude, from the same message, so this
+                                // does not mix altitude sources (altasl may come from another
+                                // message).  NaN without NAV_ALT_VALID, as alt_error is then;
+                                // hidden for a terrain-relative nav_alt
+                                targetalt = has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN)
+                                    ? float.NaN
+                                    : alt + alt_error;
+
+                                // only the types airspeed and groundspeed show: an EAS target
+                                // against airspeed (EAS), a groundspeed one against groundspeed.
+                                // A true airspeed or speed through water target is in nav_speed
+                                // only, as nothing here shows the speed it is measured against
+                                var speedtype = (MAVLink.NAV_CONTROLLER_SPEED_TYPE)nav.speed_type;
+                                bool airspeedtype =
+                                    speedtype == MAVLink.NAV_CONTROLLER_SPEED_TYPE.CONTROLLER_SPEED_TYPE_EQUIVALENT_AIRSPEED;
+                                bool groundspeedtype =
+                                    speedtype == MAVLink.NAV_CONTROLLER_SPEED_TYPE.CONTROLLER_SPEED_TYPE_GROUNDSPEED;
+                                targetairspeed = airspeedtype ? nav_speed : float.NaN;
+                                // raw m/s: the getters apply multiplierspeed
+                                targetgroundspeed = groundspeedtype ? _nav_speed : float.NaN;
+                                aspd_error = airspeedtype ? _speed_error : float.NaN;
+                            }
 
                             //MAVLink.packets[(byte)MAVLink.MSG_NAMES.NAV_CONTROLLER_OUTPUT);
                         }
@@ -4497,6 +4715,23 @@ namespace MissionPlanner
                 version = new Version();
                 voltageflag = (uint)MAVLink.MAV_POWER_STATUS.USB_CONNECTED;
                 capabilities = 0;
+                // the next vehicle (or a log played from elsewhere) may be an old
+                // NAV_CONTROLLER_OUTPUT sender: forget every target
+                nav_setpoints_sender = false;
+                setpoint_flags = 0;
+                speed_type = 0;
+                nav_heading = float.NaN;
+                nav_course = float.NaN;
+                nav_alt = float.NaN;
+                nav_speed = float.NaN;
+                speed_error = float.NaN;
+                targetgroundspeed = float.NaN;
+                // and start from an old sender's defaults, which it only
+                // updates when its errors change
+                _alt_error = 0;
+                _aspd_error = 0;
+                targetalt = 0;
+                targetairspeed = 0;
             }
         }
 
