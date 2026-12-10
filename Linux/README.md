@@ -36,13 +36,23 @@ not included. Update by extracting a new Linux archive.
 
 ## Build from source
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0),
-then on Ubuntu/Debian:
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+(the full SDK; `dotnet-host-10.0` alone only provides the launcher and fails with
+`[/usr/lib/dotnet/host/fxr] does not exist`), then on Ubuntu/Debian:
 
 ```sh
-sudo apt install mono-devel rsync
+sudo apt install dotnet-sdk-10.0 mono-devel rsync
+dotnet --list-sdks   # should list 10.0.x
 ./Linux/build.sh
 ./Linux/run.sh
+```
+
+If your distribution does not package `dotnet-sdk-10.0` (older Ubuntu releases need
+`ppa:dotnet/backports`), Microsoft's installer works without root:
+
+```sh
+curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0
+export PATH="$HOME/.dotnet:$PATH"
 ```
 
 Run the scripts from any working directory. The build uses the desktop targets
