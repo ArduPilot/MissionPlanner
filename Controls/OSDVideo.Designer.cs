@@ -128,7 +128,7 @@
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("roll", this.bindingSource1, "roll", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("status", this.bindingSource1, "armed", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("targetalt", this.bindingSource1, "targetalt", true));
-            this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("targetheading", this.bindingSource1, "targetheading", true));
+            this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("targetheading", this.bindingSource1, "targetheadingorcourse", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("targetspeed", this.bindingSource1, "targetspeed", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("targetspeedisgroundspeed", this.bindingSource1, "targetspeedisgroundspeed", true));
             this.hud1.DataBindings.Add(new System.Windows.Forms.Binding("targetspeedisairspeed", this.bindingSource1, "targetspeedisairspeed", true));

@@ -1292,6 +1292,18 @@ namespace MissionPlanner
         public float targetcourseorheading =>
             float.IsNaN(targetcourse) ? targetheading : targetcourse;
 
+        /// <summary>
+        /// The heading target, else the course target: for the HUD heading
+        /// tick and HSI bug, which have always shown nav_bearing.  A plane
+        /// in fixed-wing flight steers a course, not a heading, so this
+        /// keeps showing it what it always showed.  NaN when it steers neither.
+        /// </summary>
+        [GroupText("NAV")]
+        [DisplayFieldName("targetheadingorcourse.Field")]
+        [DisplayText("Heading or Course Target (deg)")]
+        public float targetheadingorcourse =>
+            float.IsNaN(targetheading) ? targetcourse : targetheading;
+
         [GroupText("NAV")]
         [DisplayFieldName("wpno.Field")]
         [DisplayText("WP No")]
