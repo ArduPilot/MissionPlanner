@@ -719,6 +719,46 @@ namespace MissionPlanner.Controls
             }
         }
 
+        private bool _targetspeedisgroundspeed = false;
+
+        /// <summary>
+        /// True when targetspeed is a groundspeed: the speed tape then shows the
+        /// groundspeed even when there is an airspeed
+        /// </summary>
+        [System.ComponentModel.Browsable(true), System.ComponentModel.Category("Values")]
+        public bool targetspeedisgroundspeed
+        {
+            get { return _targetspeedisgroundspeed; }
+            set
+            {
+                if (_targetspeedisgroundspeed != value)
+                {
+                    _targetspeedisgroundspeed = value;
+                    this.Invalidate();
+                }
+            }
+        }
+
+        private bool _targetspeedisairspeed = false;
+
+        /// <summary>
+        /// True when targetspeed is an airspeed setpoint: the speed tape then
+        /// shows the airspeed even when it is zero
+        /// </summary>
+        [System.ComponentModel.Browsable(true), System.ComponentModel.Category("Values")]
+        public bool targetspeedisairspeed
+        {
+            get { return _targetspeedisairspeed; }
+            set
+            {
+                if (_targetspeedisairspeed != value)
+                {
+                    _targetspeedisairspeed = value;
+                    this.Invalidate();
+                }
+            }
+        }
+
         [System.ComponentModel.Browsable(true), System.ComponentModel.Category("Values")]
         public float turnrate
         {
@@ -1628,7 +1668,7 @@ namespace MissionPlanner.Controls
                     float viewrange = 26;
 
                     float speed = _airspeed;
-                    if (speed == 0)
+                    if (_targetspeedisgroundspeed || (speed == 0 && !_targetspeedisairspeed))
                         speed = _groundspeed;
 
                     float space = (scrollbg.Height) / viewrange;
