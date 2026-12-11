@@ -15,6 +15,13 @@ namespace MissionPlanner.Controls
             ThemeManager.ApplyThemeTo(this);
 
             LoadKeys();
+            if (MAVAuthKeys.LoadFailed)
+            {
+                but_add.Enabled = false;
+                but_save.Enabled = false;
+                dataGridView1.AllowUserToDeleteRows = false;
+                CustomMessageBox.Show("Could not load the saved signing keys. The original authkeys.xml has not been overwritten. Reconnect the original network adapter and restart Mission Planner, or restore the file from a backup.");
+            }
 
             timer1.Interval = 190;
             timer1.Start();
@@ -38,7 +45,14 @@ namespace MissionPlanner.Controls
 
         private void Save()
         {
-            MAVAuthKeys.Save();
+            try
+            {
+                MAVAuthKeys.Save();
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("Could not save signing keys: " + ex.Message);
+            }
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
