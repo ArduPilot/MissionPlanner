@@ -32,7 +32,11 @@ namespace MissionPlanner.Utilities
         /// <summary>
         /// Default constructor
         /// </summary>
-        public Crypto()
+        public Crypto() : this(GetFirstMacAddress())
+        {
+        }
+
+        private static byte[] GetFirstMacAddress()
         {
             try
             {
@@ -42,22 +46,29 @@ namespace MissionPlanner.Utilities
                     select nic.GetPhysicalAddress()
                     ).FirstOrDefault();
 
-                var bytes = macAddr.GetAddressBytes();
-
-                Array.Copy(bytes, IV, bytes.Length);
-
-                Array.Copy(bytes, Key, bytes.Length);
+                return macAddr.GetAddressBytes();
             }
             catch
             {
+                return new byte[0];
             }
+        }
 
+        public Crypto(byte[] macAddress)
+        {
+            var key = (byte[])Key.Clone();
+            var iv = (byte[])IV.Clone();
+            if (macAddress != null && macAddress.Length <= iv.Length)
+            {
+                Array.Copy(macAddress, iv, macAddress.Length);
+                Array.Copy(macAddress, key, macAddress.Length);
+            }
 
             this.algorithm = new RijndaelManaged();
             this.algorithm.Mode = CipherMode.CBC;
             this.algorithm.Padding = PaddingMode.PKCS7;
-            this.algorithm.Key = Key;
-            this.algorithm.IV = IV;
+            this.algorithm.Key = key;
+            this.algorithm.IV = iv;
         }
 
         /// <summary>
