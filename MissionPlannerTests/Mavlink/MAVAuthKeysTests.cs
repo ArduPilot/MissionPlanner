@@ -105,15 +105,12 @@ namespace MissionPlannerTests.Mavlink
             bool legacy;
             storage.Load(out legacy);
             storage.Save(SampleKeys());
-            var original = File.ReadAllBytes(path);
+            var original = File.ReadAllBytes(storage.V1Path);
 
             var other = Storage("different-machine", newMac);
-            bool failed = false;
-            try { other.Load(out legacy); }
-            catch (Exception) { failed = true; }
-            Assert.IsTrue(failed);
+            Assert.ThrowsException<InvalidDataException>(() => other.Load(out legacy));
             Assert.ThrowsException<InvalidOperationException>(() => other.Save(SampleKeys()));
-            CollectionAssert.AreEqual(original, File.ReadAllBytes(path));
+            CollectionAssert.AreEqual(original, File.ReadAllBytes(storage.V1Path));
         }
 
         [TestMethod]
@@ -123,22 +120,93 @@ namespace MissionPlannerTests.Mavlink
             bool legacy;
             storage.Load(out legacy);
             storage.Save(SampleKeys());
+            Assert.IsFalse(File.Exists(storage.V1Path));
             var keys = storage.Load(out legacy);
             Assert.IsTrue(legacy);
             CollectionAssert.AreEqual(SampleKeys()["test"].Key, keys["test"].Key);
         }
 
         [TestMethod]
-        public void MissingMachineIdDoesNotReplaceLegacyFile()
+        public void MissingMachineIdFallsBackToLegacyFormat()
         {
             WriteLegacy(SampleKeys(), oldMac);
-            var original = File.ReadAllBytes(path);
             var storage = Storage(null, oldMac);
             bool legacy;
             var keys = storage.Load(out legacy);
             Assert.IsTrue(legacy);
-            Assert.ThrowsException<InvalidOperationException>(() => storage.Save(keys));
+            keys["second"] = new MAVAuthKeys.AuthKey { Name = "second", Key = new byte[32] };
+            storage.Save(keys);
+            Assert.IsFalse(File.Exists(storage.V1Path));
+
+            keys = Storage(null, oldMac).Load(out legacy);
+            Assert.IsTrue(legacy);
+            Assert.IsTrue(keys.ContainsKey("second"));
+        }
+
+        [TestMethod]
+        public void ThrowingMachineIdFallsBackToLegacyFormat()
+        {
+            var storage = new AuthKeyStorage(path, true, () => throw new UnauthorizedAccessException(), () => new[] { oldMac });
+            bool legacy;
+            storage.Load(out legacy);
+            storage.Save(SampleKeys());
+            Assert.IsTrue(File.Exists(path));
+            Assert.IsFalse(File.Exists(storage.V1Path));
+        }
+
+        [TestMethod]
+        public void MigrationLeavesLegacyFileForDowngrade()
+        {
+            WriteLegacy(SampleKeys(), oldMac);
+            var original = File.ReadAllBytes(path);
+            var storage = Storage("machine-id", oldMac);
+            bool legacy;
+            var keys = storage.Load(out legacy);
+            storage.Save(keys);
+
+            Assert.IsTrue(File.Exists(storage.V1Path));
             CollectionAssert.AreEqual(original, File.ReadAllBytes(path));
+        }
+
+        [TestMethod]
+        public void EmptyFileIsTreatedAsNoKeys()
+        {
+            File.WriteAllBytes(path, new byte[0]);
+            var storage = Storage("machine-id", oldMac);
+            bool legacy;
+            var keys = storage.Load(out legacy);
+            Assert.AreEqual(0, keys.Count);
+            storage.Save(SampleKeys());
+        }
+
+        [TestMethod]
+        public void UnreadableFileCanBeSetAside()
+        {
+            File.WriteAllBytes(path, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 });
+            var storage = Storage("machine-id", oldMac);
+            bool legacy;
+            Assert.ThrowsException<InvalidDataException>(() => storage.Load(out legacy));
+
+            var moved = storage.SetAsideUnreadable();
+            Assert.IsNotNull(moved);
+            Assert.IsTrue(File.Exists(moved));
+            Assert.IsFalse(File.Exists(path));
+
+            var keys = storage.Load(out legacy);
+            Assert.AreEqual(0, keys.Count);
+            storage.Save(SampleKeys());
+        }
+
+        [TestMethod]
+        public void MacEnumerationFailureUsesDefaultKey()
+        {
+            WriteLegacy(SampleKeys(), new byte[0]);
+            var storage = new AuthKeyStorage(path, false, () => null,
+                () => throw new System.Net.NetworkInformation.NetworkInformationException());
+            bool legacy;
+            var keys = storage.Load(out legacy);
+            CollectionAssert.AreEqual(SampleKeys()["test"].Key, keys["test"].Key);
+            storage.Save(keys);
         }
     }
 }

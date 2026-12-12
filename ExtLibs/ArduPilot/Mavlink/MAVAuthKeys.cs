@@ -25,6 +25,7 @@ namespace MissionPlanner.Mavlink
         static readonly AuthKeyStorage storage = new AuthKeyStorage(keyfile,
             Environment.OSVersion.Platform == PlatformID.Win32NT, GetMachineId, GetMacAddresses);
         public static bool LoadFailed { get; private set; }
+        public static string LoadError { get; private set; }
 
         public static AuthKeys Keys = new AuthKeys();
 
@@ -56,7 +57,7 @@ namespace MissionPlanner.Mavlink
             {
                 var shauser = signit.ComputeHash(Encoding.UTF8.GetBytes(seed));
                 Array.Resize(ref shauser, 32);
-                
+
                 Keys[name] = new AuthKey() {Key = shauser, Name = name};
             }
         }
@@ -75,6 +76,8 @@ namespace MissionPlanner.Mavlink
                 bool legacy;
                 Keys = storage.Load(out legacy);
                 LoadFailed = false;
+                LoadError = null;
+                // migration writes a separate file; the legacy file is left untouched so older builds still work
                 if (legacy && Environment.OSVersion.Platform == PlatformID.Win32NT)
                 {
                     try { storage.Save(Keys); }
@@ -84,51 +87,110 @@ namespace MissionPlanner.Mavlink
             catch (Exception ex)
             {
                 LoadFailed = true;
+                LoadError = ex.Message;
+                Keys = new AuthKeys();
                 log.Error(ex);
             }
         }
 
+        /// <summary>
+        /// Rename an unreadable key file out of the way and reload, so the user can start over.
+        /// Returns the new name of the set-aside file, or null if nothing was moved.
+        /// </summary>
+        public static string SetAsideUnreadableKeys()
+        {
+            var moved = storage.SetAsideUnreadable();
+            Load();
+            return moved;
+        }
+
         private static string GetMachineId()
         {
-            using (var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
-            using (var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography"))
-                return key?.GetValue("MachineGuid") as string;
+            try
+            {
+                using (var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+                using (var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Cryptography"))
+                    return key?.GetValue("MachineGuid") as string;
+            }
+            catch (Exception ex)
+            {
+                log.Warn("Unable to read machine id", ex);
+                return null;
+            }
         }
 
         private static IEnumerable<byte[]> GetMacAddresses()
         {
-            return NetworkInterface.GetAllNetworkInterfaces().Select(nic => nic.GetPhysicalAddress().GetAddressBytes());
+            try
+            {
+                return NetworkInterface.GetAllNetworkInterfaces()
+                    .Select(nic => nic.GetPhysicalAddress().GetAddressBytes()).ToList();
+            }
+            catch (Exception ex)
+            {
+                log.Warn("Unable to enumerate network adapters", ex);
+                return Enumerable.Empty<byte[]>();
+            }
         }
     }
 
     internal sealed class AuthKeyStorage
     {
         private static readonly byte[] Header = Encoding.ASCII.GetBytes("MPAuthKeysV1\r\n");
+        // legacy MAC-keyed file, still read/written by older Mission Planner builds
         private readonly string path;
+        // machine-id keyed file, kept separate so a downgrade never sees a format it cannot read
+        private readonly string v1Path;
         private readonly bool useMachineId;
         private readonly Func<string> machineId;
         private readonly Func<IEnumerable<byte[]>> macAddresses;
         private bool loaded;
+        private string failedPath;
 
         internal AuthKeyStorage(string path, bool useMachineId, Func<string> machineId, Func<IEnumerable<byte[]>> macAddresses)
         {
             this.path = path;
+            this.v1Path = path + ".v1";
             this.useMachineId = useMachineId;
             this.machineId = machineId;
             this.macAddresses = macAddresses;
         }
+
+        internal string LegacyPath => path;
+        internal string V1Path => v1Path;
 
         private static DataContractSerializer Serializer()
         {
             return new DataContractSerializer(typeof(MAVAuthKeys.AuthKeys), new[] { typeof(MAVAuthKeys.AuthKey) });
         }
 
-        private SymmetricAlgorithm MachineAlgorithm()
+        private string MachineIdOrNull()
         {
-            var id = machineId();
-            if (string.IsNullOrWhiteSpace(id))
-                throw new InvalidOperationException("Windows machine ID is unavailable.");
+            try
+            {
+                var id = machineId();
+                return string.IsNullOrWhiteSpace(id) ? null : id;
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
+        private List<byte[]> MacAddressesOrEmpty()
+        {
+            try
+            {
+                return (macAddresses() ?? Enumerable.Empty<byte[]>()).Where(a => a != null).ToList();
+            }
+            catch
+            {
+                return new List<byte[]>();
+            }
+        }
+
+        private static SymmetricAlgorithm MachineAlgorithm(string id)
+        {
             using (var sha = SHA256.Create())
             {
                 var algorithm = new RijndaelManaged { Mode = CipherMode.CBC, Padding = PaddingMode.PKCS7 };
@@ -137,9 +199,21 @@ namespace MissionPlanner.Mavlink
             }
         }
 
+        private static bool HasContent(string file)
+        {
+            return File.Exists(file) && new FileInfo(file).Length > 0;
+        }
+
+        private static bool IsDecryptFailure(Exception ex)
+        {
+            return ex is CryptographicException || ex is SerializationException ||
+                   ex is System.Xml.XmlException || ex is InvalidCastException;
+        }
+
         internal MAVAuthKeys.AuthKeys Load(out bool legacy)
         {
             loaded = false;
+            failedPath = null;
             var keys = LoadCore(out legacy);
             loaded = true;
             return keys;
@@ -148,37 +222,55 @@ namespace MissionPlanner.Mavlink
         private MAVAuthKeys.AuthKeys LoadCore(out bool legacy)
         {
             legacy = false;
-            if (!File.Exists(path))
-                return new MAVAuthKeys.AuthKeys();
-
-            var bytes = File.ReadAllBytes(path);
-            if (bytes.Length >= Header.Length && bytes.Take(Header.Length).SequenceEqual(Header))
+            if (HasContent(v1Path))
             {
-                using (var algorithm = MachineAlgorithm())
+                failedPath = v1Path;
+                var id = MachineIdOrNull();
+                if (id == null)
+                    throw new InvalidDataException(
+                        "The signing key file is tied to this computer's Windows machine ID, which could not be read.");
+
+                var bytes = File.ReadAllBytes(v1Path);
+                using (var algorithm = MachineAlgorithm(id))
                 {
                     int ivLength = algorithm.BlockSize / 8;
-                    if (bytes.Length < Header.Length + ivLength)
-                        throw new InvalidDataException("Invalid signing key file.");
+                    if (bytes.Length < Header.Length + ivLength || !bytes.Take(Header.Length).SequenceEqual(Header))
+                        throw new InvalidDataException("The signing key file is corrupt.");
                     algorithm.IV = bytes.Skip(Header.Length).Take(ivLength).ToArray();
-                    return Read(bytes, Header.Length + ivLength, algorithm);
+                    try
+                    {
+                        return Read(bytes, Header.Length + ivLength, algorithm);
+                    }
+                    catch (Exception ex) when (IsDecryptFailure(ex))
+                    {
+                        throw new InvalidDataException(
+                            "The signing key file could not be decrypted. It may have been copied from another computer, or be corrupt.", ex);
+                    }
                 }
             }
 
+            // a missing or zero-length file (e.g. from an interrupted save) means no keys
+            if (!HasContent(path))
+                return new MAVAuthKeys.AuthKeys();
+
             legacy = true;
+            failedPath = path;
+            var legacyBytes = File.ReadAllBytes(path);
             Exception failure = null;
-            foreach (var mac in macAddresses().Concat(new[] { new byte[0] }))
+            foreach (var mac in MacAddressesOrEmpty().Concat(new[] { new byte[0] }))
             {
                 try
                 {
                     using (var crypto = new Crypto(mac))
-                        return Read(bytes, 0, crypto.algorithm);
+                        return Read(legacyBytes, 0, crypto.algorithm);
                 }
-                catch (Exception ex) when (ex is CryptographicException || ex is SerializationException || ex is System.Xml.XmlException)
+                catch (Exception ex) when (IsDecryptFailure(ex))
                 {
                     failure = ex;
                 }
             }
-            throw new InvalidDataException("Unable to decrypt the existing signing keys.", failure);
+            throw new InvalidDataException(
+                "The signing key file could not be decrypted with any current network adapter. It may be tied to a removed adapter, copied from another computer, or be corrupt.", failure);
         }
 
         private static MAVAuthKeys.AuthKeys Read(byte[] bytes, int offset, SymmetricAlgorithm algorithm)
@@ -193,19 +285,37 @@ namespace MissionPlanner.Mavlink
             }
         }
 
+        /// <summary>
+        /// Rename the file that failed to load so the user can start over. The file is kept, not deleted,
+        /// so it can still be recovered (e.g. by reconnecting the original adapter and renaming it back).
+        /// </summary>
+        internal string SetAsideUnreadable()
+        {
+            if (loaded || failedPath == null || !File.Exists(failedPath))
+                return null;
+            var dest = failedPath + ".unreadable-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            File.Move(failedPath, dest);
+            failedPath = null;
+            return dest;
+        }
+
         internal void Save(MAVAuthKeys.AuthKeys keys)
         {
             if (!loaded)
                 throw new InvalidOperationException("Signing keys could not be loaded; the original file will not be overwritten.");
 
-            var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            // fall back to the legacy MAC format when the machine id is unavailable (missing, access denied, wine)
+            var id = useMachineId ? MachineIdOrNull() : null;
+            var target = id != null ? v1Path : path;
+
+            var temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                using (var crypto = useMachineId ? null : new Crypto(macAddresses().FirstOrDefault()))
-                using (var algorithm = useMachineId ? MachineAlgorithm() : crypto.algorithm)
+                using (var crypto = id != null ? null : new Crypto(MacAddressesOrEmpty().FirstOrDefault()))
+                using (var algorithm = id != null ? MachineAlgorithm(id) : crypto.algorithm)
                 using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
-                    if (useMachineId)
+                    if (id != null)
                     {
                         stream.Write(Header, 0, Header.Length);
                         var iv = algorithm.IV;
@@ -215,10 +325,22 @@ namespace MissionPlanner.Mavlink
                         Serializer().WriteObject(encrypt, keys);
                 }
 
-                if (File.Exists(path))
-                    File.Replace(temp, path, null);
+                if (File.Exists(target))
+                {
+                    try
+                    {
+                        File.Replace(temp, target, null);
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is PlatformNotSupportedException)
+                    {
+                        // ReplaceFile is not supported on some network and FAT volumes
+                        File.Copy(temp, target, true);
+                    }
+                }
                 else
-                    File.Move(temp, path);
+                {
+                    File.Move(temp, target);
+                }
             }
             finally
             {
