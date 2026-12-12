@@ -249,7 +249,8 @@ namespace TerrainMakerPlugin
                         writer.Write(BitConverter.GetBytes(GridIdxX));
                         writer.Write(BitConverter.GetBytes(GridIdxY));
                         writer.Write(BitConverter.GetBytes(LonDegrees));
-                        writer.Write(BitConverter.GetBytes(LatDegrees));
+                        // short as on .NET Framework: on .NET sbyte also converts to Half, which makes the call ambiguous
+                        writer.Write(BitConverter.GetBytes((short)LatDegrees));
 
                         for (int i = 1; i < IO_BLOCK_TRAILER_SIZE; i++)
                         {

@@ -21,7 +21,6 @@ using System.Threading;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Security.RightsManagement;
 using Org.BouncyCastle.Utilities;
 using NetTopologySuite.Operation.Valid;
 using Org.BouncyCastle.Asn1.X509;
