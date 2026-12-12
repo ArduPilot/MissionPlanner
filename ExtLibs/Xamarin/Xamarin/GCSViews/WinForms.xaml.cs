@@ -81,6 +81,10 @@ namespace Xamarin.GCSViews
 
             Console.WriteLine("Final Size " + size);
 
+            if (Device.RuntimePlatform == Device.macOS)
+                SkCanvasView.SizeChanged += (sender, args) =>
+                    Resize((int) SkCanvasView.Width, (int) SkCanvasView.Height);
+
             Instance = this;
             try
             {
@@ -398,6 +402,12 @@ namespace Xamarin.GCSViews
 
         public static void Resize(int width, int height)
         {
+            if (Device.RuntimePlatform == Device.macOS && Instance.SkCanvasView.Width > 0)
+            {
+                width = (int) Instance.SkCanvasView.Width;
+                height = (int) Instance.SkCanvasView.Height;
+            }
+
             Instance.size = new Forms.Size(width, height);
             Screen.PrimaryScreen.Bounds = new Rectangle(0, 0, width, height);
             Screen.PrimaryScreen.WorkingArea = new Rectangle(0, 0, width, height);
@@ -1042,8 +1052,9 @@ namespace Xamarin.GCSViews
                             {Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeJoin = SKStrokeJoin.Miter, IsAntialias = true});
                 }
 
-                canvas.DrawText("" + DateTime.Now.ToString("HH:mm:ss.fff"),
-                    new SKPoint(10, 10), new SKPaint() {Color = SKColor.Parse("ffff00")});
+                if (Device.RuntimePlatform != Device.macOS)
+                    canvas.DrawText("" + DateTime.Now.ToString("HH:mm:ss.fff"),
+                        new SKPoint(10, 10), new SKPaint() {Color = SKColor.Parse("ffff00")});
 
                 canvas.Flush();
             }
