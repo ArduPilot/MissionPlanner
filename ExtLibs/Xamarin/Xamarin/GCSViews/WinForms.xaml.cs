@@ -509,6 +509,17 @@ namespace Xamarin.GCSViews
                             _inputView.TextChanged += View_TextChanged;
                             _inputView.Unfocused += _inputView_Unfocused;
                             //show
+                            if (Device.RuntimePlatform == Device.macOS)
+                            {
+                                var field = handlectl.RectangleToScreen(handlectl.ClientRectangle);
+                                var fx = Instance.SkCanvasView.Width / Instance.size.Width;
+                                var fy = Instance.SkCanvasView.Height / Instance.size.Height;
+                                var height = Math.Max(field.Height * fy, 22);
+                                AbsoluteLayout.SetLayoutFlags(_inputView, AbsoluteLayoutFlags.None);
+                                AbsoluteLayout.SetLayoutBounds(_inputView,
+                                    new Forms.Rectangle(field.X * fx, field.Y * fy - (height - field.Height * fy) / 2,
+                                        field.Width * fx, height));
+                            }
                             _inputView.IsVisible = true;
                             _inputView.Focus();
 
