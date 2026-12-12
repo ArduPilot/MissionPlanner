@@ -404,7 +404,8 @@ namespace MissionPlanner.Log
         {
             threadrun = false;
             System.Threading.Thread.Sleep(500);
-            if (comPort.IsOpen)
+            // null when the Terminal was never connected: Load failed with "Error opening comport"
+            if (comPort != null && comPort.IsOpen)
             {
                 comPort.Close();
             }
