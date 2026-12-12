@@ -15,16 +15,46 @@ namespace MissionPlanner.Controls
             ThemeManager.ApplyThemeTo(this);
 
             LoadKeys();
-            if (MAVAuthKeys.LoadFailed)
-            {
-                but_add.Enabled = false;
-                but_save.Enabled = false;
-                dataGridView1.AllowUserToDeleteRows = false;
-                CustomMessageBox.Show("Could not load the saved signing keys. The original authkeys.xml has not been overwritten. Reconnect the original network adapter and restart Mission Planner, or restore the file from a backup.");
-            }
+            UpdateLoadFailedState();
+            Shown += AuthKeys_Shown;
 
             timer1.Interval = 190;
             timer1.Start();
+        }
+
+        private void UpdateLoadFailedState()
+        {
+            but_add.Enabled = !MAVAuthKeys.LoadFailed;
+            but_save.Enabled = !MAVAuthKeys.LoadFailed;
+            dataGridView1.AllowUserToDeleteRows = !MAVAuthKeys.LoadFailed;
+        }
+
+        private void AuthKeys_Shown(object sender, EventArgs e)
+        {
+            if (!MAVAuthKeys.LoadFailed)
+                return;
+
+            if (CustomMessageBox.Show(
+                    "Could not load the saved signing keys:\n" + MAVAuthKeys.LoadError +
+                    "\n\nThe file has not been overwritten. If you can restore the original network adapter or computer, do that and restart Mission Planner.\n\n" +
+                    "Otherwise, set the unreadable file aside (it is renamed, not deleted) and start with an empty key list?",
+                    "Signing keys", MessageBoxButtons.YesNo) != (int)DialogResult.Yes)
+                return;
+
+            try
+            {
+                var moved = MAVAuthKeys.SetAsideUnreadableKeys();
+                LoadKeys();
+                UpdateLoadFailedState();
+                if (MAVAuthKeys.LoadFailed)
+                    CustomMessageBox.Show("Could not load the signing keys: " + MAVAuthKeys.LoadError);
+                else if (moved != null)
+                    CustomMessageBox.Show("The unreadable key file was renamed to " + moved);
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("Could not set the key file aside: " + ex.Message);
+            }
         }
 
         private void but_save_Click(object sender, EventArgs e)
