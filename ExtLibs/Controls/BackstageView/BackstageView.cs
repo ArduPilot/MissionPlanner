@@ -31,6 +31,46 @@ namespace MissionPlanner.Controls.BackstageView
 
         private const int ButtonHeight = 30;
 
+        private static float? _dpiScale;
+
+        /// <summary>
+        /// Screen DPI relative to 96. Always 1 on Windows, where the manifest declares
+        /// dpiAware=false and the OS bitmap-scales the whole window. Under Mono/X11 there is
+        /// no such virtualization, so layout measured in pixels must be scaled here.
+        /// </summary>
+        internal static float DpiScale
+        {
+            get
+            {
+                if (_dpiScale == null)
+                {
+                    float scale = 1f;
+                    try
+                    {
+                        if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
+                            using (var g = Graphics.FromHwnd(IntPtr.Zero))
+                                scale = Math.Max(1f, g.DpiX / 96f);
+
+                        // Linux/run.sh pins libgdiplus at 96 DPI and passes the real scale here.
+                        float forced;
+                        var env = Environment.GetEnvironmentVariable("MP_HIDPI_SCALE");
+                        if (Type.GetType("Mono.Runtime") != null && !string.IsNullOrEmpty(env) &&
+                            float.TryParse(env, System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out forced) && forced >= 1f)
+                            scale = forced;
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Warn("Unable to read screen DPI, assuming 96", ex);
+                    }
+                    _dpiScale = scale;
+                }
+                return _dpiScale.Value;
+            }
+        }
+
+        private static int Scale(int px) => (int)Math.Round(px * DpiScale);
+
         private List<BackstageViewPage> expanded = new List<BackstageViewPage>();
 
         public BackstageViewPage SelectedPage { get { return _activePage; } }
@@ -54,6 +94,7 @@ namespace MissionPlanner.Controls.BackstageView
             }
             set
             {
+                value = Scale(value);
                 int delta = value - pnlMenu.Width;
                 pnlMenu.Width = value;
                 pnlPages.Location = new Point(pnlPages.Location.X + delta, pnlPages.Location.Y);
@@ -211,7 +252,7 @@ namespace MissionPlanner.Controls.BackstageView
         /// <param name="spacerheight">the amount to space by</param>
         public void AddSpacer(int spacerheight)
         {
-            ButtonTopPos += spacerheight;
+            ButtonTopPos += Scale(spacerheight);
         }
 
         private void CreateLinkButton(BackstageViewPage page, bool haschild = false, bool child = false)
@@ -230,7 +271,7 @@ namespace MissionPlanner.Controls.BackstageView
             {
                 int count = label.Split('\n').Count();
                 label = "      " + label.Replace("\n", "\n      ");
-                heightextra = 15 * (count - 1);
+                heightextra = Scale(15) * (count - 1);
             }
 
             var lnkButton = new BackstageViewButton
@@ -240,7 +281,7 @@ namespace MissionPlanner.Controls.BackstageView
                                     Top = ButtonTopPos,
                                     // Top = _items.TakeWhile(i => i != page).Sum(i => i.Spacing),
                                     Width = this.pnlMenu.Width,
-                                    Height = ButtonHeight + heightextra,
+                                    Height = Scale(ButtonHeight) + heightextra,
                                     ContentPageColor = this.BackColor,
                                     PencilBorderColor = _buttonsAreaPencilColor,
                                     SelectedTextColor = _selectedTextColor,

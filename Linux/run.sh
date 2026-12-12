@@ -39,4 +39,18 @@ if [[ ${1:-} == --gl-test ]]; then
     shift
     exec mono OpenGLSelfTest.exe "$@"
 fi
+# HiDPI: libgdiplus reports Xft.dpi as Graphics.DpiX and sizes font metrics with it, but
+# its Pango backend lays text out at 96 DPI, so controls sized from Font.Height come out
+# twice too tall. Give Mission Planner a consistent 96 DPI view and let it scale the UI
+# itself (MP_HIDPI_SCALE, read by MonoHiDpi and BackstageView). MP_HIDPI=0 disables.
+if [[ ${MP_HIDPI:-1} != 0 && -z ${MP_HIDPI_SCALE:-} ]] && command -v xrdb >/dev/null; then
+    xft_dpi=$(xrdb -query 2>/dev/null | awk '/^Xft\.dpi:/ {print $2; exit}')
+    if [[ $xft_dpi =~ ^[0-9]+([.][0-9]+)?$ ]] && awk "BEGIN {exit !($xft_dpi > 100)}"; then
+        export MP_HIDPI_SCALE=$(awk "BEGIN {printf \"%.4f\", $xft_dpi / 96}")
+        xenv=${XDG_RUNTIME_DIR:-/tmp}/missionplanner-$UID.Xresources
+        { [[ -n ${XENVIRONMENT:-} && -r $XENVIRONMENT ]] && cat -- "$XENVIRONMENT"
+          echo 'Xft.dpi: 96'; } > "$xenv"
+        export XENVIRONMENT=$xenv
+    fi
+fi
 exec mono MissionPlanner.exe "$@"
