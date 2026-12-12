@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
@@ -9,6 +10,7 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using log4net;
@@ -30,7 +32,20 @@ namespace MissionPlanner.Utilities
             remove { _onNewImage -= value; }
         }
 
-        private bool threadShouldRun = true;
+        // one per Start: Stop can give up on a thread stuck in GStreamer, and that thread must not go on
+        // running when the next Start begins a new run
+        private sealed class RunState
+        {
+            public volatile bool ShouldRun = true;
+        }
+
+        private RunState _run = new RunState();
+
+        // padded frames are packed into this buffer. The OnNewImage handlers wrap the pixels without copying
+        // them, as they do with GStreamer's own (pooled) buffers, so it must outlive the frame: it is reused,
+        // and a smaller one is left allocated when the frame size grows, as it may still back the image shown
+        private IntPtr _packed;
+        private int _packedSize;
         private Thread _backgroundWorker;
 
 #pragma warning disable IDE1006 // Naming Styles
@@ -472,6 +487,88 @@ namespace MissionPlanner.Utilities
                 }
             }
 
+            public static void gst_object_unref(IntPtr obj)
+            {
+                if (obj == IntPtr.Zero)
+                    return;
+                switch (Backend)
+                {
+                    default:
+                    case BackendEnum.Windows:
+                        WinNativeMethods.gst_object_unref(obj);
+                        break;
+                    case BackendEnum.Linux:
+                        LinuxNativeMethods.gst_object_unref(obj);
+                        break;
+                    case BackendEnum.Android:
+                        AndroidNativeMethods.gst_object_unref(obj);
+                        break;
+                }
+            }
+
+            // returns the message of a GError and frees it
+            public static string TakeGError(IntPtr error)
+            {
+                if (error == IntPtr.Zero)
+                    return null;
+                // GError { GQuark domain; gint code; gchar *message; }
+                var message = Utf8PtrToString(Marshal.ReadIntPtr(error, 8));
+                switch (Backend)
+                {
+                    default:
+                    case BackendEnum.Windows:
+                        WinNativeMethods.g_error_free(error);
+                        break;
+                    case BackendEnum.Linux:
+                        LinuxNativeMethods.g_error_free(error);
+                        break;
+                    case BackendEnum.Android:
+                        AndroidNativeMethods.g_error_free(error);
+                        break;
+                }
+                return message;
+            }
+
+            // text of an ERROR message from the bus, with the debug details
+            public static string ParseErrorMessage(IntPtr msg)
+            {
+                IntPtr err, debug;
+                switch (Backend)
+                {
+                    default:
+                    case BackendEnum.Windows:
+                        WinNativeMethods.gst_message_parse_error(msg, out err, out debug);
+                        break;
+                    case BackendEnum.Linux:
+                        LinuxNativeMethods.gst_message_parse_error(msg, out err, out debug);
+                        break;
+                    case BackendEnum.Android:
+                        AndroidNativeMethods.gst_message_parse_error(msg, out err, out debug);
+                        break;
+                }
+
+                var text = TakeGError(err);
+                var details = Utf8PtrToString(debug);
+                if (debug != IntPtr.Zero)
+                {
+                    switch (Backend)
+                    {
+                        default:
+                        case BackendEnum.Windows:
+                            WinNativeMethods.g_free(debug);
+                            break;
+                        case BackendEnum.Linux:
+                            LinuxNativeMethods.g_free(debug);
+                            break;
+                        case BackendEnum.Android:
+                            AndroidNativeMethods.g_free(debug);
+                            break;
+                    }
+                }
+
+                return details == null ? text : text + " (" + details + ")";
+            }
+
             public static string gst_caps_to_string(IntPtr capsS)
             {
                 IntPtr raw_ret;
@@ -549,6 +646,15 @@ namespace MissionPlanner.Utilities
             public const string lib = "libgstreamer_android.so";
 
             public const string applib = "libgstreamer_android.so";
+
+            [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void gst_object_unref(IntPtr obj);
+
+            [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void g_error_free(IntPtr error);
+
+            [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void g_free(IntPtr mem);
 
             [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
             public static extern void gst_init(ref int argc, ref IntPtr[] argv);
@@ -705,6 +811,17 @@ namespace MissionPlanner.Utilities
             public const string lib = "libgstreamer-1.0.so.0";
 
             public const string applib = "libgstapp-1.0.so.0";
+
+            public const string gliblib = "libglib-2.0.so.0";
+
+            [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void gst_object_unref(IntPtr obj);
+
+            [DllImport(gliblib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void g_error_free(IntPtr error);
+
+            [DllImport(gliblib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void g_free(IntPtr mem);
 
             [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
             public static extern void gst_init(ref int argc, ref IntPtr[] argv);
@@ -874,10 +991,26 @@ namespace MissionPlanner.Utilities
             [DllImport("kernel32", SetLastError = true)]
             public static extern IntPtr LoadLibrary(string lpFileName);
 
+            public const uint LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR = 0x00000100;
 
-            public const string lib = "libgstreamer-1.0-0.dll";
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+            public static extern IntPtr LoadLibraryEx(string lpFileName, IntPtr hFile, uint dwFlags);
 
-            public const string applib = "libgstapp-1.0-0.dll";
+            // official MSVC builds (gstreamer.freedesktop.org); the old MinGW builds used a "lib" prefix
+            public const string lib = "gstreamer-1.0-0.dll";
+
+            public const string applib = "gstapp-1.0-0.dll";
+
+            public const string gliblib = "glib-2.0-0.dll";
+
+            [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void gst_object_unref(IntPtr obj);
+
+            [DllImport(gliblib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void g_error_free(IntPtr error);
+
+            [DllImport(gliblib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void g_free(IntPtr mem);
 
             [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
             public static extern void gst_init(ref int argc, ref IntPtr[] argv);
@@ -1010,7 +1143,7 @@ namespace MissionPlanner.Utilities
                 gst_mini_object_unref(buffer);
             }
 
-            [DllImport(lib, CallingConvention = CallingConvention.StdCall)]
+            [DllImport(lib, CallingConvention = CallingConvention.Cdecl)]
             public static extern void
                 gst_caps_unref(IntPtr caps);
 
@@ -1180,172 +1313,298 @@ namespace MissionPlanner.Utilities
             public string message;
         }
 
+        // GStreamer installed by DownloadGStreamer on Windows: the official MSVC build
+        public const string WindowsVersion = "1.28.9";
+
+        // the official MSVC builds are linked with toolset 14.44 and need at least that VC++ runtime
+        public static readonly Version MinVcRuntime = new Version(14, 44);
+
+        public const string VcRuntimeUrlX64 = "https://aka.ms/vc14/vc_redist.x64.exe";
+        public const string VcRuntimeUrlX86 = "https://aka.ms/vc14/vc_redist.x86.exe";
+
+        // the last error the pipeline reported
+        public string LastError { get; private set; }
+
+        private static readonly object initLock = new object();
+        private static bool initialised;
+
+        // GstMiniObject, the head of GstMessage: the message type follows it
+        [StructLayout(LayoutKind.Sequential)]
+        private struct GstMiniObject
+        {
+            public IntPtr type;
+            public int refcount;
+            public int lockstate;
+            public uint flags;
+            public IntPtr copy;
+            public IntPtr dispose;
+            public IntPtr free;
+            public uint priv_uint;
+            public IntPtr priv_pointer;
+        }
+
+        private static readonly int MessageTypeOffset = Marshal.SizeOf(typeof(GstMiniObject));
+
         [HandleProcessCorruptedStateExceptions, SecurityCritical]
         public Thread Start(string stringpipeline)
         {
             Stop();
-            _backgroundWorker = new Thread(ThreadStart) {IsBackground = true, Name = "gstreamer"};
-            _backgroundWorker.Start(stringpipeline);
+            var run = new RunState();
+            _run = run;
+            _backgroundWorker = new Thread(() => ThreadStart(stringpipeline, run)) {IsBackground = true, Name = "gstreamer"};
+            _backgroundWorker.Start();
 
             return _backgroundWorker;
         }
 
+        [HandleProcessCorruptedStateExceptions, SecurityCritical]
+        private static bool Init()
+        {
+            lock (initLock)
+            {
+                if (initialised)
+                    return true;
+
+                // GStreamer's own messages go to the console; 2 = errors and warnings
+                if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GST_DEBUG")))
+                    Environment.SetEnvironmentVariable("GST_DEBUG", "*:2");
+
+                try
+                {
+                    NativeMethods.gst_version(out uint v1, out uint v2, out uint v3, out uint v4);
+                    log.InfoFormat("GStreamer {0}.{1}.{2}.{3}", v1, v2, v3, v4);
+                }
+                catch (DllNotFoundException ex)
+                {
+                    CustomMessageBox.Show("The file was not found at " + GstLaunch +
+                                          "\nPlease verify permissions " + ex.ToString());
+                    return false;
+                }
+                catch (BadImageFormatException)
+                {
+                    CustomMessageBox.Show("The incorrect exe architecture has been detected at " + GstLaunch +
+                                          "\nPlease install gstreamer for the correct architecture");
+                    return false;
+                }
+
+                if (!NativeMethods.gst_init_check(IntPtr.Zero, IntPtr.Zero, out IntPtr error))
+                {
+                    log.Error("gst_init_check: " + NativeMethods.TakeGError(error));
+                    return false;
+                }
+
+                initialised = true;
+                return true;
+            }
+        }
 
         [HandleProcessCorruptedStateExceptions, SecurityCritical]
-        void ThreadStart(object datao)
+        void ThreadStart(string stringpipeline, RunState run)
         {
-            string stringpipeline = (string)datao;
+            if (Init())
+            {
+                var retryDelay = 1000;
+                while (run.ShouldRun && RunPipeline(stringpipeline, run))
+                {
+                    // the pipeline failed, e.g. the camera is not up yet or the link dropped: start it again
+                    log.InfoFormat("GStreamer restart in {0} ms", retryDelay);
+                    for (int waited = 0; waited < retryDelay && run.ShouldRun; waited += 100)
+                        Thread.Sleep(100);
+                    retryDelay = Math.Min(retryDelay * 2, 5000);
+                }
+            }
 
-            Environment.SetEnvironmentVariable("GST_DEBUG", "*:4");
+            // cleanup; a thread that Stop gave up on must not blank the video of the run that replaced it
+            if (_run == run)
+                _onNewImage?.Invoke(null, null);
+
+            log.Info("Gstreamer Exit");
+        }
+
+        // runs the pipeline until Stop, an error or the end of the stream; true = it failed and is worth a restart
+        [HandleProcessCorruptedStateExceptions, SecurityCritical]
+        private bool RunPipeline(string stringpipeline, RunState run)
+        {
+            log.InfoFormat("GStreamer parse {0}", stringpipeline);
+            var pipeline = NativeMethods.gst_parse_launch(stringpipeline, out IntPtr error);
+            // with a recoverable parse error (e.g. an unknown element in the middle) there is still a
+            // pipeline, which then fails at once: run it, but do not restart it
+            var parseError = error != IntPtr.Zero;
+            if (parseError)
+            {
+                LastError = NativeMethods.TakeGError(error);
+                log.Error("gst_parse_launch: " + LastError);
+            }
+
+            // a syntax error or a missing element: starting again will not help
+            if (pipeline == IntPtr.Zero)
+                return false;
+
+            var appsink = IntPtr.Zero;
+            var bus = IntPtr.Zero;
+            try
+            {
+                NativeMethods.gst_debug_bin_to_dot_file(pipeline, GstDebugGraphDetails.GST_DEBUG_GRAPH_SHOW_ALL,
+                    "pipeline");
+                log.Info("graphviz of pipeline is at " + Path.GetTempPath() + "pipeline.dot");
+
+                // appsink is part of the parse launch
+                appsink = NativeMethods.gst_bin_get_by_name(pipeline, "outsink");
+                if (appsink != IntPtr.Zero)
+                {
+                    NativeMethods.gst_app_sink_set_drop(appsink, true);
+                    NativeMethods.gst_app_sink_set_max_buffers(appsink, 1);
+                }
+
+                bus = NativeMethods.gst_element_get_bus(pipeline);
+
+                if (NativeMethods.gst_element_set_state(pipeline, GstState.GST_STATE_PLAYING) ==
+                    GstStateChangeReturn.GST_STATE_CHANGE_FAILURE)
+                {
+                    // the reason is on the bus
+                    PopBus(bus, 0);
+                    return !parseError;
+                }
+
+                var firstFrame = true;
+                var frameErrors = 0;
+                while (run.ShouldRun)
+                {
+                    if (appsink != IntPtr.Zero)
+                    {
+                        var sample = NativeMethods.gst_app_sink_try_pull_sample(appsink, GST_SECOND / 10);
+                        if (sample != IntPtr.Zero)
+                        {
+                            try
+                            {
+                                DeliverFrame(sample);
+                                frameErrors = 0;
+                            }
+                            catch (Exception ex)
+                            {
+                                log.Error(ex);
+                                if (++frameErrors > 12)
+                                    return false;
+                            }
+                            finally
+                            {
+                                NativeMethods.gst_sample_unref(sample);
+                            }
+
+                            if (firstFrame)
+                            {
+                                firstFrame = false;
+                                // after negotiation: shows the decoder decodebin picked
+                                NativeMethods.gst_debug_bin_to_dot_file(pipeline,
+                                    GstDebugGraphDetails.GST_DEBUG_GRAPH_SHOW_ALL, "pipeline-playing");
+                            }
+                        }
+                    }
+
+                    var ended = PopBus(bus, appsink == IntPtr.Zero ? GST_SECOND / 10 : 0);
+                    if (ended != null)
+                        return ended.Value && !parseError;
+                }
+
+                return false;
+            }
+            finally
+            {
+                NativeMethods.gst_element_set_state(pipeline, GstState.GST_STATE_NULL);
+                NativeMethods.gst_object_unref(appsink);
+                NativeMethods.gst_object_unref(bus);
+                NativeMethods.gst_object_unref(pipeline);
+            }
+        }
+
+        // null = nothing on the bus, true = an error, false = end of stream
+        private bool? PopBus(IntPtr bus, ulong timeout)
+        {
+            var msg = NativeMethods.gst_bus_timed_pop_filtered(bus, timeout,
+                (int)(GstMessageType.GST_MESSAGE_ERROR | GstMessageType.GST_MESSAGE_EOS));
+            if (msg == IntPtr.Zero)
+                return null;
 
             try
             {
-                //https://github.com/GStreamer/gstreamer/blob/master/tools/gst-launch.c#L1125
-                NativeMethods.gst_init(IntPtr.Zero, IntPtr.Zero);
-            }
-            catch (DllNotFoundException ex)
-            {
-                CustomMessageBox.Show("The file was not found at " + GstLaunch +
-                                      "\nPlease verify permissions " + ex.ToString());
-                return;
-            }
-            catch (BadImageFormatException)
-            {
-                CustomMessageBox.Show("The incorrect exe architecture has been detected at " + GstLaunch +
-                                      "\nPlease install gstreamer for the correct architecture");
-                return;
-            }
-
-            NativeMethods.gst_version(out uint v1, out uint v2, out uint v3, out uint v4);
-
-            log.InfoFormat("GStreamer {0}.{1}.{2}.{3}", v1, v2, v3, v4);
-
-            NativeMethods.gst_init_check(IntPtr.Zero, IntPtr.Zero, out IntPtr error);
-
-            if (error != IntPtr.Zero)
-            {
-                var er = Marshal.PtrToStructure<GError>(error);
-                log.Error("gst_init_check: " + er.message);
-                return;
-            }
-
-            /* Set up the pipeline */
-
-            log.InfoFormat("GStreamer parse {0}", stringpipeline);
-            var pipeline = NativeMethods.gst_parse_launch(
-                stringpipeline,
-                out error);
-
-            if (error != IntPtr.Zero)
-            {
-                var er = Marshal.PtrToStructure<GError>(error);
-                log.Error("gst_parse_launch: " + er.message);
-                return;
-            }
-
-            NativeMethods.gst_debug_bin_to_dot_file(pipeline, GstDebugGraphDetails.GST_DEBUG_GRAPH_SHOW_ALL,
-                "pipeline");
-
-            log.Info("graphviz of pipeline is at " + Path.GetTempPath() + "pipeline.dot");
-
-            // appsink is part of the parse launch
-            var appsink = NativeMethods.gst_bin_get_by_name(pipeline, "outsink");
-            log.Info("got appsink ");
-
-            GstAppSinkCallbacks callbacks = new GstAppSinkCallbacks();
-
-            if (appsink != IntPtr.Zero)
-            {
-                NativeMethods.gst_app_sink_set_drop(appsink, true);
-                NativeMethods.gst_app_sink_set_max_buffers(appsink, 1);
-                log.Info("set appsink params ");
-            }
-
-            /* Start playing */
-            var running = NativeMethods.gst_element_set_state(pipeline, GstState.GST_STATE_PLAYING) != GstStateChangeReturn.GST_STATE_CHANGE_FAILURE;
-            log.Info("set playing ");
-            /* Wait until error or EOS */
-            var bus = NativeMethods.gst_element_get_bus(pipeline);
-                      
-
-            int Width = 0;
-            int Height = 0;
-            // prevent it falling out of scope
-            int trys = 0;
-            GstAppSinkCallbacks callbacks2 = callbacks;
-
-            threadShouldRun = true;
-
-            // not using appsink
-            if (appsink == IntPtr.Zero && running)
-            {
-                /* Wait until error or EOS */
-                NativeMethods.gst_bus_timed_pop_filtered(bus, GST_CLOCK_TIME_NONE,
-                    (int)(GstMessageType.GST_MESSAGE_ERROR | GstMessageType.GST_MESSAGE_EOS));
-                threadShouldRun = false;
-
-            }
-            else {
-                var msg = NativeMethods.gst_bus_timed_pop_filtered(bus, 0,
-                     (int)(GstMessageType.GST_MESSAGE_ERROR | GstMessageType.GST_MESSAGE_EOS));
-                if (msg != IntPtr.Zero)
-                    threadShouldRun = false;
-            }
-
-            log.Info("start frame loop gst_app_sink_is_eos");
-            while (threadShouldRun && !NativeMethods.gst_app_sink_is_eos(appsink))
-            {
-                try
+                var type = (GstMessageType)Marshal.ReadInt32(msg, MessageTypeOffset);
+                if (type == GstMessageType.GST_MESSAGE_EOS)
                 {
-                        var sample = NativeMethods.gst_app_sink_try_pull_sample(appsink, GST_SECOND * 5);
-                    if (sample != IntPtr.Zero)
-                    {
-                        trys = 0;
-                        var caps = NativeMethods.gst_sample_get_caps(sample);
-                        var caps_s = NativeMethods.gst_caps_get_structure(caps, 0);
-                        NativeMethods.gst_structure_get_int(caps_s, "width", out Width);
-                        NativeMethods.gst_structure_get_int(caps_s, "height", out Height);
-
-                        // Memory leak: gst_caps_to_string allocates memory that requires g_free()
-                        // var capsstring = NativeMethods.gst_caps_to_string(caps_s);
-                        var buffer = NativeMethods.gst_sample_get_buffer(sample);
-                        if (buffer != IntPtr.Zero)
-                        {
-                            var info = new GstMapInfo();
-                            if (NativeMethods.gst_buffer_map(buffer, out info, GstMapFlags.GST_MAP_READ))
-                            {
-                                var image = new Bitmap(Width, Height, 4 * Width, SkiaSharp.SKColorType.Bgra8888,
-                                    info.data);
-
-                                _onNewImage?.Invoke(null, image);
-                            }
-
-                            NativeMethods.gst_buffer_unmap(buffer, out info);
-                        }
-
-                        NativeMethods.gst_sample_unref(sample);
-                    }
-                    else
-                    {
-                        log.Info("failed gst_app_sink_try_pull_sample " + trys + "");
-                    }
+                    log.Info("GStreamer end of stream");
+                    return false;
                 }
-                catch (Exception ex)
-                {
-                    log.Error(ex);
-                    trys++;
-                    if (trys > 12) break;
-                }
+
+                LastError = NativeMethods.ParseErrorMessage(msg);
+                log.Error("GStreamer error: " + LastError);
+                return true;
             }
+            finally
+            {
+                NativeMethods.gst_mini_object_unref(msg);
+            }
+        }
 
-            if (!NativeMethods.gst_app_sink_is_eos(appsink))
-                NativeMethods.gst_element_set_state(pipeline, GstState.GST_STATE_NULL);
-            NativeMethods.gst_buffer_unref(bus);
+        private void DeliverFrame(IntPtr sample)
+        {
+            var caps = NativeMethods.gst_sample_get_caps(sample);
+            var caps_s = NativeMethods.gst_caps_get_structure(caps, 0);
+            NativeMethods.gst_structure_get_int(caps_s, "width", out int width);
+            NativeMethods.gst_structure_get_int(caps_s, "height", out int height);
 
-            // cleanup
-            _onNewImage?.Invoke(null, null);
+            var buffer = NativeMethods.gst_sample_get_buffer(sample);
+            if (buffer == IntPtr.Zero || width <= 0 || height <= 0)
+                return;
 
-            log.Info("Gstreamer Exit");
+            if (!NativeMethods.gst_buffer_map(buffer, out GstMapInfo info, GstMapFlags.GST_MAP_READ))
+                return;
+
+            try
+            {
+                // BGRA / BGRx rows can be padded: then the mapped size is a whole number of longer rows
+                // (GstMapInfo.size is only laid out right for 64 bit, where gsize is 8 bytes)
+                var stride = 4 * width;
+                if (IntPtr.Size == 8)
+                {
+                    var size = (long)info.size;
+                    if (size < (long)stride * height)
+                        return;
+                    if (size % height == 0 && size / height % 4 == 0)
+                        stride = (int)(size / height);
+                }
+
+                var data = info.data;
+                var packed = 4 * width;
+                if (stride != packed)
+                {
+                    // Bitmap ignores the stride it is given and the handlers expect rows of 4 * width bytes
+                    if (packed * height > _packedSize)
+                    {
+                        _packed = Marshal.AllocHGlobal(packed * height);
+                        _packedSize = packed * height;
+                    }
+
+                    PackRows(info.data, stride, _packed, width, height);
+                    data = _packed;
+                }
+
+                _onNewImage?.Invoke(null, new Bitmap(width, height, packed, SkiaSharp.SKColorType.Bgra8888, data));
+            }
+            finally
+            {
+                NativeMethods.gst_buffer_unmap(buffer, out info);
+            }
+        }
+
+        // copies BGRA rows of srcStride bytes into rows of 4 * width bytes
+        public static void PackRows(IntPtr src, int srcStride, IntPtr dst, int width, int height)
+        {
+            var packed = 4 * width;
+            var row = new byte[packed];
+            for (var y = 0; y < height; y++)
+            {
+                Marshal.Copy(src + y * srcStride, row, 0, packed);
+                Marshal.Copy(row, 0, dst + y * packed, packed);
+            }
         }
 
         ~GStreamer()
@@ -1355,10 +1614,13 @@ namespace MissionPlanner.Utilities
 
         static GStreamer()
         {
-            var dataDirectory = Settings.GetDataDirectory();
-            var gstdir = Path.Combine(dataDirectory, @"gstreamer\1.0\x86_64\bin\libgstreamer-1.0-0.dll");
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+                return;
 
-            SetGSTPath(gstdir);
+            var dll = WindowsRuntimeDirs().Select(a => Path.Combine(a, "bin", WinNativeMethods.lib))
+                .FirstOrDefault(File.Exists);
+            if (dll != null)
+                SetGSTPath(dll);
         }
 
         private static void SetGSTPath(string gstdir)
@@ -1368,34 +1630,95 @@ namespace MissionPlanner.Utilities
             if (!File.Exists(gstdir))
                 return;
 
-            gstdir = Path.GetDirectoryName(gstdir);
-            gstdir = Path.GetDirectoryName(gstdir);
+            var bindir = Path.GetDirectoryName(gstdir);
+            gstdir = Path.GetDirectoryName(bindir);
 
             // Prepend native path to environment path, to ensure the
             // right libs are being used. - worsk in 461, break in 48
             var path = Environment.GetEnvironmentVariable("PATH");
-            if (!path.Contains(gstdir))
+            if (!path.Contains(bindir))
             {
-                path = Path.Combine(gstdir, "bin") + ";" + Path.Combine(gstdir, "lib") + ";" + path;
+                path = bindir + ";" + path;
 
                 Environment.SetEnvironmentVariable("PATH", path);
             }
 
             Environment.SetEnvironmentVariable("GSTREAMER_ROOT", gstdir);
 
-            Environment.SetEnvironmentVariable("GSTREAMER_1_0_ROOT_X86_64", gstdir);
-
-            Environment.SetEnvironmentVariable("GST_PLUGIN_PATH", Path.Combine(gstdir, "lib"));
-
             Environment.SetEnvironmentVariable("GST_DEBUG_DUMP_DOT_DIR", Path.GetTempPath());
+
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+                return;
+
+            Environment.SetEnvironmentVariable(WindowsRootVariable, gstdir);
 
             try
             {
                 // fix for 48
                 WinNativeMethods.SetDefaultDllDirectories(WinNativeMethods.LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
-                WinNativeMethods.AddDllDirectory(Path.Combine(gstdir, "bin"));
-                WinNativeMethods.LoadLibrary(orig);
-            }catch { }            
+                WinNativeMethods.AddDllDirectory(bindir);
+                // by full path, so the DllImports bind to this copy and not to another GStreamer on the system
+                foreach (var dll in new[] {orig, Path.Combine(bindir, WinNativeMethods.applib), Path.Combine(bindir, WinNativeMethods.gliblib)})
+                {
+                    if (WinNativeMethods.LoadLibraryEx(dll, IntPtr.Zero,
+                            WinNativeMethods.LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+                            WinNativeMethods.LOAD_LIBRARY_SEARCH_DEFAULT_DIRS) == IntPtr.Zero)
+                        log.Error("LoadLibraryEx failed " + dll + " " + Marshal.GetLastWin32Error());
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex);
+            }
+        }
+
+        private static string WindowsArch => Environment.Is64BitProcess ? "x86_64" : "x86";
+
+        private static string WindowsRootVariable =>
+            Environment.Is64BitProcess ? "GSTREAMER_1_0_ROOT_MSVC_X86_64" : "GSTREAMER_1_0_ROOT_MSVC_X86";
+
+        // where DownloadGStreamer installs the runtime
+        public static string WindowsInstallDir =>
+            Path.Combine(Settings.GetDataDirectory(), "gstreamer", "1.0", "msvc_" + WindowsArch);
+
+        // Windows runtimes in the order they are used: MP's own install, a copy next to the exe,
+        // then a GStreamer installed on the system
+        private static IEnumerable<string> WindowsRuntimeDirs()
+        {
+            var arch = "msvc_" + WindowsArch;
+
+            yield return WindowsInstallDir;
+            yield return Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "gstreamer",
+                "1.0", arch);
+            if (!string.IsNullOrEmpty(Settings.CustomUserDataDirectory))
+                yield return Path.Combine(Settings.CustomUserDataDirectory, "gstreamer", "1.0", arch);
+
+            foreach (var target in new[]
+                         {EnvironmentVariableTarget.Process, EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine})
+            {
+                string root = null;
+                try
+                {
+                    root = Environment.GetEnvironmentVariable(WindowsRootVariable, target);
+                }
+                catch
+                {
+                }
+
+                if (!string.IsNullOrEmpty(root))
+                    yield return root;
+            }
+
+            // installer defaults: per user, all users, and the old MSI installer
+            yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Programs", "gstreamer", "1.0", arch);
+            yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "gstreamer",
+                "1.0", arch);
+            foreach (var drive in DriveInfo.GetDrives())
+            {
+                if (drive.IsReady && drive.DriveType == DriveType.Fixed)
+                    yield return Path.Combine(drive.RootDirectory.Name, "gstreamer", "1.0", arch);
+            }
         }
 
         public static string GstLaunch
@@ -1410,12 +1733,15 @@ namespace MissionPlanner.Utilities
             {
                 if (Android)
                     return true;
-                return File.Exists(GstLaunch); 
+                return File.Exists(GstLaunch);
             }
         }
 
         public static string LookForGstreamer()
         {
+            if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+                return LookForWindowsGstreamer();
+
             List<string> dirs = new List<string>
             {
                 // linux
@@ -1432,31 +1758,12 @@ namespace MissionPlanner.Utilities
                 GStreamer.BundledPath
             };
 
-            DriveInfo[] allDrives = DriveInfo.GetDrives();
-            foreach (DriveInfo d in allDrives)
-            {
-                if (d.IsReady && d.DriveType == DriveType.Fixed)
-                {
-                    dirs.Add(d.RootDirectory.Name + "gstreamer");
-                    dirs.Add(d.RootDirectory.Name + "Program Files" + Path.DirectorySeparatorChar + "gstreamer");
-                    dirs.Add(d.RootDirectory.Name + "Program Files (x86)" + Path.DirectorySeparatorChar + "gstreamer");                    
-                }
-            }
-
-            var is64bit = Environment.Is64BitProcess;
-
             foreach (var dir in dirs)
             {
                 log.Info($"look in dir {dir}");
                 if (Directory.Exists(dir))
                 {
-                    var ans = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories).Where(a => a.ToLower().Contains("libgstreamer-1.0-0.dll") || a.ToLower().Contains("libgstreamer-1.0.so.0") || a.ToLower().Contains("libgstreamer_android.so")).ToArray();
-
-                    ans = ans.Where(a =>
-                        (!is64bit && !a.ToLower().Contains("_64")) || // windows
-                        is64bit && a.ToLower().Contains("_64") || // windows
-                        a.ToLower().Contains(".so.") // linux/rpi
-                        ).ToArray();
+                    var ans = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories).Where(a => a.ToLower().Contains("libgstreamer-1.0.so.0") || a.ToLower().Contains("libgstreamer_android.so")).ToArray();
 
                     if (ans.Length > 0)
                     {
@@ -1471,7 +1778,7 @@ namespace MissionPlanner.Utilities
                         }
                         catch (Exception ex)
                         {
-                            log.Error(ex); 
+                            log.Error(ex);
                             return "";
                         }
 
@@ -1484,66 +1791,178 @@ namespace MissionPlanner.Utilities
             return "";
         }
 
+        private static string LookForWindowsGstreamer()
+        {
+            foreach (var dir in WindowsRuntimeDirs())
+            {
+                var dll = Path.Combine(dir, "bin", WinNativeMethods.lib);
+                log.Info($"look for {dll}");
+                if (!File.Exists(dll))
+                    continue;
+
+                log.Info("Found gstreamer " + dll);
+                SetGSTPath(dll);
+                try
+                {
+                    NativeMethods.gst_version(out uint v1, out uint v2, out uint v3, out uint v4);
+                    log.InfoFormat("GStreamer {0}.{1}.{2}.{3}", v1, v2, v3, v4);
+                }
+                catch (Exception ex)
+                {
+                    log.Error(ex);
+                    return "";
+                }
+
+                return dll;
+            }
+
+            log.Info("No gstreamer found");
+            return "";
+        }
+
         // custom search path for .so
         public static string BundledPath { get; set; }
         public static bool Android { get; set; }
 
+        // Stop runs on the UI thread (menu, closing MP); a pipeline can block in set_state(NULL) much longer,
+        // e.g. rtspsrc against a camera that went away
+        private const int StopTimeout = 5000;
+
         public void Stop()
         {
-            threadShouldRun = false;
-            _backgroundWorker?.Join();
+            _run.ShouldRun = false;
+            var worker = _backgroundWorker;
+            if (worker != null && worker != Thread.CurrentThread && !worker.Join(StopTimeout))
+                log.WarnFormat("GStreamer thread did not stop within {0} ms, left to end in the background",
+                    StopTimeout);
         }
 
+        // version of the VC++ runtime in the system folder, null if there is none
+        public static Version VcRuntimeVersion()
+        {
+            try
+            {
+                var file = Path.Combine(Environment.SystemDirectory, "msvcp140.dll");
+                if (!File.Exists(file))
+                    return null;
+                var info = FileVersionInfo.GetVersionInfo(file);
+                return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex);
+                return null;
+            }
+        }
+
+        public static bool VcRuntimeOk()
+        {
+            var version = VcRuntimeVersion();
+            return version != null && version >= MinVcRuntime;
+        }
+
+        // downloads the official installer from gstreamer.freedesktop.org, checks its SHA-256 and installs
+        // the runtime for this user only (no admin rights, no environment variables or registry entries)
+        // into WindowsInstallDir
         public static void DownloadGStreamer(Action<int, string> status = null)
         {
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+                return;
             if (RuntimeInformation.OSArchitecture == Architecture.Arm || RuntimeInformation.OSArchitecture == Architecture.Arm64)
                 return;
 
-            string output;
-            string url;
-            if (System.Environment.Is64BitProcess)
-            {
-                output = Settings.GetDataDirectory() + "gstreamer-1.0-x86_64-1.14.4.zip";
-                url = "https://firmware.ardupilot.org/MissionPlanner/gstreamer/gstreamer-1.0-x86_64-1.14.4.zip";
-            }
-            else
-            {
-                output = Settings.GetDataDirectory() + "gstreamer-1.0-x86-1.14.4.zip";
-                url = "https://firmware.ardupilot.org/MissionPlanner/gstreamer/gstreamer-1.0-x86-1.14.4.zip";
-            }
+            var name = $"gstreamer-1.0-msvc-{WindowsArch}-{WindowsVersion}.exe";
+            var url = $"https://gstreamer.freedesktop.org/data/pkg/windows/{WindowsVersion}/msvc/{name}";
+            var installer = Path.Combine(Settings.GetDataDirectory(), name);
+            var target = WindowsInstallDir;
 
-
-            status?.Invoke(0, "Downloading..");
-            int retry = 3;
-
-            while (retry > 0)
+            try
             {
-                try
+                status?.Invoke(0, "Downloading checksum..");
+                var sumfile = installer + ".sha256sum";
+                if (!Download.getFilefromNet(url + ".sha256sum", sumfile))
+                    throw new Exception("Could not download " + url + ".sha256sum");
+                var expected = File.ReadAllText(sumfile).Trim().Split(' ', '\t', '*')[0].ToLowerInvariant();
+                File.Delete(sumfile);
+
+                var retry = 3;
+                while (true)
                 {
-                    if (Download.getFilefromNet(url, output, status: status))
-                    {
-
-                        status?.Invoke(50, "Extracting..");
-                        ZipFile.ExtractToDirectory(output, Settings.GetDataDirectory());
-                        status?.Invoke(100, "Done.");
-
+                    status?.Invoke(0, "Downloading " + name + "..");
+                    if (Download.getFilefromNet(url, installer,
+                            status: (p, s) => status?.Invoke(p * 80 / 100, s)) &&
+                        Sha256(installer) == expected)
                         break;
-                    }
+
+                    TryDelete(installer);
+                    if (--retry == 0)
+                        throw new Exception("Download failed or the SHA-256 of " + name + " does not match");
+                    status?.Invoke(0, "Retry");
                 }
-                catch (Exception ex)
+
+                status?.Invoke(80, "Installing GStreamer " + WindowsVersion + "..");
+                var args = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /portable=1 /TYPE=runtime " +
+                           $"/DIR=\"{target}\" /LOG=\"{installer}.log\"";
+                using (var process = Process.Start(new ProcessStartInfo(installer, args) {UseShellExecute = false}))
                 {
-                    status?.Invoke(-1, "Error downloading file " + ex.ToString());
-                    try
-                    {
-                        if (File.Exists(output))
-                            File.Delete(output);
-                    }
-                    catch
-                    {
-                    }
-                    status?.Invoke(-1, "Retry");
-                } 
-                retry--;
+                    if (!process.WaitForExit(15 * 60 * 1000))
+                        throw new Exception("The GStreamer installer did not finish");
+                    if (process.ExitCode != 0)
+                        throw new Exception("The GStreamer installer failed with exit code " + process.ExitCode +
+                                            ", see " + installer + ".log");
+                }
+
+                if (!File.Exists(Path.Combine(target, "bin", WinNativeMethods.lib)))
+                    throw new Exception("GStreamer is not in " + target + " after the install, see " + installer + ".log");
+
+                TryDelete(installer);
+                TryDelete(installer + ".log");
+                RemoveOldMinGWRuntime();
+
+                status?.Invoke(100, "Done.");
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex);
+                TryDelete(installer);
+                status?.Invoke(-1, "Error installing GStreamer: " + ex.Message);
+            }
+        }
+
+        private static string Sha256(string file)
+        {
+            using (var sha = SHA256.Create())
+            using (var stream = File.OpenRead(file))
+                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+        }
+
+        // the MinGW 1.14 build that older versions downloaded into the data directory
+        private static void RemoveOldMinGWRuntime()
+        {
+            try
+            {
+                var data = Settings.GetDataDirectory();
+                foreach (var zip in Directory.GetFiles(data, "gstreamer-1.0-x86*-1.14.4.zip"))
+                    TryDelete(zip);
+                var old = Path.Combine(data, "gstreamer", "1.0", Environment.Is64BitProcess ? "x86_64" : "x86");
+                if (File.Exists(Path.Combine(old, "bin", "libgstreamer-1.0-0.dll")))
+                    Directory.Delete(old, true);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex);
+            }
+        }
+
+        private static void TryDelete(string file)
+        {
+            try
+            {
+                if (File.Exists(file))
+                    File.Delete(file);
+            }
+            catch
+            {
             }
         }
     }
