@@ -169,6 +169,11 @@ namespace MissionPlanner
             Thread = Thread.CurrentThread;
 
             System.Windows.Forms.Application.EnableVisualStyles();
+#if NETCOREAPP
+            // WinForms on .NET defaults to Segoe UI 9pt. The forms are laid out for the .NET Framework default
+            // (DEFAULT_GUI_FONT, Microsoft Sans Serif 8.25pt on English Windows) and clip text in the larger font
+            Application.SetDefaultFont(SystemFonts.DefaultFont);
+#endif
             // the netstandard build of log4net (used on .NET) does not read the app config file by itself.
             // On Android Program.Main runs on a thread the Xamarin host starts, so there is no entry
             // assembly; configure from the repository as before there
