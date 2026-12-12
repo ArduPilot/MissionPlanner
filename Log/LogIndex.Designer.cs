@@ -28,152 +28,145 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.objectListView1 = new BrightIdeasSoftware.FastObjectListView();
-            this.olvColumnImage = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnDate = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumndir = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnFrame = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnSysid = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnduration = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnName = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnSize = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnHome = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnTimeInAir = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnDistTraveled = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
-            this.olvColumnCamMSG = ((BrightIdeasSoftware.OLVColumn)(new BrightIdeasSoftware.OLVColumn()));
+            this.dataGridView1 = new System.Windows.Forms.DataGridView();
+            this.colImage = new System.Windows.Forms.DataGridViewImageColumn();
+            this.colDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDirectory = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFrame = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colAircraft = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDuration = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSize = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colHome = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colTimeInAir = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDistTraveled = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCamMSG = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.BUT_changedir = new MissionPlanner.Controls.MyButton();
             this.btnDeleteLog = new MissionPlanner.Controls.MyButton();
             this.lbStats = new MissionPlanner.Controls.MyLabel();
             this.but_defaultlogdir = new MissionPlanner.Controls.MyButton();
-            ((System.ComponentModel.ISupportInitialize)(this.objectListView1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
-            // 
-            // objectListView1
-            // 
-            this.objectListView1.AllColumns.Add(this.olvColumnImage);
-            this.objectListView1.AllColumns.Add(this.olvColumnDate);
-            this.objectListView1.AllColumns.Add(this.olvColumndir);
-            this.objectListView1.AllColumns.Add(this.olvColumnFrame);
-            this.objectListView1.AllColumns.Add(this.olvColumnSysid);
-            this.objectListView1.AllColumns.Add(this.olvColumnduration);
-            this.objectListView1.AllColumns.Add(this.olvColumnName);
-            this.objectListView1.AllColumns.Add(this.olvColumnSize);
-            this.objectListView1.AllColumns.Add(this.olvColumnHome);
-            this.objectListView1.AllColumns.Add(this.olvColumnTimeInAir);
-            this.objectListView1.AllColumns.Add(this.olvColumnDistTraveled);
-            this.objectListView1.AllColumns.Add(this.olvColumnCamMSG);
-            this.objectListView1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
+            //
+            // dataGridView1
+            //
+            this.dataGridView1.AllowUserToAddRows = false;
+            this.dataGridView1.AllowUserToDeleteRows = false;
+            this.dataGridView1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.objectListView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
-            this.olvColumnImage,
-            this.olvColumnDate,
-            this.olvColumndir,
-            this.olvColumnFrame,
-            this.olvColumnSysid,
-            this.olvColumnduration,
-            this.olvColumnName,
-            this.olvColumnSize,
-            this.olvColumnHome,
-            this.olvColumnTimeInAir,
-            this.olvColumnDistTraveled,
-            this.olvColumnCamMSG});
-            this.objectListView1.FullRowSelect = true;
-            this.objectListView1.HideSelection = false;
-            this.objectListView1.Location = new System.Drawing.Point(12, 42);
-            this.objectListView1.Name = "objectListView1";
-            this.objectListView1.RowHeight = 150;
-            this.objectListView1.ShowGroups = false;
-            this.objectListView1.Size = new System.Drawing.Size(1153, 460);
-            this.objectListView1.TabIndex = 0;
-            this.objectListView1.UseCellFormatEvents = true;
-            this.objectListView1.UseCompatibleStateImageBehavior = false;
-            this.objectListView1.View = System.Windows.Forms.View.Details;
-            this.objectListView1.VirtualMode = true;
-            this.objectListView1.FormatCell += new System.EventHandler<BrightIdeasSoftware.FormatCellEventArgs>(this.objectListView1_FormatCell);
-            this.objectListView1.SelectedIndexChanged += new System.EventHandler(this.objectListView1_SelectedIndexChanged);
-            // 
-            // olvColumnImage
-            // 
-            this.olvColumnImage.AspectName = "";
-            this.olvColumnImage.CellPadding = null;
-            this.olvColumnImage.Text = "";
-            this.olvColumnImage.Width = 150;
-            // 
-            // olvColumnDate
-            // 
-            this.olvColumnDate.AspectName = "Date";
-            this.olvColumnDate.AspectToStringFormat = "{0:yyyy/MM/dd hh\\:mm}";
-            this.olvColumnDate.CellPadding = null;
-            this.olvColumnDate.Text = "Date";
-            this.olvColumnDate.Width = 100;
-            // 
-            // olvColumndir
-            // 
-            this.olvColumndir.AspectName = "Directory";
-            this.olvColumndir.CellPadding = null;
-            this.olvColumndir.Text = "Directory";
-            this.olvColumndir.Width = 258;
-            // 
-            // olvColumnFrame
-            // 
-            this.olvColumnFrame.AspectName = "Frame";
-            this.olvColumnFrame.CellPadding = null;
-            this.olvColumnFrame.Text = "Frame";
-            // 
-            // olvColumnSysid
-            // 
-            this.olvColumnSysid.AspectName = "Aircraft";
-            this.olvColumnSysid.CellPadding = null;
-            this.olvColumnSysid.Text = "Aircraft";
-            // 
-            // olvColumnduration
-            // 
-            this.olvColumnduration.AspectName = "Duration";
-            this.olvColumnduration.AspectToStringFormat = "{0:hh\\:mm\\:ss}";
-            this.olvColumnduration.CellPadding = null;
-            this.olvColumnduration.Text = "Duration";
-            this.olvColumnduration.Width = 100;
-            // 
-            // olvColumnName
-            // 
-            this.olvColumnName.AspectName = "Name";
-            this.olvColumnName.CellPadding = null;
-            this.olvColumnName.Text = "FileName";
-            this.olvColumnName.Width = 178;
-            // 
-            // olvColumnSize
-            // 
-            this.olvColumnSize.AspectName = "Size";
-            this.olvColumnSize.CellPadding = null;
-            this.olvColumnSize.Text = "Size";
-            // 
-            // olvColumnHome
-            // 
-            this.olvColumnHome.AspectName = "Home";
-            this.olvColumnHome.CellPadding = null;
-            this.olvColumnHome.Text = "Home";
-            // 
-            // olvColumnTimeInAir
-            // 
-            this.olvColumnTimeInAir.AspectName = "TimeInAir";
-            this.olvColumnTimeInAir.CellPadding = null;
-            this.olvColumnTimeInAir.Text = "TimeInAir, sec";
-            // 
-            // olvColumnDistTraveled
-            // 
-            this.olvColumnDistTraveled.AspectName = "DistTraveled";
-            this.olvColumnDistTraveled.CellPadding = null;
-            this.olvColumnDistTraveled.Text = "DistTraveled, m";
-            // 
-            // olvColumnCamMSG
-            // 
-            this.olvColumnCamMSG.AspectName = "CamMSG";
-            this.olvColumnCamMSG.CellPadding = null;
-            this.olvColumnCamMSG.Text = "CamMSG";
-            // 
+            this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colImage,
+            this.colDate,
+            this.colDirectory,
+            this.colFrame,
+            this.colAircraft,
+            this.colDuration,
+            this.colName,
+            this.colSize,
+            this.colHome,
+            this.colTimeInAir,
+            this.colDistTraveled,
+            this.colCamMSG});
+            this.dataGridView1.Location = new System.Drawing.Point(12, 42);
+            this.dataGridView1.Name = "dataGridView1";
+            this.dataGridView1.ReadOnly = true;
+            this.dataGridView1.RowHeadersVisible = false;
+            this.dataGridView1.RowTemplate.Height = 150;
+            this.dataGridView1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dataGridView1.Size = new System.Drawing.Size(1153, 460);
+            this.dataGridView1.TabIndex = 0;
+            this.dataGridView1.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dataGridView1_CellFormatting);
+            this.dataGridView1.SelectionChanged += new System.EventHandler(this.dataGridView1_SelectionChanged);
+            //
+            // colImage
+            //
+            this.colImage.HeaderText = "";
+            this.colImage.ImageLayout = System.Windows.Forms.DataGridViewImageCellLayout.Zoom;
+            this.colImage.Name = "colImage";
+            this.colImage.ReadOnly = true;
+            this.colImage.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            this.colImage.Width = 150;
+            //
+            // colDate
+            //
+            this.colDate.DefaultCellStyle.Format = "yyyy/MM/dd hh\\:mm";
+            this.colDate.HeaderText = "Date";
+            this.colDate.Name = "colDate";
+            this.colDate.ReadOnly = true;
+            //
+            // colDirectory
+            //
+            this.colDirectory.HeaderText = "Directory";
+            this.colDirectory.Name = "colDirectory";
+            this.colDirectory.ReadOnly = true;
+            this.colDirectory.Width = 258;
+            //
+            // colFrame
+            //
+            this.colFrame.HeaderText = "Frame";
+            this.colFrame.Name = "colFrame";
+            this.colFrame.ReadOnly = true;
+            this.colFrame.Width = 60;
+            //
+            // colAircraft
+            //
+            this.colAircraft.HeaderText = "Aircraft";
+            this.colAircraft.Name = "colAircraft";
+            this.colAircraft.ReadOnly = true;
+            this.colAircraft.Width = 60;
+            //
+            // colDuration
+            //
+            this.colDuration.HeaderText = "Duration";
+            this.colDuration.Name = "colDuration";
+            this.colDuration.ReadOnly = true;
+            //
+            // colName
+            //
+            this.colName.HeaderText = "FileName";
+            this.colName.Name = "colName";
+            this.colName.ReadOnly = true;
+            this.colName.Width = 178;
+            //
+            // colSize
+            //
+            this.colSize.HeaderText = "Size";
+            this.colSize.Name = "colSize";
+            this.colSize.ReadOnly = true;
+            this.colSize.Width = 60;
+            //
+            // colHome
+            //
+            this.colHome.HeaderText = "Home";
+            this.colHome.Name = "colHome";
+            this.colHome.ReadOnly = true;
+            this.colHome.Width = 60;
+            //
+            // colTimeInAir
+            //
+            this.colTimeInAir.HeaderText = "TimeInAir, sec";
+            this.colTimeInAir.Name = "colTimeInAir";
+            this.colTimeInAir.ReadOnly = true;
+            this.colTimeInAir.Width = 60;
+            //
+            // colDistTraveled
+            //
+            this.colDistTraveled.HeaderText = "DistTraveled, m";
+            this.colDistTraveled.Name = "colDistTraveled";
+            this.colDistTraveled.ReadOnly = true;
+            this.colDistTraveled.Width = 60;
+            //
+            // colCamMSG
+            //
+            this.colCamMSG.HeaderText = "CamMSG";
+            this.colCamMSG.Name = "colCamMSG";
+            this.colCamMSG.ReadOnly = true;
+            this.colCamMSG.Width = 60;
+            //
             // BUT_changedir
-            // 
+            //
             this.BUT_changedir.AutoSize = true;
             this.BUT_changedir.Location = new System.Drawing.Point(117, 13);
             this.BUT_changedir.Name = "BUT_changedir";
@@ -183,9 +176,9 @@
             this.BUT_changedir.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
             this.BUT_changedir.UseVisualStyleBackColor = true;
             this.BUT_changedir.Click += new System.EventHandler(this.BUT_changedir_Click);
-            // 
+            //
             // btnDeleteLog
-            // 
+            //
             this.btnDeleteLog.Enabled = false;
             this.btnDeleteLog.Location = new System.Drawing.Point(1061, 13);
             this.btnDeleteLog.Name = "btnDeleteLog";
@@ -195,18 +188,18 @@
             this.btnDeleteLog.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
             this.btnDeleteLog.UseVisualStyleBackColor = true;
             this.btnDeleteLog.Click += new System.EventHandler(this.btnDeleteLog_Click);
-            // 
+            //
             // lbStats
-            // 
+            //
             this.lbStats.Location = new System.Drawing.Point(683, 12);
             this.lbStats.Name = "lbStats";
             this.lbStats.resize = false;
             this.lbStats.Size = new System.Drawing.Size(372, 23);
             this.lbStats.TabIndex = 3;
             this.lbStats.Text = "Selected: 0";
-            // 
+            //
             // but_defaultlogdir
-            // 
+            //
             this.but_defaultlogdir.AutoSize = true;
             this.but_defaultlogdir.Location = new System.Drawing.Point(12, 13);
             this.but_defaultlogdir.Name = "but_defaultlogdir";
@@ -216,19 +209,19 @@
             this.but_defaultlogdir.TextColorNotEnabled = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(87)))), ((int)(((byte)(4)))));
             this.but_defaultlogdir.UseVisualStyleBackColor = true;
             this.but_defaultlogdir.Click += new System.EventHandler(this.but_defaultlogdir_Click);
-            // 
+            //
             // LogIndex
-            // 
+            //
             this.ClientSize = new System.Drawing.Size(1177, 514);
             this.Controls.Add(this.but_defaultlogdir);
             this.Controls.Add(this.lbStats);
             this.Controls.Add(this.btnDeleteLog);
             this.Controls.Add(this.BUT_changedir);
-            this.Controls.Add(this.objectListView1);
+            this.Controls.Add(this.dataGridView1);
             this.Name = "LogIndex";
             this.Text = "LogIndex";
             this.Load += new System.EventHandler(this.LogIndex_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.objectListView1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -236,20 +229,20 @@
 
         #endregion
 
-        private BrightIdeasSoftware.FastObjectListView objectListView1;
-        private BrightIdeasSoftware.OLVColumn olvColumnImage;
-        private BrightIdeasSoftware.OLVColumn olvColumnName;
-        private BrightIdeasSoftware.OLVColumn olvColumnduration;
-        private BrightIdeasSoftware.OLVColumn olvColumndir;
+        private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.DataGridViewImageColumn colImage;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDate;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDirectory;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFrame;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colAircraft;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDuration;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSize;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colHome;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTimeInAir;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDistTraveled;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCamMSG;
         private Controls.MyButton BUT_changedir;
-        private BrightIdeasSoftware.OLVColumn olvColumnDate;
-        private BrightIdeasSoftware.OLVColumn olvColumnSysid;
-        private BrightIdeasSoftware.OLVColumn olvColumnSize;
-        private BrightIdeasSoftware.OLVColumn olvColumnHome;
-        private BrightIdeasSoftware.OLVColumn olvColumnTimeInAir;
-        private BrightIdeasSoftware.OLVColumn olvColumnFrame;
-        private BrightIdeasSoftware.OLVColumn olvColumnDistTraveled;
-        private BrightIdeasSoftware.OLVColumn olvColumnCamMSG;
         private Controls.MyButton btnDeleteLog;
         private Controls.MyLabel lbStats;
         private Controls.MyButton but_defaultlogdir;
