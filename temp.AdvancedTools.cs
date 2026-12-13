@@ -553,7 +553,7 @@ namespace MissionPlanner
 
         private static string ToolDescription(Tool tool, bool available)
         {
-            return available ? tool.Description : tool.Description + " Â· " + TextFor("VehicleRequired");
+            return available ? tool.Description : tool.Description + " \u00B7 " + TextFor("VehicleRequired");
         }
 
         private void RunTool(Tool tool, object sender, EventArgs args)
