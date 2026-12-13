@@ -28,6 +28,17 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             startup = true;
 
             InitializeComponent();
+#if !LIB
+            temp.AdvancedToolsOpened += TrackAdvancedTools;
+            Disposed += (sender, args) =>
+            {
+                temp.AdvancedToolsOpened -= TrackAdvancedTools;
+                if (advancedTools != null)
+                    advancedTools.FormClosed -= AdvancedToolsClosed;
+            };
+            if (temp.OpenAdvancedTools is temp window)
+                TrackAdvancedTools(window);
+#endif
             CMB_Layout.Items.Add(DisplayNames.Basic);
             CMB_Layout.Items.Add(DisplayNames.Advanced);
             CMB_Layout.Items.Add(DisplayNames.Custom);
@@ -996,16 +1007,26 @@ namespace MissionPlanner.GCSViews.ConfigurationView
 #if LIB
                 advancedTools = new temp();
                 advancedTools.Show();
-#else
-                advancedTools = temp.ShowAdvancedTools();
-#endif
                 advancedTools.FormClosed += AdvancedToolsClosed;
+#else
+                if (advancedTools == null)
+                    temp.ShowAdvancedTools();
+#endif
             }
             else
             {
                 advancedTools?.Close();
             }
         }
+
+#if !LIB
+        private void TrackAdvancedTools(temp window)
+        {
+            advancedTools = window;
+            window.FormClosed += AdvancedToolsClosed;
+            chk_temp.Checked = true;
+        }
+#endif
 
         private void AdvancedToolsClosed(object sender, FormClosedEventArgs e)
         {

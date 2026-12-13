@@ -3825,6 +3825,18 @@
   <data name="Advanced.ReplayStatus" xml:space="preserve">
     <value>Vehicle {0}, component {1} · log playback</value>
   </data>
+  <data name="Advanced.Stale" xml:space="preserve">
+    <value>Vehicle {0}, component {1} · no recent data</value>
+  </data>
+  <data name="Advanced.PlaybackStopped" xml:space="preserve">
+    <value>Vehicle {0}, component {1} · log playback stopped</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_RECOVERY_SYSTEM" xml:space="preserve">
+    <value>Recovery system</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_LEAK" xml:space="preserve">
+    <value>Leak detection</value>
+  </data>
   <data name="Advanced.VehicleRequired" xml:space="preserve">
     <value>Requires vehicle</value>
   </data>

@@ -68,65 +68,93 @@ namespace MissionPlanner.Controls
 
         protected override void OnPaint(PaintEventArgs pevent)
         {
-            if (inOnPaint || Width < 2 || Height < 2)
+            //base.OnPaint(pevent);
+
+            if (inOnPaint)
                 return;
 
             inOnPaint = true;
+
             try
             {
-                var graphics = pevent.Graphics;
-                graphics.Clear(BackColor);
-                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Graphics gr = pevent.Graphics;
 
-                var bounds = new Rectangle(0, 0, Width, Height);
-                int right = Width - 1;
-                int bottom = Height - 1;
-                const int corner = 1;
-                using (var fill = new LinearGradientBrush(bounds, BGGradTop, BGGradBot, LinearGradientMode.Vertical))
-                using (var pen = new Pen(Outline))
-                using (var outline = new GraphicsPath())
-                using (var textBrush = new SolidBrush(Enabled ? TextColor : TextColorNotEnabled))
-                using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                gr.Clear(this.BackColor);
+
+                gr.SmoothingMode = SmoothingMode.AntiAlias;
+
+                Rectangle outside = new Rectangle(0, 0, this.Width, this.Height);
+
+                LinearGradientBrush linear = new LinearGradientBrush(outside, BGGradTop, BGGradBot, LinearGradientMode.Vertical);
+
+                Pen mypen = new Pen(Outline, 1);
+
+                GraphicsPath outline = new GraphicsPath();
+
+                float wid = this.Height / 3f;
+
+                wid = 1;
+
+                int width = this.Width - 1;
+                int height = this.Height - 1;
+
+                // tl
+                outline.AddArc(0, 0, wid, wid, 180, 90);
+                // top line
+                outline.AddLine(wid, 0, width - wid, 0);
+                // tr
+                outline.AddArc(width - wid, 0, wid, wid, 270, 90);
+                // br
+                outline.AddArc(width - wid, height - wid, wid, wid, 0, 90);
+                // bottom line
+                outline.AddLine(wid, height, width - wid, height);
+                // bl
+                outline.AddArc(0, height - wid, wid, wid, 90, 90);
+                // left line
+                outline.AddLine(0, height - wid, 0, wid - wid / 2);
+
+
+                gr.FillPath(linear, outline);
+
+                gr.DrawPath(mypen, outline);
+
+                SolidBrush mybrush = this.Enabled ? new SolidBrush(TextColor) : new SolidBrush(TextColorNotEnabled);
+
+                if (_mouseover)
                 {
-                    outline.AddArc(0, 0, corner, corner, 180, 90);
-                    outline.AddLine(corner, 0, right - corner, 0);
-                    outline.AddArc(right - corner, 0, corner, corner, 270, 90);
-                    outline.AddLine(right, corner, right, bottom - corner);
-                    outline.AddArc(right - corner, bottom - corner, corner, corner, 0, 90);
-                    outline.AddLine(right - corner, bottom, corner, bottom);
-                    outline.AddArc(0, bottom - corner, corner, corner, 90, 90);
-                    outline.AddLine(0, bottom - corner, 0, corner / 2f);
+                    SolidBrush brush = new SolidBrush(ColorMouseOver);
 
-                    graphics.FillPath(fill, outline);
-                    graphics.DrawPath(pen, outline);
-                    if (_mouseover)
-                    {
-                        using (var brush = new SolidBrush(ColorMouseOver))
-                            graphics.FillPath(brush, outline);
-                    }
-                    if (_mousedown)
-                    {
-                        using (var brush = new SolidBrush(ColorMouseDown))
-                            graphics.FillPath(brush, outline);
-                    }
-                    if (!Enabled)
-                    {
-                        using (var brush = new SolidBrush(ColorNotEnabled))
-                            graphics.FillPath(brush, outline);
-                    }
-
-                    string display = Text;
-                    int mnemonic = UseMnemonic ? display.IndexOf('&') : -1;
-                    if (mnemonic != -1)
-                        display = display.Remove(mnemonic, 1);
-                    graphics.DrawString(display, Font, textBrush, bounds, format);
+                    gr.FillPath(brush, outline);
                 }
+                if (_mousedown)
+                {
+                    SolidBrush brush = new SolidBrush(ColorMouseDown);
+
+                    gr.FillPath(brush, outline);
+                }
+
+                if (!this.Enabled)
+                {
+                    SolidBrush brush = new SolidBrush(_ColorNotEnabled);
+
+                    gr.FillPath(brush, outline);
+                }
+
+
+                StringFormat stringFormat = new StringFormat();
+                stringFormat.Alignment = StringAlignment.Center;
+                stringFormat.LineAlignment = StringAlignment.Center;
+
+                string display = this.Text;
+                int amppos = UseMnemonic ? display.IndexOf('&') : -1;
+                if (amppos != -1)
+                    display = display.Remove(amppos, 1);
+
+                gr.DrawString(display, this.Font, mybrush, outside, stringFormat);
             }
             catch { }
-            finally
-            {
-                inOnPaint = false;
-            }
+
+            inOnPaint = false;
         }
 
         protected override void OnClick(EventArgs e)
@@ -143,38 +171,24 @@ namespace MissionPlanner.Controls
         {
             _mouseover = true;
             base.OnMouseEnter(e);
-            Invalidate();
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             _mouseover = false;
             base.OnMouseLeave(e);
-            Invalidate();
         }
 
         protected override void OnMouseDown(MouseEventArgs mevent)
         {
             _mousedown = true;
             base.OnMouseDown(mevent);
-            Invalidate();
         }
 
         protected override void OnMouseUp(MouseEventArgs mevent)
         {
             _mousedown = false;
             base.OnMouseUp(mevent);
-            Invalidate();
-        }
-
-        protected override void OnMouseCaptureChanged(EventArgs e)
-        {
-            base.OnMouseCaptureChanged(e);
-            if (!Capture && _mousedown)
-            {
-                _mousedown = false;
-                Invalidate();
-            }
         }
 
         protected override void WndProc(ref Message m)
