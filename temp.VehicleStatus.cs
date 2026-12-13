@@ -71,18 +71,29 @@ namespace MissionPlanner
                 grid.Rows[index].Tag = (uint)sensor;
             }
 
+            foreach (MAVLink.MAV_SYS_STATUS_SENSOR_EXTENDED sensor in
+                Enum.GetValues(typeof(MAVLink.MAV_SYS_STATUS_SENSOR_EXTENDED)))
+            {
+                int index = grid.Rows.Add(TextFor("Sensor." + sensor) ?? sensor.ToString());
+                grid.Rows[index].Tag = sensor;
+            }
+
             return grid;
         }
 
         private void UpdateVehicle()
         {
             var port = MainV2.comPort;
-            bool playback = port?.logreadmode == true;
-            var vehicle = playback || port?.BaseStream?.IsOpen == true ? port.MAV : null;
+            bool open = port?.BaseStream?.IsOpen == true;
+            bool playback = port?.logreadmode == true || (!open && port?.logplaybackfile != null);
+            var vehicle = playback || open ? port.MAV : null;
             if (vehicle?.sysid == 0)
                 vehicle = null;
+            bool stale = !playback && vehicle != null && !IsReceiving(vehicle);
+            var connectionKey = playback ? (port.logreadmode ? "ReplayStatus" : "PlaybackStopped")
+                : stale ? "Stale" : "Connected";
             connection.Text = vehicle == null ? TextFor("Disconnected")
-                : string.Format(TextFor(playback ? "ReplayStatus" : "Connected"), vehicle.sysid, vehicle.compid);
+                : string.Format(TextFor(connectionKey), vehicle.sysid, vehicle.compid);
 
             if (!showingStatus)
             {
@@ -90,9 +101,14 @@ namespace MissionPlanner
                 return;
             }
 
-            var packet = vehicle?.getPacketLast((uint)MAVLink.MAVLINK_MSG_ID.SYS_STATUS);
-            if (!playback && packet != null && DateTime.UtcNow - packet.rxtime > VehicleStatusTimeout)
-                packet = null;
+            var packet = stale ? null : vehicle?.getPacketLast((uint)MAVLink.MAVLINK_MSG_ID.SYS_STATUS);
+            if (packet != null)
+            {
+                // Playback timestamps use the log clock, which can pause or move backwards.
+                var now = playback ? port.lastlogread : DateTime.UtcNow;
+                if (packet.rxtime > now || now - packet.rxtime > VehicleStatusTimeout)
+                    packet = null;
+            }
 
             var status = packet?.data as MAVLink.mavlink_sys_status_t?;
             if (!status.HasValue)
@@ -125,12 +141,21 @@ namespace MissionPlanner
             var background = statusGrid.RowsDefaultCellStyle.BackColor;
             var faultColor = background.GetBrightness() < 0.5f ? Color.LightSalmon : Color.DarkRed;
 
+            bool hasExtensions = (status.onboard_control_sensors_present &
+                (uint)MAVLink.MAV_SYS_STATUS_SENSOR.MAV_SYS_STATUS_EXTENSION_USED) != 0;
             foreach (DataGridViewRow row in statusGrid.Rows)
             {
+                bool extended = row.Tag is MAVLink.MAV_SYS_STATUS_SENSOR_EXTENDED;
+                if (extended)
+                {
+                    row.Visible = hasExtensions;
+                    if (!hasExtensions)
+                        continue;
+                }
                 uint mask = (uint)row.Tag;
-                bool present = (status.onboard_control_sensors_present & mask) != 0;
-                bool enabled = (status.onboard_control_sensors_enabled & mask) != 0;
-                bool healthy = (status.onboard_control_sensors_health & mask) != 0;
+                bool present = ((extended ? status.onboard_control_sensors_present_extended : status.onboard_control_sensors_present) & mask) != 0;
+                bool enabled = ((extended ? status.onboard_control_sensors_enabled_extended : status.onboard_control_sensors_enabled) & mask) != 0;
+                bool healthy = ((extended ? status.onboard_control_sensors_health_extended : status.onboard_control_sensors_health) & mask) != 0;
                 bool reportHealth = present && enabled;
                 row.Cells[1].Value = present ? presentText : absentText;
                 row.Cells[2].Value = enabled ? enabledText : present ? disabledText : unknown;

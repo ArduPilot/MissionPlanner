@@ -28,7 +28,7 @@ jobs:
 
       # Render the HUD through OpenGL on Mesa llvmpipe (software) and validate the frame.
       # mesa-dist-win's MSVC 26.x build ships without OpenGL, so use the MinGW x64 build.
-      - name: OpenGL HUD test (Mesa llvmpipe)
+      - name: Advanced Tools and OpenGL HUD tests (Mesa llvmpipe)
         shell: pwsh
         env:
           MESA_VERSION: 26.2.6
@@ -43,7 +43,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:MP_OPENGL32_PATH = "$PWD\mesa\opengl32.dll"
           $env:MP_GL_SCREENSHOT = "$PWD\test-results\opengl-hud-windows.png"
-          dotnet test MissionPlannerTests/MissionPlannerTests.csproj --configuration Release --filter "FullyQualifiedName~HudOpenGLTests" --logger "console;verbosity=detailed" -- RunConfiguration.TargetPlatform=x64
+          dotnet test MissionPlannerTests/MissionPlannerTests.csproj --configuration Release --filter "FullyQualifiedName~HudOpenGLTests|FullyQualifiedName~AdvancedToolsTests" --logger "console;verbosity=detailed" -- RunConfiguration.TargetPlatform=x64
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
