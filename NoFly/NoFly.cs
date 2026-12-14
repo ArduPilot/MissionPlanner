@@ -8,6 +8,7 @@ using SharpKml.Dom;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -198,6 +199,62 @@ namespace MissionPlanner.NoFly
                                 }
                             }
 
+                        }
+                    };
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                // US FAA Temporary Flight Restrictions (Config > Planner > Show TFRs)
+                var tfrs = Utilities.nfz.USTFR.LoadTFR().Result;
+
+                if (tfrs != null)
+                    UpdateNoFlyZoneEvent += (sender, args) =>
+                    {
+                        foreach (var item in tfrs.Features)
+                        {
+                            if (item.Geometry == null || item.Geometry.Type != GeoJSONObjectType.Polygon)
+                                continue;
+
+                            object expires;
+                            DateTime expiry;
+                            if (item.Properties.TryGetValue("expires_utc", out expires) && expires != null &&
+                                DateTime.TryParse(expires.ToString(), CultureInfo.InvariantCulture,
+                                    DateTimeStyles.AdjustToUniversal, out expiry) &&
+                                expiry < DateTime.UtcNow)
+                                continue;
+
+                            var poly = (GeoJSON.Net.Geometry.Polygon)item.Geometry;
+                            var coordinates =
+                                poly.Coordinates[0].Coordinates.OfType<GeoJSON.Net.Geometry.Position>()
+                                    .Select(c => new PointLatLng(c.Latitude, c.Longitude))
+                                    .ToList();
+
+                            var close = coordinates.Any(a => a.ToPLLA(0).GetDistance(args) < proximity);
+                            if (!close)
+                                continue;
+
+                            object id, active;
+                            item.Properties.TryGetValue("id", out id);
+                            item.Properties.TryGetValue("active_now", out active);
+                            var name = "TFR" + id;
+                            // in effect now: red; scheduled: orange
+                            var color = Equals(active, true) ? Color.Red : Color.Orange;
+
+                            GMapPolygon tfrpolygon = new GMapPolygon(coordinates, name);
+                            tfrpolygon.Tag = item;
+                            tfrpolygon.Stroke.Color = color;
+                            tfrpolygon.Fill = new SolidBrush(Color.FromArgb(30, color));
+
+                            MainV2.instance.BeginInvoke(new Action(() =>
+                            {
+                                if (kmlpolygonsoverlay.Polygons.Any(a => a.Name == name))
+                                    return;
+                                kmlpolygonsoverlay.Polygons.Add(tfrpolygon);
+                            }));
                         }
                     };
             }
