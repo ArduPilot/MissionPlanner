@@ -227,7 +227,4 @@
   <data name="chk_none_default.Text" xml:space="preserve">
     <value>只显示已修改项</value>
   </data>
-  <data name="but_collapse.Text" xml:space="preserve">
-    <value>&lt;</value>
-  </data>
 </root>

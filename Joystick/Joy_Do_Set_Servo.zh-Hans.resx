@@ -121,9 +121,6 @@
   <data name="label1.Text" xml:space="preserve">
     <value>舵机编号</value>
   </data>
-  <data name="label2.Text" xml:space="preserve">
-    <value>PWM</value>
-  </data>
   <data name="$this.Text" xml:space="preserve">
     <value>设置舵机</value>
   </data>

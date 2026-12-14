@@ -133,18 +133,6 @@
   <data name="cb_tmotor.Text" xml:space="preserve">
     <value>使用 T-Motor Flame 电调？</value>
   </data>
-  <data name="t_prop.Text" xml:space="preserve">
-    <value>12</value>
-  </data>
-  <data name="t_cellcount.Text" xml:space="preserve">
-    <value>4</value>
-  </data>
-  <data name="t_cellmax.Text" xml:space="preserve">
-    <value>4.2</value>
-  </data>
-  <data name="t_cellmin.Text" xml:space="preserve">
-    <value>3.3</value>
-  </data>
   <data name="btn_docalc.Text" xml:space="preserve">
     <value>计算初始参数</value>
   </data>
@@ -153,9 +141,6 @@
   </data>
   <data name="cb_suggested.Text" xml:space="preserve">
     <value>是否添加推荐设置（4.0 及以上固件：电池故障保护与围栏）？</value>
-  </data>
-  <data name="linkLabel1.Text" xml:space="preserve">
-    <value>https://ardupilot.org/copter/docs/tuning-process-instructions.html</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
     <value>有关初始参数设置与调参的详细说明，请点击下面的链接。</value>

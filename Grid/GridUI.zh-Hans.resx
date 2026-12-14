@@ -117,53 +117,26 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="lbl_minshutter.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
   <data name="label44.Text" xml:space="preserve">
     <value>最小快门速度:</value>
-  </data>
-  <data name="lbl_gndelev.Text" xml:space="preserve">
-    <value>0.00</value>
   </data>
   <data name="label40.Text" xml:space="preserve">
     <value>地面海拔:</value>
   </data>
-  <data name="lbl_turnrad.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
   <data name="label36.Text" xml:space="preserve">
     <value>转弯直径 (45° 时):</value>
-  </data>
-  <data name="lbl_photoevery.Text" xml:space="preserve">
-    <value>0.00</value>
   </data>
   <data name="label35.Text" xml:space="preserve">
     <value>拍照间隔(估计):</value>
   </data>
-  <data name="lbl_flighttime.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
   <data name="label31.Text" xml:space="preserve">
     <value>飞行时间(估计):</value>
-  </data>
-  <data name="lbl_distbetweenlines.Text" xml:space="preserve">
-    <value>0.00</value>
   </data>
   <data name="label25.Text" xml:space="preserve">
     <value>线间距:</value>
   </data>
-  <data name="lbl_footprint.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
   <data name="label30.Text" xml:space="preserve">
     <value>覆盖幅宽:</value>
-  </data>
-  <data name="lbl_strips.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
-  <data name="lbl_pictures.Text" xml:space="preserve">
-    <value>0.00</value>
   </data>
   <data name="label33.Text" xml:space="preserve">
     <value>航带数:</value>
@@ -171,23 +144,11 @@
   <data name="label34.Text" xml:space="preserve">
     <value>照片数:</value>
   </data>
-  <data name="lbl_grndres.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
   <data name="label29.Text" xml:space="preserve">
     <value>地面分辨率: </value>
   </data>
-  <data name="lbl_spacing.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
   <data name="label27.Text" xml:space="preserve">
     <value>影像间距: </value>
-  </data>
-  <data name="lbl_distance.Text" xml:space="preserve">
-    <value>0.00</value>
-  </data>
-  <data name="lbl_area.Text" xml:space="preserve">
-    <value>0.00</value>
   </data>
   <data name="label23.Text" xml:space="preserve">
     <value>距离: </value>
@@ -207,29 +168,14 @@
   <data name="label39.Text" xml:space="preserve">
     <value>PWM 低</value>
   </data>
-  <data name="rad_do_set_servo.Text" xml:space="preserve">
-    <value>DO_SET_SERVO</value>
-  </data>
   <data name="chk_stopstart.Text" xml:space="preserve">
     <value>分段触发</value>
-  </data>
-  <data name="label18.Text" xml:space="preserve">
-    <value>PWM</value>
   </data>
   <data name="label17.Text" xml:space="preserve">
     <value>循环时间 [秒]</value>
   </data>
   <data name="label16.Text" xml:space="preserve">
     <value>舵机</value>
-  </data>
-  <data name="rad_digicam.Text" xml:space="preserve">
-    <value>DO_DIGICAM_CONTROL</value>
-  </data>
-  <data name="rad_repeatservo.Text" xml:space="preserve">
-    <value>DO_REPEAT_SERVO</value>
-  </data>
-  <data name="rad_trigdist.Text" xml:space="preserve">
-    <value>CAM_TRIGG_DIST</value>
   </data>
   <data name="groupBox3.Text" xml:space="preserve">
     <value>触发方式</value>
@@ -248,18 +194,6 @@
   </data>
   <data name="label12.Text" xml:space="preserve">
     <value>厘米/像素</value>
-  </data>
-  <data name="TXT_sensheight.Text" xml:space="preserve">
-    <value>4.62</value>
-  </data>
-  <data name="TXT_senswidth.Text" xml:space="preserve">
-    <value>6.16</value>
-  </data>
-  <data name="TXT_imgheight.Text" xml:space="preserve">
-    <value>3456</value>
-  </data>
-  <data name="TXT_imgwidth.Text" xml:space="preserve">
-    <value>4608</value>
   </data>
   <data name="label9.Text" xml:space="preserve">
     <value>传感器高度 [毫米]</value>
@@ -314,15 +248,6 @@
   </data>
   <data name="chk_spline.Text" xml:space="preserve">
     <value>样条退出/进入</value>
-  </data>
-  <data name="TXT_headinghold.Text" xml:space="preserve">
-    <value>0</value>
-  </data>
-  <data name="BUT_headingholdminus.Text" xml:space="preserve">
-    <value>--</value>
-  </data>
-  <data name="BUT_headingholdplus.Text" xml:space="preserve">
-    <value>+</value>
   </data>
   <data name="CHK_copter_headingholdlock.Text" xml:space="preserve">
     <value>从网格解锁</value>

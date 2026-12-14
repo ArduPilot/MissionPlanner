@@ -147,9 +147,6 @@
   <data name="label2.Text">
     <value>输出：</value>
   </data>
-  <data name="labelBytes.Text" xml:space="preserve">
-    <value>label3</value>
-  </data>
   <data name="BUT_clearlogs.ToolTip" xml:space="preserve">
     <value>删除已连接载具上的全部日志。</value>
   </data>

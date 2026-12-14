@@ -127,15 +127,6 @@
   <data name="label2.Text" xml:space="preserve">
     <value>主</value>
   </data>
-  <data name="label3.Text" xml:space="preserve">
-    <value>X</value>
-  </data>
-  <data name="label4.Text" xml:space="preserve">
-    <value>Y</value>
-  </data>
-  <data name="label5.Text" xml:space="preserve">
-    <value>Z</value>
-  </data>
   <data name="label6.Text" xml:space="preserve">
     <value>第三</value>
   </data>

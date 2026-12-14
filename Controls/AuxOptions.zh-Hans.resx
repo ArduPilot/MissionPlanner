@@ -130,16 +130,4 @@
   <data name="but_mid.Text" xml:space="preserve">
     <value>中</value>
   </data>
-  <data name="TXT_highvalue.Text" xml:space="preserve">
-    <value>2</value>
-  </data>
-  <data name="TXT_rcchannel.Text" xml:space="preserve">
-    <value>1</value>
-  </data>
-  <data name="txt_midvalue.Text" xml:space="preserve">
-    <value>1</value>
-  </data>
-  <data name="TXT_low_value.Text" xml:space="preserve">
-    <value>0</value>
-  </data>
 </root>
