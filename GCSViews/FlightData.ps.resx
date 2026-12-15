@@ -1,0 +1,534 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="recordHudToAVIToolStripMenuItem.Text" xml:space="preserve">
+    <value>د HUD ثبتول په AVI بڼه</value>
+  </data>
+  <data name="stopRecordToolStripMenuItem.Text" xml:space="preserve">
+    <value>ثبتول درول</value>
+  </data>
+  <data name="setMJPEGSourceToolStripMenuItem.Text" xml:space="preserve">
+    <value>د MJPEG سرچینه ټاکل</value>
+  </data>
+  <data name="startCameraToolStripMenuItem.Text" xml:space="preserve">
+    <value>کمره پیلول</value>
+  </data>
+  <data name="setGStreamerSourceToolStripMenuItem.Text" xml:space="preserve">
+    <value>د GStreamer سرچینه ټاکل</value>
+  </data>
+  <data name="hereLinkVideoToolStripMenuItem.Text" xml:space="preserve">
+    <value>د HereLink ویډیو</value>
+  </data>
+  <data name="gStreamerStopToolStripMenuItem.Text" xml:space="preserve">
+    <value>GStreamer درول</value>
+  </data>
+  <data name="videoToolStripMenuItem.Text" xml:space="preserve">
+    <value>ویډیو</value>
+  </data>
+  <data name="setAspectRatioToolStripMenuItem.Text" xml:space="preserve">
+    <value>د اړخونو تناسب ټاکل</value>
+  </data>
+  <data name="userItemsToolStripMenuItem.Text" xml:space="preserve">
+    <value>د کاروونکي توکي</value>
+  </data>
+  <data name="russianHudToolStripMenuItem.Text" xml:space="preserve">
+    <value>روسي HUD</value>
+  </data>
+  <data name="swapWithMapToolStripMenuItem.Text" xml:space="preserve">
+    <value>له نقشې سره بدلول</value>
+  </data>
+  <data name="groundColorToolStripMenuItem.Text" xml:space="preserve">
+    <value>د ځمکې رنګ</value>
+  </data>
+  <data name="setBatteryCellCountToolStripMenuItem.Text" xml:space="preserve">
+    <value>د بیټرۍ د حجرې ولټاژ</value>
+  </data>
+  <data name="showIconsToolStripMenuItem.Text" xml:space="preserve">
+    <value>آیکونونه ښودل</value>
+  </data>
+  <data name="customizeToolStripMenuItem.Text" xml:space="preserve">
+    <value>شخصي کول</value>
+  </data>
+  <data name="multiLineToolStripMenuItem.Text" xml:space="preserve">
+    <value>څو کرښې</value>
+  </data>
+  <data name="setViewCountToolStripMenuItem.Text" xml:space="preserve">
+    <value>د لید شمېر ټاکل</value>
+  </data>
+  <data name="undockToolStripMenuItem.Text" xml:space="preserve">
+    <value>جلا کول (Undock)</value>
+  </data>
+  <data name="quickView1.ToolTip" xml:space="preserve">
+    <value>د بدلولو لپاره دوه ځله کلیک وکړئ</value>
+  </data>
+  <data name="tabQuick.Text" xml:space="preserve">
+    <value>چټک (Quick)</value>
+  </data>
+  <data name="BUT_SendMSG.Text" xml:space="preserve">
+    <value>پیغام</value>
+  </data>
+  <data name="BUT_SendMSG.ToolTip" xml:space="preserve">
+    <value>د وسیلې په لاګ کې د خوندي کولو لپاره پیغام ولېږئ</value>
+  </data>
+  <data name="BUT_abortland.Text" xml:space="preserve">
+    <value>ناستې لغوه کول</value>
+  </data>
+  <data name="BUT_abortland.ToolTip" xml:space="preserve">
+    <value>یوازې د الوتکې (Plane) لپاره</value>
+  </data>
+  <data name="BUT_clear_track.Text" xml:space="preserve">
+    <value>مسیر پاکول</value>
+  </data>
+  <data name="BUT_clear_track.ToolTip" xml:space="preserve">
+    <value>پر نقشه ثبت شوې لاره پاکه کړئ</value>
+  </data>
+  <data name="BUTactiondo.Text" xml:space="preserve">
+    <value>عمل ترسره کړئ</value>
+  </data>
+  <data name="BUTactiondo.ToolTip" xml:space="preserve">
+    <value>په کیڼ اړخ کې ټاکل شوی عمل ترسره کړئ</value>
+  </data>
+  <data name="BUT_resumemis.Text" xml:space="preserve">
+    <value>مأموریت ته دوام ورکول</value>
+  </data>
+  <data name="CMB_setwp.Items" xml:space="preserve">
+    <value>0 (کور)</value>
+  </data>
+  <data name="BUT_ARM.Text" xml:space="preserve">
+    <value>فعال / غیرفعال (Arm/Disarm)</value>
+  </data>
+  <data name="BUT_ARM.ToolTip" xml:space="preserve">
+    <value>وسیله فعاله (Arm) کړئ</value>
+  </data>
+  <data name="BUT_mountmode.Text" xml:space="preserve">
+    <value>ماونټ ټاکل</value>
+  </data>
+  <data name="BUT_mountmode.ToolTip" xml:space="preserve">
+    <value>په کیڼ اړخ کې حالت ته یې بدلوي</value>
+  </data>
+  <data name="BUT_joystick.Text" xml:space="preserve">
+    <value>جایسټیک</value>
+  </data>
+  <data name="BUT_joystick.ToolTip" xml:space="preserve">
+    <value>خپل جایسټیک تنظیم او فعال کړئ</value>
+  </data>
+  <data name="BUT_RAWSensor.Text" xml:space="preserve">
+    <value>د خامو سینسرونو لید</value>
+  </data>
+  <data name="BUT_RAWSensor.ToolTip" xml:space="preserve">
+    <value>د Gyro، Accel او راډیو خام ارزښتونه وګورئ</value>
+  </data>
+  <data name="BUT_Homealt.Text" xml:space="preserve">
+    <value>د کور ارتفاع ټاکل</value>
+  </data>
+  <data name="BUT_Homealt.ToolTip" xml:space="preserve">
+    <value>اوسنۍ ښکاره شوې ارتفاع د ۰ په توګه وټاکئ</value>
+  </data>
+  <data name="BUTrestartmission.Text" xml:space="preserve">
+    <value>مأموریت بیا پیلول</value>
+  </data>
+  <data name="BUTrestartmission.ToolTip" xml:space="preserve">
+    <value>مأموریت له سره پیلوي</value>
+  </data>
+  <data name="BUT_quickrtl.Text" xml:space="preserve">
+    <value>کور ته ستنېدل (RTL)</value>
+  </data>
+  <data name="BUT_quickrtl.ToolTip" xml:space="preserve">
+    <value>حالت RTL ته بدل کړئ</value>
+  </data>
+  <data name="BUT_quickmanual.Text" xml:space="preserve">
+    <value>درېدل (Loiter)</value>
+  </data>
+  <data name="BUT_quickmanual.ToolTip" xml:space="preserve">
+    <value>حالت لاسي/ثبات (Manual/Stabilize) ته بدل کړئ</value>
+  </data>
+  <data name="BUT_setwp.Text" xml:space="preserve">
+    <value>نقطه (WP) ټاکل</value>
+  </data>
+  <data name="BUT_setwp.ToolTip" xml:space="preserve">
+    <value>اوسنۍ هدف نقطه بدلوي</value>
+  </data>
+  <data name="BUT_quickauto.Text" xml:space="preserve">
+    <value>اتومات (Auto)</value>
+  </data>
+  <data name="BUT_quickauto.ToolTip" xml:space="preserve">
+    <value>حالت اتومات (Auto) ته بدل کړئ</value>
+  </data>
+  <data name="BUT_setmode.Text" xml:space="preserve">
+    <value>حالت ټاکل</value>
+  </data>
+  <data name="BUT_setmode.ToolTip" xml:space="preserve">
+    <value>په کیڼ اړخ کې حالت ته یې بدلوي</value>
+  </data>
+  <data name="tabActions.Text" xml:space="preserve">
+    <value>کړنې (Actions)</value>
+  </data>
+  <data name="tabPagemessages.Text" xml:space="preserve">
+    <value>پیغامونه</value>
+  </data>
+  <data name="myButton1.Text" xml:space="preserve">
+    <value>درېدل (Loiter)</value>
+  </data>
+  <data name="myButton1.ToolTip" xml:space="preserve">
+    <value>حالت لاسي/ثبات (Manual/Stabilize) ته بدل کړئ</value>
+  </data>
+  <data name="myButton2.Text" xml:space="preserve">
+    <value>کور ته ستنېدل (RTL)</value>
+  </data>
+  <data name="myButton2.ToolTip" xml:space="preserve">
+    <value>حالت RTL ته بدل کړئ</value>
+  </data>
+  <data name="myButton3.Text" xml:space="preserve">
+    <value>اتومات (Auto)</value>
+  </data>
+  <data name="myButton3.ToolTip" xml:space="preserve">
+    <value>حالت اتومات (Auto) ته بدل کړئ</value>
+  </data>
+  <data name="tabActionsSimple.Text" xml:space="preserve">
+    <value>کړنې</value>
+  </data>
+  <data name="tabPagePreFlight.Text" xml:space="preserve">
+    <value>له الوتنې مخکې</value>
+  </data>
+  <data name="Gspeed.ToolTip" xml:space="preserve">
+    <value>د اعظمي حد بدلولو لپاره دوه ځله کلیک وکړئ</value>
+  </data>
+  <data name="tabGauges.Text" xml:space="preserve">
+    <value>میټرونه (Gauges)</value>
+  </data>
+  <data name="fault_clb.Items" xml:space="preserve">
+    <value>ساتنې ته اړتیا</value>
+  </data>
+  <data name="fault_clb.Items1" xml:space="preserve">
+    <value>GPS نشته</value>
+  </data>
+  <data name="fault_clb.Items2" xml:space="preserve">
+    <value>GPS قفل ندی</value>
+  </data>
+  <data name="fault_clb.Items3" xml:space="preserve">
+    <value>د TX سیسټم تېروتنه</value>
+  </data>
+  <data name="fault_clb.Items4" xml:space="preserve">
+    <value>پر ځمکه</value>
+  </data>
+  <data name="XPDRConnect_btn.Text" xml:space="preserve">
+    <value>له ټرانسپونډر سره وصل شئ</value>
+  </data>
+  <data name="tabTransponder.Text" xml:space="preserve">
+    <value>ټرانسپونډر</value>
+  </data>
+  <data name="tabStatus.Text" xml:space="preserve">
+    <value>وضعیت</value>
+  </data>
+  <data name="tabServo.Text" xml:space="preserve">
+    <value>سروو / رېلې</value>
+  </data>
+  <data name="tabAuxFunction.Text" xml:space="preserve">
+    <value>فرعي دنده (Aux)</value>
+  </data>
+  <data name="checkBoxRedirectOutput.Text" xml:space="preserve">
+    <value>د پروګرام وتنې بدلول</value>
+  </data>
+  <data name="BUT_edit_selected.Text" xml:space="preserve">
+    <value>ټاکل شوی سکریپټ سمول</value>
+  </data>
+  <data name="labelSelectedScript.Text" xml:space="preserve">
+    <value>ټاکل شوی سکریپټ: هېڅ</value>
+  </data>
+  <data name="BUT_run_script.Text" xml:space="preserve">
+    <value>سکریپټ چلول</value>
+  </data>
+  <data name="BUT_abort_script.Text" xml:space="preserve">
+    <value>چلېدونکی سکریپټ درول</value>
+  </data>
+  <data name="labelScriptStatus.Text" xml:space="preserve">
+    <value>د سکریپټ وضعیت: هېڅ سکریپټ نه چلېږي</value>
+  </data>
+  <data name="BUT_select_script.Text" xml:space="preserve">
+    <value>سکریپټ ټاکل</value>
+  </data>
+  <data name="tabScripts.Text" xml:space="preserve">
+    <value>سکریپټونه</value>
+  </data>
+  <data name="BUT_GimbalVideo.Text" xml:space="preserve">
+    <value>د ویډیو کنټرول</value>
+  </data>
+  <data name="groupBoxRoll.Text" xml:space="preserve">
+    <value>رول (Roll)</value>
+  </data>
+  <data name="groupBoxYaw.Text" xml:space="preserve">
+    <value>افقي حرکت (Pan)</value>
+  </data>
+  <data name="BUT_resetGimbalPos.Text" xml:space="preserve">
+    <value>موقعیت بیا تنظیمول</value>
+  </data>
+  <data name="groupBoxPitch.Text" xml:space="preserve">
+    <value>عمودي حرکت (Tilt)</value>
+  </data>
+  <data name="tabPayload.Text" xml:space="preserve">
+    <value>د بار (Payload) کنټرول</value>
+  </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value>سرعت</value>
+  </data>
+  <data name="BUT_loadtelem.Text" xml:space="preserve">
+    <value>لاګ لوډ کړئ</value>
+  </data>
+  <data name="BUT_log2kml.Text" xml:space="preserve">
+    <value>Tlog &gt; Kml یا ګراف</value>
+  </data>
+  <data name="BUT_playlog.Text" xml:space="preserve">
+    <value>چالان / درول</value>
+  </data>
+  <data name="tabTLogs.Text" xml:space="preserve">
+    <value>د ټیلی میټري لاګونه</value>
+  </data>
+  <data name="BUT_DFMavlink.Text" xml:space="preserve">
+    <value>د Mavlink له لارې DataFlash لاګ ډاونلوډ کړئ</value>
+  </data>
+  <data name="BUT_georefimage.Text" xml:space="preserve">
+    <value>انځورونو ته جغرافیایي موقعیت ورکول</value>
+  </data>
+  <data name="BUT_logbrowse.Text" xml:space="preserve">
+    <value>لاګ کتل</value>
+  </data>
+  <data name="BUT_matlab.Text" xml:space="preserve">
+    <value>د Matlab فایل جوړول</value>
+  </data>
+  <data name="but_bintolog.Text" xml:space="preserve">
+    <value>.Bin پر .Log بدلول</value>
+  </data>
+  <data name="but_dflogtokml.Text" xml:space="preserve">
+    <value>KML + gpx جوړول</value>
+  </data>
+  <data name="BUT_loganalysis.Text" xml:space="preserve">
+    <value>اتومات تحلیل</value>
+  </data>
+  <data name="tablogbrowse.Text" xml:space="preserve">
+    <value>د DataFlash لاګونه</value>
+  </data>
+  <data name="goHereToolStripMenuItem.Text" xml:space="preserve">
+    <value>دلته الوتنه وکړئ</value>
+  </data>
+  <data name="flyToHereAltToolStripMenuItem.Text" xml:space="preserve">
+    <value>په ټاکلې ارتفاع دلته الوتنه وکړئ</value>
+  </data>
+  <data name="flyToCoordsToolStripMenuItem.Text" xml:space="preserve">
+    <value>مختصاتو ته الوتنه وکړئ</value>
+  </data>
+  <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
+    <value>پاکول</value>
+  </data>
+  <data name="saveFileToolStripMenuItem.Text" xml:space="preserve">
+    <value>فایل خوندي کول</value>
+  </data>
+  <data name="loadFileToolStripMenuItem.Text" xml:space="preserve">
+    <value>فایل لوډ کول</value>
+  </data>
+  <data name="poiatcoordsToolStripMenuItem.Text" xml:space="preserve">
+    <value>مختصات</value>
+  </data>
+  <data name="addPoiToolStripMenuItem.Text" xml:space="preserve">
+    <value>نقطه (POI) زیاتول</value>
+  </data>
+  <data name="pointCameraHereToolStripMenuItem.Text" xml:space="preserve">
+    <value>کمره دلته متمرکزه کړئ</value>
+  </data>
+  <data name="PointCameraCoordsToolStripMenuItem1.Text" xml:space="preserve">
+    <value>کمره مختصاتو ته متمرکزه کړئ</value>
+  </data>
+  <data name="triggerCameraToolStripMenuItem.Text" xml:space="preserve">
+    <value>همدا اوس عکس واخلئ</value>
+  </data>
+  <data name="flightPlannerToolStripMenuItem.Text" xml:space="preserve">
+    <value>د الوتنې پلان جوړوونکی</value>
+  </data>
+  <data name="setEKFHomeHereToolStripMenuItem.Text" xml:space="preserve">
+    <value>د EKF مبدأ همدلته وټاکئ</value>
+  </data>
+  <data name="setHomeHereToolStripMenuItem1.Text" xml:space="preserve">
+    <value>کور همدلته وټاکئ</value>
+  </data>
+  <data name="setHomeHereToolStripMenuItem.Text" xml:space="preserve">
+    <value>کور همدلته وټاکئ</value>
+  </data>
+  <data name="takeOffToolStripMenuItem.Text" xml:space="preserve">
+    <value>الوتل (TakeOff)</value>
+  </data>
+  <data name="onOffCameraOverlapToolStripMenuItem.Text" xml:space="preserve">
+    <value>د کمرې پوښښ</value>
+  </data>
+  <data name="jumpToTagToolStripMenuItem.Text" xml:space="preserve">
+    <value>ټاګ ته ورتلل</value>
+  </data>
+  <data name="gimbalVideoFullSizedToolStripMenuItem.Text" xml:space="preserve">
+    <value>پوره اندازه</value>
+  </data>
+  <data name="gimbalVideoMiniToolStripMenuItem.Text" xml:space="preserve">
+    <value>کوچنی</value>
+  </data>
+  <data name="gimbalVideoPopOutToolStripMenuItem.Text" xml:space="preserve">
+    <value>جلا کړکۍ</value>
+  </data>
+  <data name="gimbalVideoToolStripMenuItem.Text" xml:space="preserve">
+    <value>د ګیمبل ویډیو</value>
+  </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>زوم (Zoom)</value>
+  </data>
+  <data name="but_disablejoystick.Text" xml:space="preserve">
+    <value>جایسټیک غیرفعالول</value>
+  </data>
+  <data name="Zoomlevel.ToolTip" xml:space="preserve">
+    <value>د زوم کچه بدله کړئ</value>
+  </data>
+  <data name="label6.Text" xml:space="preserve">
+    <value>د GPS مسیر (تور)</value>
+  </data>
+  <data name="label5.Text" xml:space="preserve">
+    <value>د هدف لوری</value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>اوسنۍ نقطې (WP) ته مستقیم</value>
+  </data>
+  <data name="label4.Text" xml:space="preserve">
+    <value>اوسنی لوری</value>
+  </data>
+  <data name="lbl_hdop.ToolTip" xml:space="preserve">
+    <value>د GPS دقت (hdop)</value>
+  </data>
+  <data name="lbl_sats.Text" xml:space="preserve">
+    <value>سپوږمکۍ: 0</value>
+  </data>
+  <data name="lbl_sats.ToolTip" xml:space="preserve">
+    <value>د سپوږمکیو شمېر</value>
+  </data>
+  <data name="CHK_autopan.Text" xml:space="preserve">
+    <value>اتومات حرکت (Auto Pan)</value>
+  </data>
+  <data name="CHK_autopan.ToolTip" xml:space="preserve">
+    <value>د اوسني موقعیت پر بنسټ نقشه په اتوماتیک ډول حرکت کوي</value>
+  </data>
+  <data name="CB_tuning.Text" xml:space="preserve">
+    <value>تنظیمات (Tuning)</value>
+  </data>
+  <data name="CB_tuning.ToolTip" xml:space="preserve">
+    <value>د تنظیماتو ګراف وښایاست</value>
+  </data>
+</root>
