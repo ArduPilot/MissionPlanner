@@ -75,10 +75,12 @@ namespace MissionPlannerTests.Controls
                     Check(buttons.All(button => button.Visible), "clearing search restores the catalog");
                     var proximity = buttons.Single(button => button.Text == "Proximity Display");
                     Action update = () => typeof(temp).GetMethod("UpdateVehicle", Private).Invoke(window, null);
-                    Check(!proximity.Enabled, "stale link");
+                    var download = buttons.Single(button => button.Text == "Download Autopilot File");
+                    var connection = Field<Label>(window, "connection");
+                    Check(download.Enabled && connection.Text.Contains("no recent data"), "quiet link remains usable");
                     port.MAV.lastvalidpacket = DateTime.UtcNow;
                     update();
-                    Check(proximity.Enabled, "fresh link");
+                    Check(download.Enabled && !connection.Text.Contains("no recent data"), "fresh link");
                     // A Linux display server need not have a window manager that supports minimising.
                     bool windows = Environment.OSVersion.Platform == PlatformID.Win32NT;
                     if (windows)
@@ -95,7 +97,8 @@ namespace MissionPlannerTests.Controls
                     else
                         window.Show();
                     Application.DoEvents();
-                    Check(timer.Enabled && !proximity.Enabled, "restore refreshes immediately");
+                    Check(timer.Enabled && download.Enabled && connection.Text.Contains("no recent data"),
+                        "restore refreshes the warning without disabling tools");
                     using (var graphics = window.CreateGraphics())
                         foreach (int width in new[] { 820, 1070, 1085, 1140 })
                         {
@@ -105,9 +108,13 @@ namespace MissionPlannerTests.Controls
                                 "painted titles fit at " + width);
                         }
                     stream.Close();
+                    update();
+                    Check(!download.Enabled, "closed link disables live tools");
                     port.logplaybackfile = log;
                     port.logreadmode = true;
                     port.lastlogread = DateTime.Now.AddYears(-1);
+                    update();
+                    Check(proximity.Enabled && !download.Enabled, "playback allows proximity and blocks live tools");
                     var status = new MAVLink.mavlink_sys_status_t
                     {
                         onboard_control_sensors_present = 0x80000001,
@@ -122,12 +129,18 @@ namespace MissionPlannerTests.Controls
                     port.MAV.addPacket(new MAVLink.MAVLinkMessage(bytes, port.lastlogread));
                     Field<Button>(window, "statusButton").PerformClick();
                     var grid = Field<DataGridView>(window, "statusGrid");
-                    Check(grid.Visible && grid.Rows.Count == 33 &&
-                        (string)grid.Rows[31].Cells[3].Value == "Healthy" &&
-                        (string)grid.Rows[32].Cells[3].Value == "Unhealthy", "independent extended fields");
+                    var rows = grid.Rows.Cast<DataGridViewRow>().ToList();
+                    DataGridViewRow Sensor(Enum sensor) => rows.Single(row => sensor.Equals(row.Tag));
+                    var recovery = Sensor(MAVLink.MAV_SYS_STATUS_SENSOR_EXTENDED.MAV_SYS_STATUS_RECOVERY_SYSTEM);
+                    var leak = Sensor(MAVLink.MAV_SYS_STATUS_SENSOR_EXTENDED.MAV_SYS_STATUS_SENSOR_LEAK);
+                    Check(grid.Visible && recovery.Visible && leak.Visible &&
+                        (string)recovery.Cells[3].Value == "Healthy" &&
+                        (string)leak.Cells[3].Value == "Unhealthy", "independent extended fields");
+                    Check((string)Sensor(MAVLink.MAV_SYS_STATUS_SENSOR.MAV_SYS_STATUS_AHRS).Cells[0].Value == "AHRS" &&
+                        rows.All(row => !row.Cells[0].Value.ToString().Contains("_")), "readable sensor names");
                     port.logreadmode = false;
                     update();
-                    Check(grid.Visible && !proximity.Enabled, "pause retains recorded status");
+                    Check(grid.Visible && proximity.Enabled && !download.Enabled, "pause retains recorded status");
                     port.logreadmode = true;
                     port.lastlogread = port.lastlogread.AddSeconds(-1);
                     update();
@@ -140,8 +153,9 @@ namespace MissionPlannerTests.Controls
                         MAVLink.MAVLINK_MSG_ID.SYS_STATUS, status, false, 7, 1);
                     port.MAV.addPacket(new MAVLink.MAVLinkMessage(bytes, port.lastlogread));
                     update();
-                    Check(grid.Visible && grid.Rows.Cast<DataGridViewRow>().Count(row => row.Visible) == 31 &&
-                        (string)grid.Rows[0].Cells[3].Value == "Healthy", "legacy status after seek");
+                    Check(grid.Visible && rows.All(row => row.Visible == (row.Tag is MAVLink.MAV_SYS_STATUS_SENSOR)) &&
+                        (string)Sensor(MAVLink.MAV_SYS_STATUS_SENSOR._3D_GYRO).Cells[3].Value == "Healthy",
+                        "legacy status after seek");
                     window.Close();
                     Check(!check.Checked, "closing clears checkbox");
                     check.Checked = true;

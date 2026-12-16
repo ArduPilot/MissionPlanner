@@ -50,6 +50,17 @@ namespace MissionPlanner
             });
         }
 
+        private static string SensorName(string enumName)
+        {
+            var label = TextFor("Sensor." + enumName);
+            if (label != null)
+                return label;
+
+            var words = enumName.Replace("MAV_SYS_STATUS_SENSOR_", "").Replace("MAV_SYS_STATUS_", "")
+                .Replace('_', ' ').Trim().ToLowerInvariant();
+            return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(words);
+        }
+
         private DataGridView CreateStatusGrid()
         {
             var grid = NewGrid(TextFor("Status"));
@@ -63,18 +74,14 @@ namespace MissionPlanner
                 if (sensor == MAVLink.MAV_SYS_STATUS_SENSOR.MAV_SYS_STATUS_EXTENSION_USED)
                     continue;
 
-                var enumName = sensor.ToString();
-                var name = TextFor("Sensor." + enumName) ??
-                    CultureInfo.InvariantCulture.TextInfo.ToTitleCase(enumName.Replace("MAV_SYS_STATUS_", "")
-                        .Replace('_', ' ').Trim().ToLowerInvariant());
-                int index = grid.Rows.Add(name);
-                grid.Rows[index].Tag = (uint)sensor;
+                int index = grid.Rows.Add(SensorName(sensor.ToString()));
+                grid.Rows[index].Tag = sensor;
             }
 
             foreach (MAVLink.MAV_SYS_STATUS_SENSOR_EXTENDED sensor in
                 Enum.GetValues(typeof(MAVLink.MAV_SYS_STATUS_SENSOR_EXTENDED)))
             {
-                int index = grid.Rows.Add(TextFor("Sensor." + sensor) ?? sensor.ToString());
+                int index = grid.Rows.Add(SensorName(sensor.ToString()));
                 grid.Rows[index].Tag = sensor;
             }
 

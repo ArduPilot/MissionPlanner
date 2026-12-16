@@ -261,6 +261,13 @@ namespace MissionPlanner
                             UseMnemonic = false, Text = ToolDescription(tool, available),
                             TextAlign = ContentAlignment.MiddleLeft
                         };
+                        if (tool.Scope != null)
+                        {
+                            var scope = tool.Scope();
+                            toolDetails.SetToolTip(description, scope);
+                            toolDetails.SetToolTip(button, scope);
+                            button.AccessibleDescription = scope;
+                        }
                         group.Panel.Controls.Add(button);
                         group.Panel.Controls.Add(description);
                         group.Rows.Add(new ToolRow
@@ -518,7 +525,7 @@ namespace MissionPlanner
         private static bool HasLiveVehicle()
         {
             var port = MainV2.comPort;
-            return port?.BaseStream?.IsOpen == true && !port.logreadmode && IsReceiving(port.MAV);
+            return port?.BaseStream?.IsOpen == true && !port.logreadmode && port.MAV?.sysid > 0;
         }
 
         private static bool IsReceiving(MAVState vehicle) =>
@@ -537,17 +544,6 @@ namespace MissionPlanner
                 }
                 toolsHadLiveVehicle = connected;
                 ArrangeToolGroups();
-            }
-
-            foreach (var row in ToolRows.Where(row => row.Tool.Scope != null))
-            {
-                var scope = row.Tool.Scope();
-                if (toolDetails.GetToolTip(row.Description) != scope)
-                {
-                    toolDetails.SetToolTip(row.Description, scope);
-                    toolDetails.SetToolTip(row.Button, scope);
-                    row.Button.AccessibleDescription = scope;
-                }
             }
         }
 
