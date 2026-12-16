@@ -235,11 +235,22 @@ namespace MissionPlanner.Joystick
 
                         var maxctl = Controls.Find("axis" + 1, false).FirstOrDefault();
 
+                        // Lay the rows out in design units. If this screen was already
+                        // HiDPI-scaled, maxctl is too, and ThemeManager below scales the new
+                        // rows from their first row's corner.
+                        float scaled = 1f;
+#if !LIB
+                        if (MonoHiDpi.IsScaled(maxctl))
+                            scaled = MonoHiDpi.LayoutScale;
+#endif
+                        int rowstep = (int)Math.Round(maxctl.Height / scaled);
+                        int gap = (int)Math.Round(100 * scaled);
+
                         for (int f = 0; f < noButtons; f++)
                         {
                             string name = (f).ToString();
 
-                            doButtontoUI(name, maxctl.Right + 100, maxctl.Top + f * maxctl.Height);
+                            doButtontoUI(name, maxctl.Right + gap, maxctl.Top + f * rowstep);
 
                             var config = joy.getButton(f);
 

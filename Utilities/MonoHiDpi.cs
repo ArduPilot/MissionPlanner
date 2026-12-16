@@ -173,7 +173,8 @@ namespace MissionPlanner.Utilities
             }
         }
 
-        private static bool IsScaled(Control c)
+        /// <summary>Whether Apply has scaled this control.</summary>
+        public static bool IsScaled(Control c)
         {
             State state;
             return c != null && scaledControls.TryGetValue(c, out state);
