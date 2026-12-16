@@ -315,6 +315,9 @@ namespace MissionPlanner.Utilities
                 c.Bounds = new Rectangle(location, S(original.Size));
             }
 
+            if (c is CheckBox || c is RadioButton)
+                ScaleGlyph((ButtonBase)c);
+
             // With libgdiplus pinned at 96 DPI, Mono draws a fixed-height Label's text line
             // whole or not at all: a box shorter than the rendered line is left blank
             // (measured: 16.5pt, Font.Height 30, PreferredHeight 34, blank at 30px, drawn at
@@ -360,8 +363,17 @@ namespace MissionPlanner.Utilities
             }
             else if (c is DataGridView grid)
             {
+                // Styles with their own Font (the designer often sets one on the headers)
+                // don't inherit the grid's scaled Font.
+                ScaleStyleFont(grid.ColumnHeadersDefaultCellStyle);
+                ScaleStyleFont(grid.RowHeadersDefaultCellStyle);
+                ScaleStyleFont(grid.DefaultCellStyle);
+                ScaleStyleFont(grid.RowsDefaultCellStyle);
+                ScaleStyleFont(grid.AlternatingRowsDefaultCellStyle);
                 foreach (DataGridViewColumn col in grid.Columns)
                 {
+                    if (col.HasDefaultCellStyle)
+                        ScaleStyleFont(col.DefaultCellStyle);
                     col.MinimumWidth = Math.Max(2, S(col.MinimumWidth));
                     col.Width = S(col.Width);
                 }
@@ -377,6 +389,88 @@ namespace MissionPlanner.Utilities
                 foreach (ColumnHeader col in list.Columns)
                     if (col.Width > 0)
                         col.Width = S(col.Width);
+            }
+        }
+
+        private static void ScaleStyleFont(DataGridViewCellStyle style)
+        {
+            var font = style == null ? null : ScaledFont(style.Font);
+            if (font != null)
+                style.Font = font;
+        }
+
+        // Mono's theme draws the CheckBox/RadioButton glyph at a fixed 13px and lays the
+        // text out after it (ThemeWin32Classic.CheckSize).
+        private const int MonoGlyphSize = 13;
+
+        private static ContentAlignment CheckAlign(ButtonBase b) =>
+            b is CheckBox cb ? cb.CheckAlign : ((RadioButton)b).CheckAlign;
+
+        /// <summary>
+        /// Make room for a scaled glyph by widening the left padding, and paint it over
+        /// Mono's 13px one.
+        /// </summary>
+        private static void ScaleGlyph(ButtonBase b)
+        {
+            var appearance = b is CheckBox cb ? cb.Appearance : ((RadioButton)b).Appearance;
+            var align = CheckAlign(b);
+            if (appearance != Appearance.Normal ||
+                (align != ContentAlignment.MiddleLeft && align != ContentAlignment.TopLeft))
+                return;
+
+            int extra = S(MonoGlyphSize) - MonoGlyphSize;
+            if (extra <= 0)
+                return;
+
+            var p = b.Padding;
+            b.Padding = new Padding(p.Left + extra, p.Top, p.Right, p.Bottom);
+            if (!b.AutoSize)
+                b.Width += extra;
+            b.Paint += PaintGlyph;
+        }
+
+        private static void PaintGlyph(object sender, PaintEventArgs e)
+        {
+            var b = (ButtonBase)sender;
+            int size = S(MonoGlyphSize);
+            int left = b.Padding.Left - (size - MonoGlyphSize);
+            int top = CheckAlign(b) == ContentAlignment.TopLeft
+                ? b.Padding.Top
+                : b.Padding.Top + (b.ClientSize.Height - b.Padding.Vertical - size) / 2;
+
+            var back = b.BackColor;
+            for (var parent = b.Parent; back.A < 255 && parent != null; parent = parent.Parent)
+                back = parent.BackColor;
+            using (var brush = new SolidBrush(back.A < 255 ? SystemColors.Control : back))
+                e.Graphics.FillRectangle(brush, 0, 0, b.Padding.Left + MonoGlyphSize, b.Height);
+
+            var state = ButtonState.Flat;
+            if (!b.Enabled)
+                state |= ButtonState.Inactive;
+            var rect = new Rectangle(left, Math.Max(0, top), size, size);
+            if (b is CheckBox check)
+            {
+                if (check.CheckState != CheckState.Unchecked)
+                    state |= ButtonState.Checked;
+                ControlPaint.DrawCheckBox(e.Graphics, rect, state);
+            }
+            else
+            {
+                // ControlPaint.DrawRadioButton's dot is hard to see at this size under Mono.
+                var g = e.Graphics;
+                var mode = g.SmoothingMode;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                var circle = new Rectangle(rect.X, rect.Y, rect.Width - 2, rect.Height - 2);
+                g.FillEllipse(b.Enabled ? Brushes.White : SystemBrushes.ControlLight, circle);
+                using (var pen = new Pen(SystemColors.ControlDark, Math.Max(1f, layoutScale)))
+                    g.DrawEllipse(pen, circle);
+                if (((RadioButton)b).Checked)
+                {
+                    int inset = circle.Width / 4;
+                    g.FillEllipse(b.Enabled ? Brushes.Black : SystemBrushes.ControlDark,
+                        Rectangle.Inflate(circle, -inset, -inset));
+                }
+                g.SmoothingMode = mode;
             }
         }
 
