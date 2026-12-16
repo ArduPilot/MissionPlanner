@@ -565,7 +565,7 @@
             this.hardwareVersionDataGridViewTextBoxColumn.HeaderText = "HW Version";
             this.hardwareVersionDataGridViewTextBoxColumn.Name = "hardwareVersionDataGridViewTextBoxColumn";
             this.hardwareVersionDataGridViewTextBoxColumn.ReadOnly = true;
-            this.hardwareVersionDataGridViewTextBoxColumn.Width = 50;
+            this.hardwareVersionDataGridViewTextBoxColumn.Width = 80;
             // 
             // SoftwareVersion
             // 
