@@ -48,12 +48,15 @@ dotnet --list-sdks   # should list 10.0.x
 ```
 
 If your distribution does not package `dotnet-sdk-10.0` (older Ubuntu releases need
-`ppa:dotnet/backports`), Microsoft's installer works without root:
+`ppa:dotnet/backports`; Debian needs Microsoft's package repository), Microsoft's
+installer works without root:
 
 ```sh
 curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0
 export PATH="$HOME/.dotnet:$PATH"
 ```
+
+The `export` only lasts for the current shell. Add it to `~/.profile` to keep it.
 
 Run the scripts from any working directory. The build uses the desktop targets
 of multi-targeted dependencies and does not require the Mono source submodule.
