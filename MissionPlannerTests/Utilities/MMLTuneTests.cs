@@ -55,5 +55,43 @@ namespace MissionPlannerTests.Utilities
             Assert.AreEqual(880, risingEdges, 1);
             Assert.IsTrue(samples.Skip(rate / 2).All(s => s == 0));
         }
+
+        private static byte[] ToWav(MMLTune tune, int rate, double minimumSeconds, double silenceSeconds)
+        {
+            using (var stream = new System.IO.MemoryStream())
+            {
+                tune.WriteWav(stream, rate, minimumSeconds: minimumSeconds, silenceSeconds: silenceSeconds);
+                return stream.ToArray();
+            }
+        }
+
+        [TestMethod]
+        public void WavCanBeLengthened()
+        {
+            const int rate = 22050;
+            // 0.4 s of 1760Hz, repeating
+            var repeating = new MMLTune("MBMLT150A");
+            byte[] once = ToWav(repeating, rate, 0, 0);
+            int tuneBytes = once.Length - 44;
+            byte[] pass = once.Skip(44).ToArray();
+
+            // a repeating tune written three times over to last a second, then half a second of silence
+            byte[] lengthened = ToWav(repeating, rate, 1, 0.5);
+            int silenceBytes = rate / 2 * 2;
+            Assert.AreEqual(44 + tuneBytes * 3 + silenceBytes, lengthened.Length);
+            Assert.AreEqual(lengthened.Length - 8, BitConverter.ToInt32(lengthened, 4));
+            Assert.AreEqual(tuneBytes * 3 + silenceBytes, BitConverter.ToInt32(lengthened, 40));
+            CollectionAssert.AreEqual(pass, lengthened.Skip(44 + tuneBytes * 2).Take(tuneBytes).ToArray());
+            Assert.IsTrue(lengthened.Skip(44 + tuneBytes * 3).All(b => b == 0));
+
+            // a tune which doesn't repeat is written once, whatever the minimum
+            byte[] oneShot = ToWav(new MMLTune("MLT150A"), rate, 1, 1);
+            Assert.AreEqual(44 + tuneBytes + rate * 2, oneShot.Length);
+            CollectionAssert.AreEqual(pass, oneShot.Skip(44).Take(tuneBytes).ToArray());
+            Assert.IsTrue(oneShot.Skip(44 + tuneBytes).All(b => b == 0));
+
+            // a tune already long enough is unchanged
+            CollectionAssert.AreEqual(once, ToWav(repeating, rate, 0.2, 0));
+        }
     }
 }

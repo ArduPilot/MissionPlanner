@@ -243,15 +243,37 @@ namespace MissionPlanner.Utilities
         /// <param name="volume">0 to 1</param>
         public byte[] ToWav(int sampleRate = 22050, double volume = 0.15)
         {
+            using (var stream = new MemoryStream())
+            {
+                WriteWav(stream, sampleRate, volume);
+                return stream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Writes one play-through of the tune as a 16 bit mono WAV file. A tune can last for half an hour, so
+        /// this needs no more memory than a buffer.
+        /// </summary>
+        /// <param name="volume">0 to 1</param>
+        /// <param name="minimumSeconds">a repeating tune is written as many times as it takes to last this long</param>
+        /// <param name="silenceSeconds">silence to write after the tune</param>
+        public void WriteWav(Stream stream, int sampleRate = 22050, double volume = 0.15, double minimumSeconds = 0,
+            double silenceSeconds = 0)
+        {
             const int headerSize = 44;
             // fade each end of a note to avoid clicks
             double fadeSamples = 0.003 * sampleRate;
 
             int[] counts = _tones.Select(t => (int)Math.Round(t.Duration * sampleRate)).ToArray();
-            int dataSize = counts.Sum() * 2;
+            int tuneSamples = counts.Sum();
+            int minimumSamples = (int)Math.Ceiling(minimumSeconds * sampleRate);
+            int passes = 1;
+            if (Repeats && tuneSamples > 0)
+                passes = Math.Max(1, (minimumSamples + tuneSamples - 1) / tuneSamples);
+            int silence = (int)Math.Round(silenceSeconds * sampleRate);
+            int dataSize = (tuneSamples * passes + silence) * 2;
 
-            using (var stream = new MemoryStream(headerSize + dataSize))
-            using (var writer = new BinaryWriter(stream))
+            using (var writer = new BinaryWriter(stream, Encoding.ASCII, true))
             {
                 writer.Write(Encoding.ASCII.GetBytes("RIFF"));
                 writer.Write(headerSize - 8 + dataSize);
@@ -266,20 +288,25 @@ namespace MissionPlanner.Utilities
                 writer.Write(Encoding.ASCII.GetBytes("data"));
                 writer.Write(dataSize);
 
-                for (int t = 0; t < counts.Length; t++)
+                for (int pass = 0; pass < passes; pass++)
                 {
-                    Tone tone = _tones[t];
-                    double amplitude = short.MaxValue * volume * tone.Volume;
-                    for (int i = 0; i < counts[t]; i++)
+                    for (int t = 0; t < counts.Length; t++)
                     {
-                        double phase = i * tone.Frequency / sampleRate % 1;
-                        double fade = Math.Min(Math.Min(i, counts[t] - 1 - i) / fadeSamples, 1);
-                        writer.Write((short)((phase < 0.5 ? amplitude : -amplitude) * fade));
+                        Tone tone = _tones[t];
+                        double amplitude = short.MaxValue * volume * tone.Volume;
+                        for (int i = 0; i < counts[t]; i++)
+                        {
+                            double phase = i * tone.Frequency / sampleRate % 1;
+                            double fade = Math.Min(Math.Min(i, counts[t] - 1 - i) / fadeSamples, 1);
+                            writer.Write((short)((phase < 0.5 ? amplitude : -amplitude) * fade));
+                        }
                     }
                 }
 
+                for (int i = 0; i < silence; i++)
+                    writer.Write((short)0);
+
                 writer.Flush();
-                return stream.ToArray();
             }
         }
     }
