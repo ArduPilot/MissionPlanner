@@ -43,10 +43,17 @@ namespace MissionPlanner.Utilities
         {
             /// <summary>Scale everything, location included.</summary>
             Full,
-            /// <summary>Scale everything but the location (a root, or added to a scaled parent).</summary>
+            /// <summary>Scale everything but the location (root under an unscaled parent).</summary>
             KeepLocation,
             /// <summary>Already scaled; only the location is still unscaled.</summary>
             LocationOnly,
+            /// <summary>
+            /// Added at runtime to a parent scaled earlier. Code that adds controls usually
+            /// starts from a scaled sibling (label8.Bottom) and steps by unscaled sizes
+            /// (y += ax.Height), so scale each control's offset from the top-left of the
+            /// controls added alongside it, and keep that corner where the code put it.
+            /// </summary>
+            Relative,
         }
 
         private struct Node
@@ -54,6 +61,7 @@ namespace MissionPlanner.Utilities
             public Control Control;
             public Rectangle Bounds;
             public Pass Pass;
+            public Point Origin;
         }
 
         private static readonly ConditionalWeakTable<Control, State> scaledControls =
@@ -139,6 +147,7 @@ namespace MissionPlanner.Utilities
             Collect(root, false, nodes);
             if (nodes.Count == 0)
                 return;
+            SetRelativeOrigins(nodes);
 
             root.SuspendLayout();
             try
@@ -150,7 +159,7 @@ namespace MissionPlanner.Utilities
                         if (node.Pass == Pass.LocationOnly)
                             ScaleLocation(node.Control, node.Bounds);
                         else
-                            ScaleControl(node.Control, node.Bounds, node.Pass == Pass.Full);
+                            ScaleControl(node.Control, node.Bounds, node.Pass, node.Origin);
                     }
                     catch (Exception ex)
                     {
@@ -187,15 +196,17 @@ namespace MissionPlanner.Utilities
                     pass = Pass.Full;
                     placed = true;
                 }
+                else if (c is Form || IsScaled(c.Parent))
+                {
+                    pass = Pass.Relative;
+                    placed = true;
+                }
                 else
                 {
-                    // A root, or a control added at runtime to a parent scaled earlier. Its
-                    // location is in the parent's coordinates: if the parent is already
-                    // scaled, runtime code placed it relative to scaled siblings (e.g.
-                    // JoystickSetup's button rows), so leave it. If the parent is not scaled
-                    // yet, the parent's pass scales the location.
+                    // A root whose parent is not scaled yet: the parent's pass scales the
+                    // location.
                     pass = Pass.KeepLocation;
-                    placed = c is Form || IsScaled(c.Parent);
+                    placed = false;
                 }
                 scaledControls.Add(c, new State { Placed = placed });
 
@@ -223,6 +234,34 @@ namespace MissionPlanner.Utilities
                 Collect(child, scaledNow, nodes);
         }
 
+        /// <summary>
+        /// Relative nodes added to the same parent share an origin: the top-left corner of
+        /// their original bounds. A control added on its own keeps its location.
+        /// </summary>
+        private static void SetRelativeOrigins(List<Node> nodes)
+        {
+            var origins = new Dictionary<Control, Point>();
+            foreach (var n in nodes)
+            {
+                if (n.Pass != Pass.Relative || n.Control.Parent == null)
+                    continue;
+                Point o;
+                origins[n.Control.Parent] = origins.TryGetValue(n.Control.Parent, out o)
+                    ? new Point(Math.Min(o.X, n.Bounds.X), Math.Min(o.Y, n.Bounds.Y))
+                    : n.Bounds.Location;
+            }
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                var n = nodes[i];
+                if (n.Pass != Pass.Relative)
+                    continue;
+                Point o;
+                n.Origin = n.Control.Parent != null && origins.TryGetValue(n.Control.Parent, out o)
+                    ? o : n.Bounds.Location;
+                nodes[i] = n;
+            }
+        }
+
         private static void ScaleLocation(Control c, Rectangle original)
         {
             if (c.Dock == DockStyle.None)
@@ -243,7 +282,7 @@ namespace MissionPlanner.Utilities
             return nf;
         }
 
-        private static void ScaleControl(Control c, Rectangle original, bool scaleLocation)
+        private static void ScaleControl(Control c, Rectangle original, Pass pass, Point origin)
         {
             // Font. A child with an ambient font returns its (already scaled) parent's Font
             // object, which is in scaledFonts, so it is skipped and keeps inheriting.
@@ -265,8 +304,13 @@ namespace MissionPlanner.Utilities
             }
             else if (c.Dock != DockStyle.Fill)
             {
-                var location = scaleLocation ? new Point(S(original.X), S(original.Y))
-                    : original.Location;
+                Point location;
+                if (pass == Pass.Full)
+                    location = new Point(S(original.X), S(original.Y));
+                else if (pass == Pass.Relative)
+                    location = new Point(origin.X + S(original.X - origin.X), origin.Y + S(original.Y - origin.Y));
+                else
+                    location = original.Location;
                 c.Bounds = new Rectangle(location, S(original.Size));
             }
 
