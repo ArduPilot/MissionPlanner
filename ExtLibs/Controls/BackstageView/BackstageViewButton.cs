@@ -39,7 +39,7 @@ namespace MissionPlanner.Controls.BackstageView
                 if (scale > 1f)
                 {
                     float measured = g.MeasureString("Xg", font).Height;
-                    float ratio = measured > 0 ? font.GetHeight(g) / measured : 1f;
+                    float ratio = measured > 0 ? font.GetHeight() / measured : 1f;
                     // Text that honours DpiX gives ~1; text stuck at 96 DPI gives ~scale.
                     if (ratio > 1f + (scale - 1f) / 2f)
                         correction = scale;
