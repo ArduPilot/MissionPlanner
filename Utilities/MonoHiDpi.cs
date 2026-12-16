@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using log4net;
+using MissionPlanner.Controls;
 using MissionPlanner.Controls.BackstageView;
 
 namespace MissionPlanner.Utilities
@@ -18,17 +19,45 @@ namespace MissionPlanner.Utilities
     /// 96 DPI even though Graphics.DpiX reports Xft.dpi. On a 2x display everything renders
     /// at half size.
     ///
-    /// This walks a control tree once, scaling bounds, fonts and the common size-bearing
-    /// properties by DpiX/96. It is hooked into ThemeManager.ApplyThemeTo, which every
-    /// screen, dialog and backstage page already passes through. It does nothing on
-    /// Windows, at 96 DPI, or when MP_HIDPI=0.
+    /// This walks a control tree, scaling bounds, fonts and the common size-bearing
+    /// properties of each control it has not scaled before by MonoDpi.Scale. It is hooked
+    /// into ThemeManager.ApplyThemeTo, which every screen, dialog and backstage page already
+    /// passes through. MonoDpi decides whether it runs (never on Windows, at 96 DPI, or with
+    /// MP_HIDPI=0).
     /// </summary>
     public static class MonoHiDpi
     {
         private static readonly ILog log = LogManager.GetLogger(typeof(MonoHiDpi));
 
-        private static readonly ConditionalWeakTable<Control, object> scaledControls =
-            new ConditionalWeakTable<Control, object>();
+        /// <summary>Per-control record of what has been scaled.</summary>
+        private sealed class State
+        {
+            /// <summary>
+            /// False while the location is still in 96 DPI units: the control was scaled as a
+            /// root before its parent was, so its position belongs to the parent's pass.
+            /// </summary>
+            public bool Placed;
+        }
+
+        private enum Pass
+        {
+            /// <summary>Scale everything, location included.</summary>
+            Full,
+            /// <summary>Scale everything but the location (a root, or added to a scaled parent).</summary>
+            KeepLocation,
+            /// <summary>Already scaled; only the location is still unscaled.</summary>
+            LocationOnly,
+        }
+
+        private struct Node
+        {
+            public Control Control;
+            public Rectangle Bounds;
+            public Pass Pass;
+        }
+
+        private static readonly ConditionalWeakTable<Control, State> scaledControls =
+            new ConditionalWeakTable<Control, State>();
 
         private static readonly ConditionalWeakTable<Font, object> scaledFonts =
             new ConditionalWeakTable<Font, object>();
@@ -59,31 +88,14 @@ namespace MissionPlanner.Utilities
                 return;
             initialised = true;
 
-            if (Type.GetType("Mono.Runtime") == null)
-                return;
-            if (Environment.GetEnvironmentVariable("MP_HIDPI") == "0")
+            if (!MonoDpi.Active)
                 return;
 
             try
             {
-                float dpiScale;
+                float dpiScale = MonoDpi.Scale;
                 using (var g = Graphics.FromHwnd(IntPtr.Zero))
                 {
-                    dpiScale = g.DpiX / 96f;
-
-                    float forced;
-                    var env = Environment.GetEnvironmentVariable("MP_HIDPI_SCALE");
-                    if (!string.IsNullOrEmpty(env) && float.TryParse(env,
-                            System.Globalization.NumberStyles.Float,
-                            System.Globalization.CultureInfo.InvariantCulture, out forced) && forced >= 1f)
-                        dpiScale = forced;
-
-                    if (dpiScale <= 1.05f)
-                    {
-                        Console.WriteLine("[HIDPI] DpiX={0}: scaling off", g.DpiX);
-                        return;
-                    }
-
                     // Does text honour DpiX? Compare a font's line height with the height
                     // Pango actually lays it out at.
                     using (var probe = new Font(FontFamily.GenericSansSerif, 20f, GraphicsUnit.Pixel))
@@ -113,22 +125,18 @@ namespace MissionPlanner.Utilities
         }
 
         /// <summary>
-        /// Scale a control tree once. Safe to call repeatedly: controls and fonts already
-        /// scaled are skipped.
+        /// Scale every control in the tree that has not been scaled yet. Safe to call
+        /// repeatedly: a re-themed screen only scales the controls added since.
         /// </summary>
         public static void Apply(Control root)
         {
             if (root == null || !Active)
                 return;
 
-            object dummy;
-            if (scaledControls.TryGetValue(root, out dummy))
-                return;
-
             // Snapshot first: resizing a parent moves anchored children, so every control's
             // original bounds must be read before anything changes.
-            var nodes = new List<KeyValuePair<Control, Rectangle>>();
-            Collect(root, nodes);
+            var nodes = new List<Node>();
+            Collect(root, false, nodes);
             if (nodes.Count == 0)
                 return;
 
@@ -139,11 +147,14 @@ namespace MissionPlanner.Utilities
                 {
                     try
                     {
-                        ScaleControl(node.Key, node.Value, node.Key == root);
+                        if (node.Pass == Pass.LocationOnly)
+                            ScaleLocation(node.Control, node.Bounds);
+                        else
+                            ScaleControl(node.Control, node.Bounds, node.Pass == Pass.Full);
                     }
                     catch (Exception ex)
                     {
-                        log.Debug("HiDPI scale failed for " + node.Key.GetType().Name, ex);
+                        log.Debug("HiDPI scale failed for " + node.Control.GetType().Name, ex);
                     }
                 }
             }
@@ -153,20 +164,69 @@ namespace MissionPlanner.Utilities
             }
         }
 
-        private static void Collect(Control c, List<KeyValuePair<Control, Rectangle>> nodes)
+        private static bool IsScaled(Control c)
         {
-            object dummy;
-            if (scaledControls.TryGetValue(c, out dummy))
-                return;
-            scaledControls.Add(c, marker);
+            State state;
+            return c != null && scaledControls.TryGetValue(c, out state);
+        }
 
-            // BackstageView sizes its own menu and buttons for DPI.
-            if (c is BackStageViewMenuPanel || c is BackstageViewButton)
-                return;
+        /// <summary>
+        /// Decide what each control in the tree still needs. parentScaledNow: the parent is
+        /// being scaled in this pass, so the control's location must scale with it.
+        /// </summary>
+        private static void Collect(Control c, bool parentScaledNow, List<Node> nodes)
+        {
+            bool scaledNow = false;
+            State state;
+            if (!scaledControls.TryGetValue(c, out state))
+            {
+                Pass pass;
+                bool placed;
+                if (parentScaledNow)
+                {
+                    pass = Pass.Full;
+                    placed = true;
+                }
+                else
+                {
+                    // A root, or a control added at runtime to a parent scaled earlier. Its
+                    // location is in the parent's coordinates: if the parent is already
+                    // scaled, runtime code placed it relative to scaled siblings (e.g.
+                    // JoystickSetup's button rows), so leave it. If the parent is not scaled
+                    // yet, the parent's pass scales the location.
+                    pass = Pass.KeepLocation;
+                    placed = c is Form || IsScaled(c.Parent);
+                }
+                scaledControls.Add(c, new State { Placed = placed });
 
-            nodes.Add(new KeyValuePair<Control, Rectangle>(c, c.Bounds));
+                // BackstageView sizes its own menu and buttons for DPI.
+                if (c is BackStageViewMenuPanel || c is BackstageViewButton)
+                    return;
+
+                nodes.Add(new Node { Control = c, Bounds = c.Bounds, Pass = pass });
+                scaledNow = true;
+            }
+            else
+            {
+                if (c is BackStageViewMenuPanel || c is BackstageViewButton)
+                    return;
+
+                if (!state.Placed && parentScaledNow)
+                {
+                    // Scaled earlier as a root; its parent is being scaled now.
+                    state.Placed = true;
+                    nodes.Add(new Node { Control = c, Bounds = c.Bounds, Pass = Pass.LocationOnly });
+                }
+            }
+
             foreach (Control child in c.Controls)
-                Collect(child, nodes);
+                Collect(child, scaledNow, nodes);
+        }
+
+        private static void ScaleLocation(Control c, Rectangle original)
+        {
+            if (c.Dock == DockStyle.None)
+                c.Location = new Point(S(original.X), S(original.Y));
         }
 
         private static int S(int v) => (int)Math.Round(v * layoutScale);
@@ -183,7 +243,7 @@ namespace MissionPlanner.Utilities
             return nf;
         }
 
-        private static void ScaleControl(Control c, Rectangle original, bool isRoot)
+        private static void ScaleControl(Control c, Rectangle original, bool scaleLocation)
         {
             // Font. A child with an ambient font returns its (already scaled) parent's Font
             // object, which is in scaledFonts, so it is skipped and keeps inheriting.
@@ -205,9 +265,8 @@ namespace MissionPlanner.Utilities
             }
             else if (c.Dock != DockStyle.Fill)
             {
-                // The root keeps its position in a parent that was not scaled with it.
-                var location = isRoot && c.Parent != null ? original.Location
-                    : new Point(S(original.X), S(original.Y));
+                var location = scaleLocation ? new Point(S(original.X), S(original.Y))
+                    : original.Location;
                 c.Bounds = new Rectangle(location, S(original.Size));
             }
 

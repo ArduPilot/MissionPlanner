@@ -31,45 +31,10 @@ namespace MissionPlanner.Controls.BackstageView
 
         private const int ButtonHeight = 30;
 
-        private static float? _dpiScale;
-
         /// <summary>
-        /// Screen DPI relative to 96 under Mono, where nothing bitmap-scales the window, so
-        /// layout measured in pixels must be scaled here. Always 1 elsewhere: on Windows the
-        /// rest of the UI stays at 96 DPI pixel sizes even when a compatibility override makes
-        /// the process DPI aware, so the sidebar must too.
+        /// HiDPI layout scale; see <see cref="MonoDpi"/>. Always 1 on Windows.
         /// </summary>
-        internal static float DpiScale
-        {
-            get
-            {
-                if (_dpiScale == null)
-                {
-                    float scale = 1f;
-                    try
-                    {
-                        if (LicenseManager.UsageMode != LicenseUsageMode.Designtime &&
-                            Type.GetType("Mono.Runtime") != null)
-                            using (var g = Graphics.FromHwnd(IntPtr.Zero))
-                                scale = Math.Max(1f, g.DpiX / 96f);
-
-                        // Linux/run.sh pins libgdiplus at 96 DPI and passes the real scale here.
-                        float forced;
-                        var env = Environment.GetEnvironmentVariable("MP_HIDPI_SCALE");
-                        if (Type.GetType("Mono.Runtime") != null && !string.IsNullOrEmpty(env) &&
-                            float.TryParse(env, System.Globalization.NumberStyles.Float,
-                                System.Globalization.CultureInfo.InvariantCulture, out forced) && forced >= 1f)
-                            scale = forced;
-                    }
-                    catch (Exception ex)
-                    {
-                        log.Warn("Unable to read screen DPI, assuming 96", ex);
-                    }
-                    _dpiScale = scale;
-                }
-                return _dpiScale.Value;
-            }
-        }
+        internal static float DpiScale => MonoDpi.Scale;
 
         private static int Scale(int px) => (int)Math.Round(px * DpiScale);
 
