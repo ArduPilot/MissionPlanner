@@ -34,9 +34,10 @@ namespace MissionPlanner.Controls.BackstageView
         private static float? _dpiScale;
 
         /// <summary>
-        /// Screen DPI relative to 96. Always 1 on Windows, where the manifest declares
-        /// dpiAware=false and the OS bitmap-scales the whole window. Under Mono/X11 there is
-        /// no such virtualization, so layout measured in pixels must be scaled here.
+        /// Screen DPI relative to 96 under Mono, where nothing bitmap-scales the window, so
+        /// layout measured in pixels must be scaled here. Always 1 elsewhere: on Windows the
+        /// rest of the UI stays at 96 DPI pixel sizes even when a compatibility override makes
+        /// the process DPI aware, so the sidebar must too.
         /// </summary>
         internal static float DpiScale
         {
@@ -47,7 +48,8 @@ namespace MissionPlanner.Controls.BackstageView
                     float scale = 1f;
                     try
                     {
-                        if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
+                        if (LicenseManager.UsageMode != LicenseUsageMode.Designtime &&
+                            Type.GetType("Mono.Runtime") != null)
                             using (var g = Graphics.FromHwnd(IntPtr.Zero))
                                 scale = Math.Max(1f, g.DpiX / 96f);
                     }
@@ -80,9 +82,10 @@ namespace MissionPlanner.Controls.BackstageView
 
         public int WidthMenu
         {
+            // Design-time (96 DPI) width; the panel itself is DpiScale times wider.
             get
             {
-                return pnlMenu.Width;
+                return (int)Math.Round(pnlMenu.Width / DpiScale);
             }
             set
             {
