@@ -88,6 +88,10 @@ namespace resedit
                 catch
                 {
                 }
+                finally
+                {
+                    rgbxml?.Dispose();
+                }
             }
         }
 
