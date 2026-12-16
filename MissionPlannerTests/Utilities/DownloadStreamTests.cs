@@ -23,15 +23,27 @@ namespace MissionPlanner.Utilities.Tests
         [ClassInitialize]
         public static void Start(TestContext context)
         {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
+            for (var attempt = 1; ; attempt++)
+            {
+                var probe = new TcpListener(IPAddress.Loopback, 0);
+                probe.Start();
+                var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+                probe.Stop();
 
-            baseurl = "http://localhost:" + port + "/";
-            listener = new HttpListener();
-            listener.Prefixes.Add(baseurl);
-            listener.Start();
+                baseurl = "http://localhost:" + port + "/";
+                listener = new HttpListener();
+                listener.Prefixes.Add(baseurl);
+                try
+                {
+                    listener.Start();
+                    break;
+                }
+                catch (HttpListenerException) when (attempt < 5)
+                {
+                    // another process took the port after the probe released it
+                }
+            }
+
             new Thread(Serve) { IsBackground = true }.Start();
         }
 
