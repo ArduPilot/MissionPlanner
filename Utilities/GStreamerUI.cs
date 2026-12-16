@@ -14,6 +14,14 @@ namespace MissionPlanner.Utilities
                 !InstallVcRuntime())
                 return;
 
+            if (Environment.OSVersion.Platform == PlatformID.Win32NT && GStreamer.VcRuntimeRestartNeeded())
+            {
+                CustomMessageBox.Show(
+                    "Mission Planner still uses an older Microsoft Visual C++ runtime. Restart Mission Planner, " +
+                    "then start the video again.", "GStreamer");
+                return;
+            }
+
             string error = null;
             ProgressReporterDialogue prd = new ProgressReporterDialogue();
             ThemeManager.ApplyThemeTo(prd);

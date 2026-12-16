@@ -28,6 +28,7 @@ namespace GDAL
             // no SetDllDirectory here: child processes inherit it, and gst-plugin-scanner then loaded GDAL's
             // libcurl / OpenSSL / VC++ runtime and blacklisted plugins. The GDAL 3 package's GdalConfiguration
             // finds the native DLLs itself (SetDefaultDllDirectories + AddDllDirectory, PATH untouched).
+            VcRuntime.PreferSystem();
             try
             {
                 GdalConfiguration.ConfigureGdal();

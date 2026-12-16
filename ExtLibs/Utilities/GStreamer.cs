@@ -1861,6 +1861,25 @@ namespace MissionPlanner.Utilities
             return version != null && version >= MinVcRuntime;
         }
 
+        // an older runtime is already loaded (GDAL loads one at startup) and stays until Mission Planner restarts,
+        // also after a newer one was installed
+        public static bool VcRuntimeRestartNeeded()
+        {
+            try
+            {
+                using (var process = Process.GetCurrentProcess())
+                    return process.Modules.Cast<ProcessModule>()
+                        .Where(m => m.ModuleName.Equals("msvcp140.dll", StringComparison.OrdinalIgnoreCase))
+                        .Any(m => new Version(m.FileVersionInfo.FileMajorPart, m.FileVersionInfo.FileMinorPart) <
+                                  MinVcRuntime);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex);
+                return false;
+            }
+        }
+
         // downloads the official installer from gstreamer.freedesktop.org, checks its SHA-256 and installs
         // the runtime for this user only (no admin rights, no environment variables or registry entries)
         // into WindowsInstallDir
