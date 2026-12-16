@@ -940,7 +940,7 @@ namespace MissionPlanner.Utilities
                                 // altitude is already metres - converted from feet above
                                 PointLatLngAltHdg plln = new PointLatLngAltHdg(lat, lon, altitude, (float)plane.heading, plane.ground_speed, hex_ident, DateTime.Now)
                                 {
-                                    CallSign = plane.CallSign,
+                                    CallSign = plane.CallSign ?? String.Empty,
                                     Squawk = squawk,
                                     VerticalSpeed = plane.vertical_speed
                                 };
@@ -995,7 +995,9 @@ namespace MissionPlanner.Utilities
                             if (Planes[hex_ident] == null)
                                 Planes[hex_ident] = new Plane();
                             
-                            ((Plane)Planes[hex_ident]).CallSign = callsign;
+                            // MSG,5 and MSG,6 usually leave the callsign empty, keep the one from MSG,1
+                            if (!String.IsNullOrWhiteSpace(callsign))
+                                ((Plane)Planes[hex_ident]).CallSign = callsign;
                         }
                     }
                     else
