@@ -63,9 +63,10 @@ namespace MissionPlanner.GCSViews.ConfigurationView
                 prd.UpdateProgressAndStatus(-1, "Downloading updated data");
 
                 // written next to the real file first: a forced cancel closes the dialog without stopping this
-                // thread, and a cancelled run must not leave ParameterMetaData.xml half written or replaced
+                // thread, and a cancelled run must not leave ParameterMetaData.xml half written or replaced.
+                // A name per run: the cancelled one can still be writing when Param gen is started again
                 var dir = Settings.GetUserDataDirectory();
-                const string newfile = "ParameterMetaData.xml.tmp";
+                var newfile = "ParameterMetaData." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
                     ParameterMetaDataParser.GetParameterInformation(
