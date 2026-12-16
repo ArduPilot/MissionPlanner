@@ -242,6 +242,20 @@ namespace MissionPlanner.Utilities
         /// <param name="volume">0 to 1</param>
         public byte[] ToWav(int sampleRate = 22050, double volume = 0.15)
         {
+            using (var stream = new MemoryStream())
+            {
+                WriteWav(stream, sampleRate, volume);
+                return stream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Writes one play-through of the tune as a 16 bit mono WAV file. A tune can last for half an hour, so
+        /// this needs no more memory than a buffer.
+        /// </summary>
+        /// <param name="volume">0 to 1</param>
+        public void WriteWav(Stream stream, int sampleRate = 22050, double volume = 0.15)
+        {
             const int headerSize = 44;
             // fade each end of a note to avoid clicks
             double fadeSamples = 0.003 * sampleRate;
@@ -249,8 +263,7 @@ namespace MissionPlanner.Utilities
             int[] counts = _tones.Select(t => (int)Math.Round(t.Duration * sampleRate)).ToArray();
             int dataSize = counts.Sum() * 2;
 
-            using (var stream = new MemoryStream(headerSize + dataSize))
-            using (var writer = new BinaryWriter(stream))
+            using (var writer = new BinaryWriter(stream, Encoding.ASCII, true))
             {
                 writer.Write(Encoding.ASCII.GetBytes("RIFF"));
                 writer.Write(headerSize - 8 + dataSize);
@@ -278,7 +291,6 @@ namespace MissionPlanner.Utilities
                 }
 
                 writer.Flush();
-                return stream.ToArray();
             }
         }
     }
