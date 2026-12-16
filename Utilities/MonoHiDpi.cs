@@ -380,6 +380,18 @@ namespace MissionPlanner.Utilities
                 grid.RowTemplate.Height = S(grid.RowTemplate.Height);
                 if (grid.ColumnHeadersHeightSizeMode != DataGridViewColumnHeadersHeightSizeMode.AutoSize)
                     grid.ColumnHeadersHeight = S(grid.ColumnHeadersHeight);
+
+                // AutoSize headers keep the height measured for the old font under Mono, and
+                // libgdiplus draws nothing for text that doesn't fit. Size them for the
+                // scaled font the way the Label rule does.
+                var headerFont = grid.ColumnHeadersDefaultCellStyle.Font ?? grid.Font;
+                int header = (int)Math.Ceiling(headerFont.Height * 1.4f) + S(4);
+                if (grid.ColumnHeadersHeight < header)
+                {
+                    if (grid.ColumnHeadersHeightSizeMode == DataGridViewColumnHeadersHeightSizeMode.AutoSize)
+                        grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+                    grid.ColumnHeadersHeight = header;
+                }
                 if (grid.RowHeadersWidthSizeMode == DataGridViewRowHeadersWidthSizeMode.EnableResizing ||
                     grid.RowHeadersWidthSizeMode == DataGridViewRowHeadersWidthSizeMode.DisableResizing)
                     grid.RowHeadersWidth = Math.Max(4, S(grid.RowHeadersWidth));
@@ -426,6 +438,14 @@ namespace MissionPlanner.Utilities
             b.Padding = new Padding(p.Left + extra, p.Top, p.Right, p.Bottom);
             if (!b.AutoSize)
                 b.Width += extra;
+
+            // Text-less checkboxes (JoystickAxis' reverse box) are sized for the 13px glyph.
+            int height = S(MonoGlyphSize) + p.Vertical;
+            if (b.AutoSize)
+                b.MinimumSize = new Size(b.MinimumSize.Width, Math.Max(b.MinimumSize.Height, height));
+            else if (b.Height < height)
+                b.Height = height;
+
             b.Paint += PaintGlyph;
         }
 
