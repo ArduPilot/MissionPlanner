@@ -82,6 +82,7 @@
             //
             // colImage
             //
+            this.colImage.DefaultCellStyle.NullValue = null;
             this.colImage.HeaderText = "";
             this.colImage.ImageLayout = System.Windows.Forms.DataGridViewImageCellLayout.Zoom;
             this.colImage.Name = "colImage";

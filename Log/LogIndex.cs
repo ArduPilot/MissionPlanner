@@ -68,6 +68,23 @@ namespace MissionPlanner.Log
             }
         }
 
+        private void StartScan(string directory)
+        {
+            // queueRunner holds the lock on files for the whole scan: a second click would block the UI on it
+            but_defaultlogdir.Enabled = BUT_changedir.Enabled = false;
+            try
+            {
+                createFileList(directory);
+                System.Threading.ThreadPool.QueueUserWorkItem(queueRunner);
+            }
+            catch
+            {
+                Loading.Close();
+                but_defaultlogdir.Enabled = BUT_changedir.Enabled = true;
+                throw;
+            }
+        }
+
         private void queueRunner(object nothing)
         {
             a = 0;
@@ -80,13 +97,20 @@ namespace MissionPlanner.Log
 
             this.BeginInvokeIfRequired(a =>
             {
-                List<loginfo> toshow;
-                lock (logs)
-                    toshow = logs.Where(l => !shown.Contains(l)).ToList();
-                foreach (var info in toshow)
+                try
                 {
-                    shown.Add(info);
-                    AddRow(info);
+                    List<loginfo> toshow;
+                    lock (logs)
+                    {
+                        toshow = logs.ToList();
+                        logs.Clear();
+                    }
+                    foreach (var info in toshow)
+                        ShowLog(info);
+                }
+                finally
+                {
+                    but_defaultlogdir.Enabled = BUT_changedir.Enabled = true;
                 }
             });
 
@@ -95,13 +119,23 @@ namespace MissionPlanner.Log
 
         private async Task ProcessFile(string file)
         {
-            if (File.Exists(file))
-                await processbg(file).ConfigureAwait(false);
+            try
+            {
+                if (File.Exists(file))
+                    await processbg(file).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                // one unreadable log must not end the scan
+                log.Error(file, ex);
+            }
         }
 
+        // read by the running scan, not in the grid yet
         List<loginfo> logs = new List<loginfo>();
-        // the logs already in the grid: a second scan adds only the new ones
-        HashSet<loginfo> shown = new HashSet<loginfo>();
+        // the grid row of each log by its path: scanning a folder again updates the rows
+        Dictionary<string, DataGridViewRow> rows =
+            new Dictionary<string, DataGridViewRow>(StringComparer.OrdinalIgnoreCase);
         int a = 0;
         async Task processbg(string file)
         {
@@ -303,7 +337,30 @@ namespace MissionPlanner.Log
 
             internal string imgfile { get; set; }
             private Bitmap image = null;
-            public Image img { get { lock (this) { if (image == null && !String.IsNullOrEmpty(imgfile)) image = GetBitmap(imgfile); return image; } } }
+            public Image img
+            {
+                get
+                {
+                    lock (this)
+                    {
+                        if (image == null && !String.IsNullOrEmpty(imgfile))
+                        {
+                            try
+                            {
+                                image = GetBitmap(imgfile);
+                            }
+                            catch (Exception ex)
+                            {
+                                // a truncated or locked picture: an empty cell, not an error on every repaint
+                                log.Error(imgfile, ex);
+                                imgfile = null;
+                            }
+                        }
+
+                        return image;
+                    }
+                }
+            }
             public string Duration { get; set; }
             public DateTime Date { get; set; }
             public uint Aircraft { get; set; }
@@ -333,14 +390,23 @@ namespace MissionPlanner.Log
             }
         }
 
-        private void AddRow(loginfo info)
+        private void ShowLog(loginfo info)
         {
+            if (rows.TryGetValue(info.fullname, out var shown))
+            {
+                shown.Tag = info;
+                FillRow(shown, info);
+                dataGridView1.InvalidateRow(shown.Index);
+                return;
+            }
+
             // a copy of RowTemplate has its 150 px height; Tag and values are set before the grid sees the row
             var row = (DataGridViewRow)dataGridView1.RowTemplate.Clone();
             row.CreateCells(dataGridView1);
             row.Tag = info;
             FillRow(row, info);
             dataGridView1.Rows.Add(row);
+            rows[info.fullname] = row;
         }
 
         // the cells hold the values themselves, so a click on a column header sorts by them
@@ -376,10 +442,7 @@ namespace MissionPlanner.Log
 
             if (fbd.ShowDialog() == System.Windows.Forms.DialogResult.OK)
             {
-                lock (files)
-                    files.Clear();
-                createFileList(fbd.SelectedPath);
-                System.Threading.ThreadPool.QueueUserWorkItem(queueRunner);
+                StartScan(fbd.SelectedPath);
             }
         }
 
@@ -409,6 +472,7 @@ namespace MissionPlanner.Log
                         }
                     }
 
+                    rows.Remove(log.fullname);
                     log.fullname = "--- DELETED ---";
                     log.imgfile = null;
                     log.TimeInAir = 0;
@@ -451,9 +515,7 @@ namespace MissionPlanner.Log
 
         private void but_defaultlogdir_Click(object sender, EventArgs e)
         {
-            createFileList(Settings.Instance.LogDir);
-
-            System.Threading.ThreadPool.QueueUserWorkItem(queueRunner);
+            StartScan(Settings.Instance.LogDir);
         }
     }
 }
