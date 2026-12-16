@@ -61,6 +61,8 @@ namespace MissionPlanner
             return ToolResources.GetString("Advanced." + key);
         }
 
+        // Desktop builds use this catalog. Keep tool registrations in sync with
+        // temp.Designer.cs, which supplies the original form for LIB builds.
         private List<Tool> BuildToolCatalog()
         {
             var catalog = new List<Tool>();
@@ -73,7 +75,7 @@ namespace MissionPlanner
             // Diagnostics
             Add("Diagnostics", "but_mavinspector", but_mavinspector_Click);
             Add("Diagnostics", "button3", button3_Click);
-            Add("Diagnostics", "but_proximity", but_proximity_Click, true);
+            Add("Diagnostics", "but_proximity", but_proximity_Click);
             Add("Diagnostics", "but_optflowcalib", but_optflowcalib_Click, true);
             Add("Diagnostics", "but_hwids", but_hwids_Click);
             Add("Diagnostics", "but_td", but_td_Click, true);

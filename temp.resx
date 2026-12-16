@@ -3912,11 +3912,86 @@
   <data name="Advanced.Sensor.RC_RECEIVER" xml:space="preserve">
     <value>RC receiver</value>
   </data>
-  <data name="Advanced.Sensor.AHRS" xml:space="preserve">
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_AHRS" xml:space="preserve">
     <value>AHRS</value>
   </data>
   <data name="Advanced.Sensor.GPS" xml:space="preserve">
     <value>GPS</value>
+  </data>
+  <data name="Advanced.Sensor.ABSOLUTE_PRESSURE" xml:space="preserve">
+    <value>Absolute pressure</value>
+  </data>
+  <data name="Advanced.Sensor.DIFFERENTIAL_PRESSURE" xml:space="preserve">
+    <value>Differential pressure</value>
+  </data>
+  <data name="Advanced.Sensor.OPTICAL_FLOW" xml:space="preserve">
+    <value>Optical flow</value>
+  </data>
+  <data name="Advanced.Sensor.VISION_POSITION" xml:space="preserve">
+    <value>Vision position</value>
+  </data>
+  <data name="Advanced.Sensor.LASER_POSITION" xml:space="preserve">
+    <value>Laser position</value>
+  </data>
+  <data name="Advanced.Sensor.EXTERNAL_GROUND_TRUTH" xml:space="preserve">
+    <value>External ground truth</value>
+  </data>
+  <data name="Advanced.Sensor.ANGULAR_RATE_CONTROL" xml:space="preserve">
+    <value>Angular rate control</value>
+  </data>
+  <data name="Advanced.Sensor.ATTITUDE_STABILIZATION" xml:space="preserve">
+    <value>Attitude stabilization</value>
+  </data>
+  <data name="Advanced.Sensor.YAW_POSITION" xml:space="preserve">
+    <value>Yaw position</value>
+  </data>
+  <data name="Advanced.Sensor.MOTOR_OUTPUTS" xml:space="preserve">
+    <value>Motor outputs</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_GEOFENCE" xml:space="preserve">
+    <value>Geofence</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_TERRAIN" xml:space="preserve">
+    <value>Terrain</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_REVERSE_MOTOR" xml:space="preserve">
+    <value>Reverse motor</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_LOGGING" xml:space="preserve">
+    <value>Logging</value>
+  </data>
+  <data name="Advanced.Sensor.BATTERY" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="Advanced.Sensor.PROXIMITY" xml:space="preserve">
+    <value>Proximity</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_PREARM_CHECK" xml:space="preserve">
+    <value>Pre-arm checks</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_OBSTACLE_AVOIDANCE" xml:space="preserve">
+    <value>Obstacle avoidance</value>
+  </data>
+  <data name="Advanced.Sensor.PROPULSION" xml:space="preserve">
+    <value>Propulsion</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_GYRO3" xml:space="preserve">
+    <value>Gyroscope 3</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_ACCEL3" xml:space="preserve">
+    <value>Accelerometer 3</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_MAG3" xml:space="preserve">
+    <value>Compass 3</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_GYRO4" xml:space="preserve">
+    <value>Gyroscope 4</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_ACCEL4" xml:space="preserve">
+    <value>Accelerometer 4</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_MAG4" xml:space="preserve">
+    <value>Compass 4</value>
   </data>
   <data name="Advanced.Category.Diagnostics" xml:space="preserve">
     <value>Diagnostics</value>
