@@ -153,7 +153,16 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             var fw = new Firmware();
             fw.Progress -= fw_Progress1;
             fw.Progress += fw_ProgressPDR;
-            softwares = fw.getFWList(firmwareurl);
+            var list = fw.getFWList(firmwareurl);
+
+            // a forced cancel closes the dialog without stopping this thread: keep the list shown before
+            if (sender.doWorkArgs.CancelRequested)
+            {
+                sender.doWorkArgs.CancelAcknowledged = true;
+                return;
+            }
+
+            softwares = list;
 
             foreach (var soft in softwares)
             {
