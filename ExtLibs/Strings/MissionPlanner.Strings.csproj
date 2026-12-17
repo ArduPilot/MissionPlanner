@@ -35,6 +35,7 @@
     <EmbeddedResource Update="Strings.id-ID.resx"></EmbeddedResource>
     <EmbeddedResource Update="Strings.ja-JP.resx"> </EmbeddedResource>
     <EmbeddedResource Update="Strings.ko-KR.resx"> </EmbeddedResource>
+    <EmbeddedResource Update="Strings.ps.resx"></EmbeddedResource>
     <EmbeddedResource Update="Strings.pt.resx"> </EmbeddedResource>
     <EmbeddedResource Update="Strings.ru-KZ.resx"></EmbeddedResource>
     <EmbeddedResource Update="Strings.tr.resx"> </EmbeddedResource>

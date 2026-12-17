@@ -1,0 +1,860 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BadCoords" xml:space="preserve">
+    <value>ناسم عرض البلد / طول البلد (Lat/Lng)</value>
+  </data>
+  <data name="CannotGraphField" xml:space="preserve">
+    <value>د دې برخې ګراف نشي جوړېدای</value>
+  </data>
+  <data name="CommandFailed" xml:space="preserve">
+    <value>قومانده عملي نشوه
+</value>
+  </data>
+  <data name="ERROR" xml:space="preserve">
+    <value>تېروتنه</value>
+  </data>
+  <data name="ErrorClosingLogFile" xml:space="preserve">
+    <value>د لاګ فایلونو په بندولو کې تېروتنه</value>
+  </data>
+  <data name="ErrorCommunicating" xml:space="preserve">
+    <value>له آټوپایلوټ سره په اړیکه کې تېروتنه</value>
+  </data>
+  <data name="ErrorConnecting" xml:space="preserve">
+    <value>د نښلېدو تېروتنه
+</value>
+  </data>
+  <data name="ErrorFeatureNotEnabled" xml:space="preserve">
+    <value>دا ځانګړتیا ستاسو په فرم ویر کې فعاله نه ده.</value>
+  </data>
+  <data name="ErrorFirmwareFile" xml:space="preserve">
+    <value>د فرم ویر فایل په لوډولو کې تېروتنه</value>
+  </data>
+  <data name="ErrorLogList" xml:space="preserve">
+    <value>د لاګ لېست په ترلاسه کولو کې تېروتنه</value>
+  </data>
+  <data name="ErrorNoResponse" xml:space="preserve">
+    <value>تېروتنه: له MAV څخه هېڅ ځواب نشته</value>
+  </data>
+  <data name="ErrorNotConnected" xml:space="preserve">
+    <value>تاسو وصل نه یاست.</value>
+  </data>
+  <data name="ErrorReceivingParams" xml:space="preserve">
+    <value>د لېست په ترلاسه کولو کې تېروتنه
+</value>
+  </data>
+  <data name="ErrorRejectedByMAV" xml:space="preserve">
+    <value>تېروتنه: قومانده د MAV له خوا رد شوه</value>
+  </data>
+  <data name="ErrorRenameFile" xml:space="preserve">
+    <value>د فایل نوم بدلولو کې تېروتنه</value>
+  </data>
+  <data name="ErrorSettingParameter" xml:space="preserve">
+    <value>د پارامیټر په تنظیمولو کې تېروتنه </value>
+  </data>
+  <data name="ErrorSetValueFailed" xml:space="preserve">
+    <value>د {0} تنظیمول ناکام شول</value>
+  </data>
+  <data name="InvalidAlt" xml:space="preserve">
+    <value>ناسمه ارتفاع</value>
+  </data>
+  <data name="InvalidBaudRate" xml:space="preserve">
+    <value>ناسم BaudRate</value>
+  </data>
+  <data name="InvalidField" xml:space="preserve">
+    <value>ناسمه برخه</value>
+  </data>
+  <data name="InvalidFileName" xml:space="preserve">
+    <value>د فایل ناسم نوم</value>
+  </data>
+  <data name="InvalidNumberEntered" xml:space="preserve">
+    <value>ناسمه شمېره داخله شوې
+</value>
+  </data>
+  <data name="InvalidPanRange" xml:space="preserve">
+    <value>د افقي حرکت (Pan) ناسمه محدوده</value>
+  </data>
+  <data name="InvalidPortName" xml:space="preserve">
+    <value>د پورټ ناسم نوم</value>
+  </data>
+  <data name="InvalidTiltRange" xml:space="preserve">
+    <value>د عمودي حرکت (Tilt) ناسمه محدوده</value>
+  </data>
+  <data name="InvalidUpdateRate" xml:space="preserve">
+    <value>د اپډېټ ناسمه کچه</value>
+  </data>
+  <data name="NoFMTMessage" xml:space="preserve">
+    <value>د دې لپاره هېڅ FMT پیغام نشته: </value>
+  </data>
+  <data name="PleaseConnect" xml:space="preserve">
+    <value>مهرباني وکړئ لومړی وصل شئ</value>
+  </data>
+  <data name="PleaseLoadValidFile" xml:space="preserve">
+    <value>مهرباني وکړئ یو باوري فایل لوډ کړئ</value>
+  </data>
+  <data name="PleaseSelectCell" xml:space="preserve">
+    <value>مهرباني وکړئ لومړی یوه خانه انتخاب کړئ</value>
+  </data>
+  <data name="SelectComport" xml:space="preserve">
+    <value>مهرباني وکړئ یو Comport انتخاب کړئ</value>
+  </data>
+  <data name="WarningLogBrowseFMTMissing" xml:space="preserve">
+    <value>ستاسو په لاګ کې له FMT پیغامونو پرته به د لاګ کتل سم کار ونکړي.
+داسې ښکاري چې دا ستاسو په لاګ کې نشته.</value>
+  </data>
+  <data name="WarningUpdateParamList" xml:space="preserve">
+    <value>پارامیټرونه اپډېټ کړئ
+که په هوا کې یاست نو دا کار مه کوئ
+</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>کتل کېږي </value>
+  </data>
+  <data name="DownloadedFromInternet" xml:space="preserve">
+    <value>له انټرنیټ څخه ډاونلوډ شو</value>
+  </data>
+  <data name="Getting" xml:space="preserve">
+    <value>ترلاسه کېږي </value>
+  </data>
+  <data name="GettingUpdatedParams" xml:space="preserve">
+    <value>اپډېټ شوي پارامیټرونه ترلاسه کېږي</value>
+  </data>
+  <data name="AdvancedParams" xml:space="preserve">
+    <value>پرمختللي پارامیټرونه</value>
+  </data>
+  <data name="BasicTuning" xml:space="preserve">
+    <value>بنسټیز تنظیمات</value>
+  </data>
+  <data name="BatteryCapacityAsDecimal" xml:space="preserve">
+    <value>"{0}" د {1} mAh په توګه لوستل کېږي: دلته '.' او ',' د اعشاریې نښې دي. آیا ډاډه یاست؟</value>
+  </data>
+  <data name="Desc" xml:space="preserve">
+    <value>تفصیل: </value>
+  </data>
+  <data name="ExtendedTuning" xml:space="preserve">
+    <value>پراخ تنظیمات</value>
+  </data>
+  <data name="FlightModes" xml:space="preserve">
+    <value>د الوتنې حالتونه</value>
+  </data>
+  <data name="FullParameterList" xml:space="preserve">
+    <value>د پارامیټرونو بشپړ لېست</value>
+  </data>
+  <data name="FullParameterTree" xml:space="preserve">
+    <value>د پارامیټرونو بشپړه شجره</value>
+  </data>
+  <data name="GeoFence" xml:space="preserve">
+    <value>جغرافیایي برید (GeoFence)</value>
+  </data>
+  <data name="StandardParams" xml:space="preserve">
+    <value>معیاري پارامیټرونه</value>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>واحدونه: {0}{1}</value>
+  </data>
+  <data name="ProgrammedOK" xml:space="preserve">
+    <value>په بریالیتوب سره پروګرام شو</value>
+  </data>
+  <data name="CONNECTc" xml:space="preserve">
+    <value>وصلول</value>
+  </data>
+  <data name="Disconnect" xml:space="preserve">
+    <value>پرې کول</value>
+  </data>
+  <data name="DISCONNECTc" xml:space="preserve">
+    <value>پرې کول</value>
+  </data>
+  <data name="Failclog" xml:space="preserve">
+    <value>د ځمکني سټېشن لاګ جوړولو کې پاتې راغی - دا ناسته به ثبت نشي</value>
+  </data>
+  <data name="NewFirmware" xml:space="preserve">
+    <value>نوی فرم ویر</value>
+  </data>
+  <data name="NewFirmwareA" xml:space="preserve">
+    <value>نوی فرم ویر شتون لري
+</value>
+  </data>
+  <data name="Pleaseup" xml:space="preserve">
+    <value>
+مهرباني وکړئ لوړ (Upgrade) یې کړئ</value>
+  </data>
+  <data name="Stillmoving" xml:space="preserve">
+    <value>ستاسو ماډل لا هم په حرکت کې دی، آیا ډاډه یاست چې اړیکه پرې کړئ؟</value>
+  </data>
+  <data name="Timeout" xml:space="preserve">
+    <value>د اتومات لټون وخت پای ته ورسېد / هېڅ Mavlink وسیله وصل نه ده</value>
+  </data>
+  <data name="ConnectFailed" xml:space="preserve">
+    <value>نښلول ناکام شول</value>
+  </data>
+  <data name="ConnectingMavlink" xml:space="preserve">
+    <value>Mavlink نښلول کېږي</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>بشپړ شو</value>
+  </data>
+  <data name="GettingParams" xml:space="preserve">
+    <value>پارامیټرونه ترلاسه کېږي</value>
+  </data>
+  <data name="GettingParamsD" xml:space="preserve">
+    <value>پارامیټرونه ترلاسه کېږي...</value>
+  </data>
+  <data name="Gotparam" xml:space="preserve">
+    <value>پارامیټر ترلاسه شو </value>
+  </data>
+  <data name="MavlinkConnecting" xml:space="preserve">
+    <value>Mavlink نښلول کېږي...</value>
+  </data>
+  <data name="Only1Hb" xml:space="preserve">
+    <value>یوازې ۱ Heartbeat ترلاسه شو</value>
+  </data>
+  <data name="Only1HbD" xml:space="preserve">
+    <value>له دې پورټ څخه یوازې ۱ Mavlink Heartbeat پاکټ ولوستل شو - ډاډ ترلاسه کړئ چې هارډویر مو سم تنظیم شوی دی
+Mission Planner له نښلېدو مخکې ۲ باوري پاکټونو ته انتظار باسي</value>
+  </data>
+  <data name="Trying" xml:space="preserve">
+    <value>د نښلېدو هڅه کېږي.
+پاتې وخت {0}</value>
+  </data>
+  <data name="CantDetectBoardVersion" xml:space="preserve">
+    <value>ستاسو د بورډ نسخه نشي تشخیص کېدای. مهرباني وکړئ خپل کیبلونه وګورئ</value>
+  </data>
+  <data name="CheckPortSettingsOr" xml:space="preserve">
+    <value>د پورټ تنظیمات وګورئ یا پورټ په کارول کې دی؟</value>
+  </data>
+  <data name="CommunicationErrorNoConnection" xml:space="preserve">
+    <value>د اړیکې تېروتنه - هېڅ اړیکه نشته</value>
+  </data>
+  <data name="DetectedA" xml:space="preserve">
+    <value>تشخیص شو یو </value>
+  </data>
+  <data name="DetectingBoardVersion" xml:space="preserve">
+    <value>د بورډ نسخه تشخیص کېږي</value>
+  </data>
+  <data name="DownloadingFromInternet" xml:space="preserve">
+    <value>له انټرنیټ څخه ډاونلوډ کېږي</value>
+  </data>
+  <data name="EppromChanged" xml:space="preserve">
+    <value>Epprom بدل شوی، د اپډېټ پر مهال به ستاسو ټول تنظیمات له منځه لاړ شي،
+آیا غواړئ دوام ورکړئ؟</value>
+  </data>
+  <data name="EppromFormatChanged" xml:space="preserve">
+    <value>د Epprom بڼه بدله شوې ({0} په مقابل د {1})</value>
+  </data>
+  <data name="FailedDownload" xml:space="preserve">
+    <value>ډاونلوډ ناکام شو</value>
+  </data>
+  <data name="FailedReadHEX" xml:space="preserve">
+    <value>د HEX لوستل ناکام شول</value>
+  </data>
+  <data name="FailedToReadHex" xml:space="preserve">
+    <value>د firmware.hex لوستلو کې پاتې راغی :</value>
+  </data>
+  <data name="FailedUpload" xml:space="preserve">
+    <value>اپلوډ ناکام شو</value>
+  </data>
+  <data name="GettingFWList" xml:space="preserve">
+    <value>د فرم ویر لېست ترلاسه کېږي</value>
+  </data>
+  <data name="GettingFWVersion" xml:space="preserve">
+    <value>د فرم ویر نسخه ترلاسه کېږي</value>
+  </data>
+  <data name="InvalidBoardType" xml:space="preserve">
+    <value>د بورډ ناسم ډول</value>
+  </data>
+  <data name="PleaseConnectAndBackupConfig" xml:space="preserve">
+    <value>مهرباني وکړئ وصل شئ او د تنظیماتو (Configuration) په برخه کې د خپلو تنظیماتو بیک اپ واخلئ.</value>
+  </data>
+  <data name="ReadingHexFile" xml:space="preserve">
+    <value>د Hex فایل لوستل کېږي</value>
+  </data>
+  <data name="ReceivedList" xml:space="preserve">
+    <value>لېست ترلاسه شو</value>
+  </data>
+  <data name="UploadComplete" xml:space="preserve">
+    <value>اپلوډ بشپړ شو</value>
+  </data>
+  <data name="UploadingBytesToBoard" xml:space="preserve">
+    <value>بورډ ته {0} بایټه اپلوډ کېږي:</value>
+  </data>
+  <data name="VerifyComplete" xml:space="preserve">
+    <value>تایید بشپړ شو</value>
+  </data>
+  <data name="VerifyFirmware" xml:space="preserve">
+    <value>فرم ویر تایید کړئ</value>
+  </data>
+  <data name="VerifyHeightTitle" xml:space="preserve">
+    <value>ارتفاع تایید کړئ</value>
+  </data>
+  <data name="VerifyHeightTickRows" xml:space="preserve">
+    <value>د تایید لپاره د هرې نقطې (Waypoint) بکس ټیک کړئ، یا د ټولو لپاره د کالم په سر کې بکس ټیک کړئ.</value>
+  </data>
+  <data name="VerifyHeightBadDefaultAlt" xml:space="preserve">
+    <value>اصلي ارتفاع باید له ۰ پرته یو بشپړ عدد وي، او د ارتفاع کالم په څېر ورته واحد ولري.</value>
+  </data>
+  <data name="VerifyHeightUpdated" xml:space="preserve">
+    <value>{0} قطار(ونه) اپډېټ شول.</value>
+  </data>
+  <data name="VerifyHeightNoTerrain" xml:space="preserve">
+    <value>{0} پرېښودل شو: تر اوسه د ځمکې (Terrain) ډاټا نشته. دا په شالید کې ډاونلوډ کېږي، لږ وروسته بیا هڅه وکړئ.</value>
+  </data>
+  <data name="VerifyHeightNoAltitude" xml:space="preserve">
+    <value>{0} پرېښودل شو: قومانده موقعیت یا ارتفاع نه لري.</value>
+  </data>
+  <data name="VerifyHeightNoHome" xml:space="preserve">
+    <value>لومړی د کور (Home) موقعیت وټاکئ. نسبي ارتفاع د کور له ارتفاع څخه اندازه کېږي.</value>
+  </data>
+  <data name="UploadSucceededButVerifyFailed" xml:space="preserve">
+    <value>اپلوډ بریالی شو، خو تایید ناکام شو: تمه کېده {0} ترلاسه شو {1} په </value>
+  </data>
+  <data name="ReadingHex" xml:space="preserve">
+    <value>Hex لوستل کېږي</value>
+  </data>
+  <data name="Warningrallypointdistance" xml:space="preserve">
+    <value>خبرداری: د راټولېدو نقطې (Rally points) له RALLY_LIMIT_KM څخه لرې دي</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>خبرداری</value>
+  </data>
+  <data name="WarningAC32" xml:space="preserve">
+    <value>خبرداری: که تاسو AC 3.2 د لومړي ځل لپاره انسټالوئ نو باید قطب نما (Compass) بیا عیار کړئ.</value>
+  </data>
+  <data name="WarningAC31" xml:space="preserve">
+    <value>خبرداری: په AC 3.1 کې به د فعالېدو (Armed) پر مهال موټرې وڅرخېږي، چې د MOT_SPIN_ARMED له لارې تنظیمېږي</value>
+  </data>
+  <data name="MagCalibMsg" xml:space="preserve">
+    <value>مهرباني وکړئ OK کلیک کړئ او آټوپایلوټ په ټولو محورونو کې په دایروي ډول وڅرخوئ</value>
+  </data>
+  <data name="MissingDataPoints" xml:space="preserve">
+    <value>ستاسو د ډاټا نقطې نیمګړې دي. آیا غواړئ بیا هم عیارول (Calibration) ترسره کړئ؟</value>
+  </data>
+  <data name="RunAnyway" xml:space="preserve">
+    <value>په هر صورت یې چالان کړه</value>
+  </data>
+  <data name="UpdateFound" xml:space="preserve">
+    <value>نوی اپډېټ وموندل شو
+
+آیا غواړئ همدا اوس یې اپډېټ کړئ؟ </value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>همدا اوس اپډېټ کړئ</value>
+  </data>
+  <data name="RawParamWarning" xml:space="preserve">
+    <value>د خامو پارامیټرونو خبرداری</value>
+  </data>
+  <data name="RawParamWarningi" xml:space="preserve">
+    <value>په دې سکرین کې ټول ارزښتونه د حد (min/max) له مخې نه دي کتل شوي. مهرباني وکړئ خپل معلومات بیا وګورئ.
+د خوندي تنظیماتو لپاره مهرباني وکړئ معیاري یا پرمختللي پارامیټرونه وکاروئ</value>
+  </data>
+  <data name="ShowMeAgain" xml:space="preserve">
+    <value>بیا یې راته وښایه؟</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>سمه ده</value>
+  </data>
+  <data name="LinkStats" xml:space="preserve">
+    <value>د اړیکې احصایه</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>درول</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>وصلول</value>
+  </data>
+  <data name="CotStarting" xml:space="preserve">
+    <value>پیلېږي...</value>
+  </data>
+  <data name="CotNotSending" xml:space="preserve">
+    <value>نه لېږل کېږي</value>
+  </data>
+  <data name="CotSentSoFar" xml:space="preserve">
+    <value>{0}، {1} پیغامونه ولېږل شول</value>
+  </data>
+  <data name="CotSendFailed" xml:space="preserve">
+    <value>لېږل ناکام شول: {0}</value>
+  </data>
+  <data name="CotCouldNotStart" xml:space="preserve">
+    <value>پیل نشو: {0}</value>
+  </data>
+  <data name="CotStopped" xml:space="preserve">
+    <value>ودرول شو</value>
+  </data>
+  <data name="CotSendingUdp" xml:space="preserve">
+    <value>د UDP له لارې {0} ته لېږل کېږي</value>
+  </data>
+  <data name="CotSendingMulticast" xml:space="preserve">
+    <value>په {1} کې {0} ته لېږل کېږي</value>
+  </data>
+  <data name="CotSendingTcp" xml:space="preserve">
+    <value>د TCP له لارې له {0} سره وصل شو</value>
+  </data>
+  <data name="CotReconnecting" xml:space="preserve">
+    <value>له {0} سره وصل نه دی، بیا هڅه کېږي: {1}</value>
+  </data>
+  <data name="CotNoAnswer" xml:space="preserve">
+    <value>{0} ځواب ورنکړ</value>
+  </data>
+  <data name="CotNoIPv4Address" xml:space="preserve">
+    <value>د {0} لپاره هېڅ IPv4 پته نشته</value>
+  </data>
+  <data name="CotWaitingForClient" xml:space="preserve">
+    <value>په TCP پورټ {0} کې مراجع (Client) ته انتظار</value>
+  </data>
+  <data name="CotSendingToClients" xml:space="preserve">
+    <value>په TCP پورټ {1} کې {0} مراجعینو ته لېږل کېږي: {2}</value>
+  </data>
+  <data name="CotSendingSerial" xml:space="preserve">
+    <value>{0} ته په {1} baud سرعت لېږل کېږي</value>
+  </data>
+  <data name="CotPortInUse" xml:space="preserve">
+    <value>پورټ {0} د بل پروګرام له خوا کارول کېږي</value>
+  </data>
+  <data name="CotNoAdapter" xml:space="preserve">
+    <value>هېڅ شبکې اډاپټر فعال نه دی</value>
+  </data>
+  <data name="CotModeTakMulticast" xml:space="preserve">
+    <value>TAK ملټي کاسټ</value>
+  </data>
+  <data name="CotModeUdpClient" xml:space="preserve">
+    <value>UDP مراجع</value>
+  </data>
+  <data name="CotModeTcpClient" xml:space="preserve">
+    <value>TCP مراجع</value>
+  </data>
+  <data name="CotModeTcpHost" xml:space="preserve">
+    <value>TCP کوربه</value>
+  </data>
+  <data name="CotAllAdapters" xml:space="preserve">
+    <value>ټول اډاپټرونه</value>
+  </data>
+  <data name="CotThisPcOnly" xml:space="preserve">
+    <value>یوازې همدا کمپیوټر</value>
+  </data>
+  <data name="CotHost" xml:space="preserve">
+    <value>کوربه (Host)</value>
+  </data>
+  <data name="CotGroup" xml:space="preserve">
+    <value>ګروپ</value>
+  </data>
+  <data name="CotAdapter" xml:space="preserve">
+    <value>اډاپټر</value>
+  </data>
+  <data name="CotListenOn" xml:space="preserve">
+    <value>غوږ نیول پر</value>
+  </data>
+  <data name="CotBaud" xml:space="preserve">
+    <value>باډ (Baud)</value>
+  </data>
+  <data name="CotEnterHost" xml:space="preserve">
+    <value>د لېږلو لپاره پته داخله کړئ.</value>
+  </data>
+  <data name="CotEnterPort" xml:space="preserve">
+    <value>له ۱ څخه تر ۶۵۵۳۵ پورې یو پورټ داخل کړئ.</value>
+  </data>
+  <data name="CotEnterGroup" xml:space="preserve">
+    <value>له 224.0.0.0 څخه تر 239.255.255.255 پورې یو ملټي کاسټ ګروپ داخل کړئ.</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>پیل</value>
+  </data>
+  <data name="AreYouSureYouWantToUpload" xml:space="preserve">
+    <value>آیا ډاډه یاست چې غواړئ اپلوډ کړئ </value>
+  </data>
+  <data name="Beta" xml:space="preserve">
+    <value>ازمایښتي (Beta)</value>
+  </data>
+  <data name="BetaWarning" xml:space="preserve">
+    <value>دا ازمایښتي (Beta) فرم ویر دي، په خپل مسؤولیت یې وکاروئ!!!</value>
+  </data>
+  <data name="CanNotConnectToComPortAnd" xml:space="preserve">
+    <value>له com پورټ سره نشي نښلېدای او د بورډ ډول نشي تشخیص کولی</value>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>دوام ورکړئ</value>
+  </data>
+  <data name="ErrorUploadingFirmware" xml:space="preserve">
+    <value>د فرم ویر په اپلوډولو کې تېروتنه</value>
+  </data>
+  <data name="QuestionMark" xml:space="preserve">
+    <value>؟</value>
+  </data>
+  <data name="TrunkWarning" xml:space="preserve">
+    <value>دا تر ټولو نوي trunk فرم ویر دي، په خپل مسؤولیت یې وکاروئ!!!</value>
+  </data>
+  <data name="BadGPSHealth" xml:space="preserve">
+    <value>د GPS سیګنال کمزوری دی</value>
+  </data>
+  <data name="BadAirspeed" xml:space="preserve">
+    <value>د هوا سرعت (Airspeed) ناسم دی</value>
+  </data>
+  <data name="BadGyroHealth" xml:space="preserve">
+    <value>د جایروسکوپ (Gyro) حالت خراب دی</value>
+  </data>
+  <data name="BadAccelHealth" xml:space="preserve">
+    <value>د اکسلرومیټر (Accel) حالت خراب دی</value>
+  </data>
+  <data name="BadCompassHealth" xml:space="preserve">
+    <value>د قطب نما (Compass) حالت خراب دی</value>
+  </data>
+  <data name="BadBaroHealth" xml:space="preserve">
+    <value>د بارومیټر (Baro) حالت خراب دی</value>
+  </data>
+  <data name="BadLiDARHealth" xml:space="preserve">
+    <value>د LiDAR حالت خراب دی</value>
+  </data>
+  <data name="BadOptFlowHealth" xml:space="preserve">
+    <value>د OptFlow حالت خراب دی</value>
+  </data>
+  <data name="BadorNoTerrainData" xml:space="preserve">
+    <value>د ځمکې (Terrain) ډاټا ناسمه ده یا نشته</value>
+  </data>
+  <data name="GeofenceBreach" xml:space="preserve">
+    <value>له جغرافیایي برید (Geofence) څخه سرغړونه</value>
+  </data>
+  <data name="BadAHRS" xml:space="preserve">
+    <value>د AHRS حالت ناسم دی</value>
+  </data>
+  <data name="NORCReceiver" xml:space="preserve">
+    <value>د ریموټ (RC) اخیستونکی نشته</value>
+  </data>
+  <data name="AutoWP" xml:space="preserve">
+    <value>اتومات نقطه (Auto WP)</value>
+  </data>
+  <data name="EnsurePropsNotOn" xml:space="preserve">
+    <value>ډاډ ترلاسه کړئ چې پرې (Props) په الوتکه/کواډکوپټر کې لګېدلې نه وي</value>
+  </data>
+  <data name="FailSafe" xml:space="preserve">
+    <value>خوندي حالت (FailSafe)</value>
+  </data>
+  <data name="Error_binding" xml:space="preserve">
+    <value>د نښلولو (Binding) تېروتنه</value>
+  </data>
+  <data name="Put_the_transmitter_in_bind_mode__Receiver_is_waiting" xml:space="preserve">
+    <value>ریموټ (Transmitter) د نښلولو (Bind) په حالت کې کړئ. اخیستونکی انتظار باسي.</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>بشپړ شو</value>
+  </data>
+  <data name="Click_when_Done" xml:space="preserve">
+    <value>کله چې بشپړ شو کلیک وکړئ</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>خوندي کېږي</value>
+  </data>
+  <data name="InvalidCert" xml:space="preserve">
+    <value>ناسم تصدیق لیک</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>یادونه</value>
+  </data>
+  <data name="PleaseUnplugTheBoardAnd" xml:space="preserve">
+    <value>مهرباني وکړئ بورډ جلا کړئ، بیا OK کېکاږئ او بېرته یې وصل کړئ.
+Mission Planner به د بورډ موندلو لپاره ۳۰ ثانیې وګوري</value>
+  </data>
+  <data name="ThisBoardHasBeenRetired" xml:space="preserve">
+    <value>دا بورډ زوړ شوی دی، Mission Planner به ستاسو بورډ ته وروستۍ شته نسخه (AC 3.2.1/AP 3.4.0) اپلوډ کړي</value>
+  </data>
+  <data name="YouAreUsingUnsupportedHardware" xml:space="preserve">
+    <value>تاسو غیر ملاتړ شوی هارډویر کاروئ.
+دا بورډ د اعتبار باوري تصدیق لیک نه لري.
+مهرباني وکړئ د خپل هارډویر د لاسلیکولو په اړه له پلورونکي سره اړیکه ونیسئ.</value>
+  </data>
+  <data name="NoNeedToUpload" xml:space="preserve">
+    <value>اپلوډ ته اړتیا نشته. مخکې له مخکې په بورډ کې شته</value>
+  </data>
+  <data name="PleaseWaitForTheMusicalTones" xml:space="preserve">
+    <value>مهرباني وکړئ د OK کلیک کولو دمخه د غږیزو ټونونو پای ته رسېدو ته انتظار وکړئ</value>
+  </data>
+  <data name="ObtainFromModule" xml:space="preserve">
+    <value>له ماډل څخه یې ترلاسه کړئ</value>
+  </data>
+  <data name="SetHere" xml:space="preserve">
+    <value>همدلته یې وټاکئ</value>
+  </data>
+  <data name="TrackerHome" xml:space="preserve">
+    <value>د تعقیبوونکي کور (Tracker Home)</value>
+  </data>
+  <data name="velocity_variance" xml:space="preserve">
+    <value>د سرعت توپیر</value>
+  </data>
+  <data name="compass_variance" xml:space="preserve">
+    <value>د قطب نما توپیر</value>
+  </data>
+  <data name="pos_horiz_variance" xml:space="preserve">
+    <value>د افقي موقعیت توپیر</value>
+  </data>
+  <data name="pos_vert_variance" xml:space="preserve">
+    <value>د عمودي موقعیت توپیر</value>
+  </data>
+  <data name="terrain_alt_variance" xml:space="preserve">
+    <value>د ځمکې د ارتفاع توپیر</value>
+  </data>
+  <data name="ekf_accel_error" xml:space="preserve">
+    <value>د EKF اکسلرومیټر تېروتنه</value>
+  </data>
+  <data name="ChangeThrottle" xml:space="preserve">
+    <value>تروټل (Throttle) بدل کړئ</value>
+  </data>
+  <data name="Invalid_home_location" xml:space="preserve">
+    <value>د کور ناسم موقعیت</value>
+  </data>
+  <data name="Converting_bin_to_log" xml:space="preserve">
+    <value>bin پر log بدلول</value>
+  </data>
+  <data name="UpdateNotFound" xml:space="preserve">
+    <value>هېڅ اپډېټ نشته.</value>
+  </data>
+  <data name="Failed_to_connect_to_SITL_instance" xml:space="preserve">
+    <value>له SITL سره په نښلېدو کې پاتې راغی</value>
+  </data>
+  <data name="Scanning_File" xml:space="preserve">
+    <value>فایل سکن کېږي</value>
+  </data>
+  <data name="Zoom_to_the_center_or_the_loaded_file" xml:space="preserve">
+    <value>مرکز ته نږدې شي که لوډ شوي فایل ته؟</value>
+  </data>
+  <data name="Zoom_To" xml:space="preserve">
+    <value>نږدې کول (Zoom To)</value>
+  </data>
+  <data name="Do_you_want_to_load_this_into_the_flight_data_screen" xml:space="preserve">
+    <value>آیا غواړئ دا د الوتنې د معلوماتو سکرین ته لوډ کړئ؟</value>
+  </data>
+  <data name="Load_data" xml:space="preserve">
+    <value>ډاټا لوډ کړئ</value>
+  </data>
+  <data name="Bad_KML_File" xml:space="preserve">
+    <value>ناسم KML فایل :</value>
+  </data>
+  <data name="No_valid_heartbeats_read_from_port" xml:space="preserve">
+    <value>له پورټ څخه هېڅ باوري heartbeat ونه لوستل شو</value>
+  </data>
+  <data name="Bad_Vision_Position" xml:space="preserve">
+    <value>د لید (Vision) ناسم موقعیت</value>
+  </data>
+  <data name="BadLogging" xml:space="preserve">
+    <value>ناسمه ثبتونه (Logging)</value>
+  </data>
+  <data name="ParamRefreshRequired" xml:space="preserve">
+    <value>د پارامیټر تازه کولو ته اړتیا ده - مهرباني وکړئ F5 کېکاږئ
+زوړ #{0}  نوی #{1}</value>
+  </data>
+  <data name="Failed_to_download_the_SITL_image" xml:space="preserve">
+    <value>د SITL انځور ډاونلوډولو کې پاتې راغی.</value>
+  </data>
+  <data name="Not_available_when_used_as_a_windows_store_app" xml:space="preserve">
+    <value>کله چې د Windows Store اپلیکیشن په توګه کارول کېږي نو شتون نلري</value>
+  </data>
+  <data name="No_firmware_available_for_this_board" xml:space="preserve">
+    <value>د دې بورډ لپاره هېڅ فرم ویر نشته!</value>
+  </data>
+  <data name="OnboardOSD" xml:space="preserve">
+    <value>داخلي OSD</value>
+  </data>
+  <data name="User_Params" xml:space="preserve">
+    <value>د کاروونکي پارامیټرونه</value>
+  </data>
+  <data name="Planner" xml:space="preserve">
+    <value>پلان جوړوونکی</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>لغوه کول</value>
+  </data>
+  <data name="No_valid_sik_radio" xml:space="preserve">
+    <value>هېڅ باوري sik راډیو نشته</value>
+  </data>
+  <data name="Bad_Battery" xml:space="preserve">
+    <value>بیټرۍ خرابه ده</value>
+  </data>
+  <data name="Bad_Proximity" xml:space="preserve">
+    <value>نږدېوالی (Proximity) ناسم دی</value>
+  </data>
+  <data name="Bad_SatCom" xml:space="preserve">
+    <value>SatCom خراب دی</value>
+  </data>
+  <data name="Prearm_check_failed" xml:space="preserve">
+    <value>له الوتنې مخکې معاینه ناکامه شوه - پیغامونه وګورئ</value>
+  </data>
+  <data name="Invalid_Location" xml:space="preserve">
+    <value>ناسم موقعیت</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>لوډ کېږي</value>
+  </data>
+  <data name="ZeroAltWarningCopter" xml:space="preserve">
+    <value>نقطه (WP#) {0} صفر ارتفاع لري، دا پدې مانا ده چې ارتفاع نه بدلېږي! که تاسو صفر ارتفاع غواړئ، نو 0.01 ته یې بدل کړئ. آیا غواړئ دوام ورکړئ که اپلوډ لغوه کړئ؟</value>
+  </data>
+  <data name="ZeroAltWarningTitle" xml:space="preserve">
+    <value>د صفر ارتفاع خبرداری</value>
+  </data>
+  <data name="ZeroAltWarningPlane" xml:space="preserve">
+    <value>نقطه (WP#) {0} صفر ارتفاع لري. که تاسو په رښتیا صفر ارتفاع غواړئ، نو د دقیق عمل لپاره یې 0.01 ته بدل کړئ.
+
+په ArduPlane کې، صفر ارتفاع په دوو مختلفو لارو تعبیرېدای شي: اصلي صفر ارتفاع، یا د اوسنۍ ارتفاع ساتل. د WAYPOINT قوماندې عموماً صفر ارتفاع مني او د LOITER قوماندې یې عموماً د "اوسنۍ ارتفاع کارولو" په توګه تعبیروي، خو یوازې هغه وخت چې د ارتفاع چوکاټ "نسبي" وي. کېدای شي نور استثناوې هم وي او دا په راتلونکو نسخو کې بدلېدای شي.
+
+یوازې هغه وخت یې صفر ته تنظیم کړئ چې تاسو په دقیق ډول پوهېږئ چې ستاسو په حالت کې به څه پېښ شي (د ډاډ لپاره سمیلیټر وکاروئ).[link;https://ardupilot.org/plane/docs/common-mavlink-mission-command-messages-mav_cmd.html;د قوماندې لارښود]</value>
+  </data>
+  <data name="FirmwareSelectionTitle" xml:space="preserve">
+    <value>فرم ویر انتخاب کړئ</value>
+  </data>
+  <data name="FirmwareSelectionPrompt" xml:space="preserve">
+    <value>له دې بورډ سره له یوه څخه ډېر فرم ویرونه سمون خوري. د خپلې خوښې فرم ویر موندلو لپاره فلټرونه وکاروئ.</value>
+  </data>
+  <data name="FirmwareSelectionAny" xml:space="preserve">
+    <value>هر یو</value>
+  </data>
+  <data name="FirmwareSelectionTooMany" xml:space="preserve">
+    <value>ډېر زیات مطابقتونه ({0}) - نور فلټرونه وکاروئ</value>
+  </data>
+  <data name="FirmwareSelectionNoMatches" xml:space="preserve">
+    <value>له اوسنیو فلټرونو سره هېڅ فرم ویر سمون نه خوري</value>
+  </data>
+  <data name="FirmwareSelectionUpload" xml:space="preserve">
+    <value>فرم ویر اپلوډ کړئ</value>
+  </data>
+  <data name="FirmwareSelectionVehicleType" xml:space="preserve">
+    <value>د وسیلې ډول</value>
+  </data>
+  <data name="FirmwareSelectionReleaseType" xml:space="preserve">
+    <value>د خپرونې ډول</value>
+  </data>
+  <data name="FirmwareSelectionPlatform" xml:space="preserve">
+    <value>پلیټ فارم</value>
+  </data>
+  <data name="FirmwareSelectionVersion" xml:space="preserve">
+    <value>نسخه</value>
+  </data>
+  <data name="FirmwareSelectionFormat" xml:space="preserve">
+    <value>بڼه (Format)</value>
+  </data>
+  <data name="FirmwareSelectionUsbId" xml:space="preserve">
+    <value>USB پېژند</value>
+  </data>
+  <data name="FirmwareSelectionBoardId" xml:space="preserve">
+    <value>د بورډ پېژند</value>
+  </data>
+  <data name="FirmwareSelectionBootloaderId" xml:space="preserve">
+    <value>د بوټ لوډر پېژند</value>
+  </data>
+  <data name="FirmwareSelectionFile" xml:space="preserve">
+    <value>فایل</value>
+  </data>
+  <data name="FirmwareSelectionPickFile" xml:space="preserve">
+    <value>مهرباني وکړئ د ډاونلوډ او اپلوډ لپاره یو فایل (.apj) انتخاب کړئ</value>
+  </data>
+</root>
