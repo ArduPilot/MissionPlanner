@@ -2,20 +2,27 @@
 
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
+    <!-- -p:TargetNet10=true adds the .NET 10 desktop target (opt-in, see Directory.Build.props) -->
+    <TargetFramework Condition="'$(TargetNet10)' == 'true'"></TargetFramework>
+    <TargetFrameworks Condition="'$(TargetNet10)' == 'true'">net472;net10.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- with AppendTargetFrameworkToOutputPath=false both targets would share obj\<config> -->
+    <IntermediateOutputPath Condition="'$(TargetFramework)' == 'net10.0-windows'">obj\$(Configuration)\net10\</IntermediateOutputPath>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <NoWarn>1701;1702;NU1605</NoWarn>
     <DebugType>portable</DebugType>
     <outputPath>..\..\bin\Debug\net461\plugins\</outputPath>
+    <outputPath Condition="'$(TargetFramework)' == 'net10.0-windows'">..\..\bin\Debug\net10\plugins\</outputPath>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <NoWarn>1701;1702;NU1605</NoWarn>
     <DebugType>portable</DebugType>
     <outputPath>..\..\bin\Release\net461\plugins\</outputPath>
+    <outputPath Condition="'$(TargetFramework)' == 'net10.0-windows'">..\..\bin\Release\net10\plugins\</outputPath>
   </PropertyGroup>
 
   <ItemGroup>
