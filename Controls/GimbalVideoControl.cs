@@ -212,14 +212,97 @@ namespace MissionPlanner.Controls
 
         private void RenderFrame(object sender, MPBitmap image)
         {
-            if (InvokeRequired)
-            {
-                BeginInvoke(new Action(() => RenderFrame(sender, image)));
-                return;
-            }
+            // The frame's pixels are only valid during this call (GStreamer unmaps the buffer as soon as we
+            // return), so copy it here, on the stream's thread, before handing it to the UI thread.
+            Bitmap frame = null;
             try
             {
-                if (image == null || image.Width <= 0 || image.Height <= 0)
+                if (image != null && image.Width > 0 && image.Height > 0)
+                    frame = VideoFrame.ToOwnedBitmap(image);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error copying frame", ex);
+                return;
+            }
+
+            if (InvokeRequired)
+            {
+                // keep only the newest frame: if the UI falls behind, frames are dropped instead of queued
+                Bitmap replaced = null;
+                bool post;
+                lock (pendingLock)
+                {
+                    if (hasPendingFrame)
+                        replaced = pendingFrame;
+                    pendingFrame = frame;
+                    hasPendingFrame = true;
+                    post = !renderPosted;
+                    renderPosted = true;
+                }
+
+                replaced?.Dispose();
+
+                if (post)
+                {
+                    try
+                    {
+                        BeginInvoke(new Action(RenderPendingFrame));
+                    }
+                    catch
+                    {
+                        // the control is gone
+                        DisposePendingFrame();
+                    }
+                }
+
+                return;
+            }
+
+            RenderFrame(frame);
+        }
+
+        private readonly object pendingLock = new object();
+        private Bitmap pendingFrame;
+        private bool hasPendingFrame;
+        private bool renderPosted;
+
+        private void RenderPendingFrame()
+        {
+            Bitmap frame;
+            lock (pendingLock)
+            {
+                renderPosted = false;
+                if (!hasPendingFrame)
+                    return;
+                frame = pendingFrame;
+                pendingFrame = null;
+                hasPendingFrame = false;
+            }
+
+            RenderFrame(frame);
+        }
+
+        private void DisposePendingFrame()
+        {
+            Bitmap frame;
+            lock (pendingLock)
+            {
+                frame = pendingFrame;
+                pendingFrame = null;
+                hasPendingFrame = false;
+                renderPosted = false;
+            }
+
+            frame?.Dispose();
+        }
+
+        /// <param name="frame">a bitmap this control now owns, or null for no video</param>
+        private void RenderFrame(Bitmap frame)
+        {
+            try
+            {
+                if (frame == null)
                 {
                     VideoBox.Image?.Dispose();
                     VideoBox.Image = null;
@@ -228,11 +311,7 @@ namespace MissionPlanner.Controls
                 }
 
                 var old = VideoBox.Image;
-                VideoBox.Image = new Bitmap(
-                    image.Width, image.Height, 4 * image.Width,
-                    PixelFormat.Format32bppPArgb,
-                    image.LockBits(Rectangle.Empty, null, SKColorType.Bgra8888).Scan0
-                );
+                VideoBox.Image = frame;
                 
                 // Overlay tracking info
                 var tracking_status = selectedCamera?.CameraTrackingImageStatus ?? new mavlink_camera_tracking_image_status_t();
@@ -297,6 +376,8 @@ namespace MissionPlanner.Controls
             {
                 customSettingsForm?.Dispose();
                 Stop();
+                // a frame posted to the UI thread that will now never be rendered
+                DisposePendingFrame();
                 if (components != null)
                 {
                     components.Dispose();
