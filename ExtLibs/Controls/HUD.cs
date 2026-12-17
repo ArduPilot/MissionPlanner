@@ -171,6 +171,11 @@ namespace MissionPlanner.Controls
             public int size;
         }
 
+#if NETSTANDARD2_0
+        static float PixelScale => Hwnd.PaintScale;
+#else
+        const float PixelScale = 1;
+#endif
         private Dictionary<int, character> charDict = new Dictionary<int, character>();
 
         public int huddrawtime = 0;
@@ -1369,7 +1374,7 @@ namespace MissionPlanner.Controls
                 if (!opengl)
 #endif
                 {
-                    e.Graphics.DrawImageUnscaled(objBitmap, 0, 0);
+                    e.Graphics.DrawImage(objBitmap, 0, 0, this.Width, this.Height);
 
                     //File.WriteAllText("hud.svg", graphicsObjectGDIP.WriteSVGString());
                 }
@@ -1799,6 +1804,8 @@ namespace MissionPlanner.Controls
             else
             {
                 graphicsObjectGDIP.ResetTransform();
+                if (!directPaint)
+                    graphicsObjectGDIP.ScaleTransform(PixelScale, PixelScale);
             }
         }
 
@@ -2017,11 +2024,12 @@ namespace MissionPlanner.Controls
             try
             {
                 if (graphicsObjectGDIP == null || !opengl && !directPaint &&
-                    (objBitmap.Width != this.Width || objBitmap.Height != this.Height))
+                    (objBitmap.Width != (int) (this.Width * PixelScale) || objBitmap.Height != (int) (this.Height * PixelScale)))
                 {
-                    objBitmap = new Bitmap(this.Width, this.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                    objBitmap = new Bitmap((int) (this.Width * PixelScale), (int) (this.Height * PixelScale), System.Drawing.Imaging.PixelFormat.Format32bppArgb);
                     objBitmap.MakeTransparent();
                     graphicsObjectGDIP = new GdiGraphics(Graphics.FromImage(objBitmap));
+                    graphicsObjectGDIP.ScaleTransform(PixelScale, PixelScale);
 
                     graphicsObjectGDIP.SmoothingMode = SmoothingMode.HighSpeed;
                     graphicsObjectGDIP.InterpolationMode = InterpolationMode.NearestNeighbor;
@@ -3694,7 +3702,7 @@ namespace MissionPlanner.Controls
                         }
                     }
 
-                    var larger = maxx > maxy ? (int) maxx + 1 : (int) maxy + 1;
+                    var larger = (int) Math.Ceiling((maxx > maxy ? (int) maxx + 1 : (int) maxy + 1) * PixelScale);
 
                     charDict[charid] = new character()
                     {
@@ -3710,6 +3718,7 @@ namespace MissionPlanner.Controls
                     using (var gfx = Graphics.FromImage(charDict[charid].bitmap))
                     {
                         gfx.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                        gfx.ScaleTransform(PixelScale, PixelScale);
 
                         gfx.DrawPath(this._p, pth);
 
@@ -3727,7 +3736,7 @@ namespace MissionPlanner.Controls
                 // dont draw spaces
                 if (cha != ' ')
                 {
-                    DrawImage(charDict[charid].bitmap, (int) x, (int) y, charDict[charid].bitmap.Width, charDict[charid].bitmap.Height, charDict[charid].gltextureid);
+                    DrawImage(charDict[charid].bitmap, (int) x, (int) y, (int) (charDict[charid].bitmap.Width / PixelScale), (int) (charDict[charid].bitmap.Height / PixelScale), charDict[charid].gltextureid);
                     /*
                     graphicsObjectGDIP.TranslateTransform(x,y);
                     graphicsObjectGDIP.DrawPath(this._p, charDict[charid].pth);
@@ -3831,6 +3840,7 @@ namespace MissionPlanner.Controls
             }
 
             graphicsObjectGDIP = new GdiGraphics(Graphics.FromImage(objBitmap));
+            graphicsObjectGDIP.ScaleTransform(PixelScale, PixelScale);
 
             try
             {
