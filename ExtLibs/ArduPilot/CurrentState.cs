@@ -1634,7 +1634,8 @@ namespace MissionPlanner
                     var R = 6371e3;
 
                     var list = parent.fencepoints
-                        .Where(a => a.Value.command != (ushort)MAVLink.MAV_CMD.FENCE_RETURN_POINT)
+                        .Where(a => a.Value.command != (ushort)MAVLink.MAV_CMD.FENCE_RETURN_POINT &&
+                                    a.Value.command != (ushort)MAVLink.MAV_CMD.SET_FENCE_ACTION)
                         .ChunkByField((a, b, count) =>
                         {
                             // these fields types stand alone

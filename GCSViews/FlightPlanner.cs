@@ -155,6 +155,8 @@ namespace MissionPlanner.GCSViews
             MainMap.OnTileLoadStart += MainMap_OnTileLoadStart;
             MainMap.OnTileLoadComplete += MainMap_OnTileLoadComplete;
             MainMap.OnMarkerClick += MainMap_OnMarkerClick;
+            Commands.CellClick += Commands_CellClickFenceAction;
+            Commands.KeyDown += Commands_KeyDownFence;
             MainMap.OnMapZoomChanged += MainMap_OnMapZoomChanged;
             MainMap.OnMapTypeChanged += MainMap_OnMapTypeChanged;
             MainMap.MouseMove += MainMap_MouseMove;
@@ -1829,6 +1831,8 @@ namespace MissionPlanner.GCSViews
 
                 if ((MAVLink.MAV_MISSION_TYPE) cmb_missiontype.SelectedValue == MAVLink.MAV_MISSION_TYPE.FENCE)
                 {
+                    UpdateFenceActionToolTips();
+
                     var fenceoverlay = new WPOverlay();
                     fenceoverlay.overlay.Id = "fence";
 
@@ -2481,6 +2485,10 @@ namespace MissionPlanner.GCSViews
             // fence items have no altitude to verify
             UpdateVerifyHeightButton();
 
+            // in a fence the Delete key goes through Commands_KeyDownFence instead, so that a fence
+            // area's breach actions go with it
+            Commands.AllowUserToDeleteRows = !InFenceMode();
+
             var wp = MainMap.Overlays.Where(a => a.Id == "WPOverlay");
             var fence = MainMap.Overlays.Where(a => a.Id == "fence");
             var rally = MainMap.Overlays.Where(a => a.Id == "rally");
@@ -2567,15 +2575,24 @@ namespace MissionPlanner.GCSViews
                 {
                     updateUndoBuffer(true);
                     quickadd = true;
-                    // mono fix
-                    Commands.CurrentCell = null;
-                    Commands.Rows.RemoveAt(e.RowIndex);
-                    quickadd = false;
+                    try
+                    {
+                        // mono fix
+                        Commands.CurrentCell = null;
+                        DeleteCommandRows(new[] {e.RowIndex});
+                    }
+                    finally
+                    {
+                        quickadd = false;
+                    }
+
                     writeKML();
                 }
 
                 if (e.ColumnIndex == Up.Index && e.RowIndex != 0) // up
                 {
+                    if (FenceMoveChangesActions(Commands.CurrentRow, e.RowIndex - 1))
+                        return;
                     updateUndoBuffer(true);
                     DataGridViewRow myrow = Commands.CurrentRow;
                     Commands.Rows.Remove(myrow);
@@ -2585,6 +2602,8 @@ namespace MissionPlanner.GCSViews
 
                 if (e.ColumnIndex == Down.Index && e.RowIndex < Commands.RowCount - 1) // down
                 {
+                    if (FenceMoveChangesActions(Commands.CurrentRow, e.RowIndex + 1))
+                        return;
                     updateUndoBuffer(true);
                     DataGridViewRow myrow = Commands.CurrentRow;
                     Commands.Rows.Remove(myrow);
@@ -3007,7 +3026,464 @@ namespace MissionPlanner.GCSViews
                 cmb_missiontype.SelectedValue is MAVLink.MAV_MISSION_TYPE type &&
                 type == MAVLink.MAV_MISSION_TYPE.FENCE;
 
+            UpdateFenceActionMenu();
+
             isMouseClickOffMenu = false; // Just incase
+        }
+
+        private ToolStripMenuItem fenceActionToolStripMenuItem;
+        // submenus setting the breach action, its fallback and its second fallback
+        private ToolStripMenuItem[] fenceActionIndexMenuItems;
+        private ToolStripSeparator fenceActionClearSeparator;
+        private ToolStripItem fenceActionClearMenuItem;
+        // first row of the fence polygon or circle the map menu was opened on, or -1
+        private int fenceActionAreaRow = -1;
+
+        /// <summary>
+        /// map menu to set the breach actions of the fence polygon or circle under the cursor
+        /// </summary>
+        private void UpdateFenceActionMenu()
+        {
+            if (fenceActionToolStripMenuItem == null)
+            {
+                fenceActionToolStripMenuItem = new ToolStripMenuItem("Fence Breach Action");
+                var titles = new[] {"Set Breach Action", "Set Fallback Action", "Set Second Fallback Action"};
+                fenceActionIndexMenuItems = new ToolStripMenuItem[titles.Length];
+                for (int i = 0; i < titles.Length; i++)
+                {
+                    var index = i;
+                    var submenu = new ToolStripMenuItem(titles[i]);
+                    foreach (MAVLink.MAV_FENCE_ACTION action in Enum.GetValues(typeof(MAVLink.MAV_FENCE_ACTION)))
+                    {
+                        if (action == MAVLink.MAV_FENCE_ACTION.DEFAULT)
+                            continue;
+                        var a = action;
+                        submenu.DropDownItems.Add(a.ToString(), null,
+                            (sender, e) => SetFenceAreaAction(fenceActionAreaRow, index, a));
+                    }
+
+                    if (index > 0)
+                    {
+                        // ends the list here
+                        submenu.DropDownItems.Add("None", null,
+                            (sender, e) => SetFenceAreaAction(fenceActionAreaRow, index,
+                                MAVLink.MAV_FENCE_ACTION.DEFAULT));
+                    }
+
+                    fenceActionIndexMenuItems[i] = submenu;
+                    fenceActionToolStripMenuItem.DropDownItems.Add(submenu);
+                }
+
+                fenceActionClearSeparator = new ToolStripSeparator();
+                fenceActionToolStripMenuItem.DropDownItems.Add(fenceActionClearSeparator);
+                fenceActionClearMenuItem = fenceActionToolStripMenuItem.DropDownItems.Add("Clear", null,
+                    (sender, e) => ClearFenceAreaAction(fenceActionAreaRow));
+                contextMenuStrip1.Items.Insert(
+                    contextMenuStrip1.Items.IndexOf(fenceHomeCircleToolStripMenuItem) + 1,
+                    fenceActionToolStripMenuItem);
+            }
+
+            fenceActionAreaRow = -1;
+            try
+            {
+                if (cmb_missiontype.SelectedValue is MAVLink.MAV_MISSION_TYPE type &&
+                    type == MAVLink.MAV_MISSION_TYPE.FENCE &&
+                    CurentRectMarker != null &&
+                    int.TryParse(CurentRectMarker.InnerMarker.Tag.ToString(), out int no))
+                {
+                    fenceActionAreaRow = FenceAction.AreaStart(GetCommandList(), no - 1);
+                }
+            }
+            catch (FormatException)
+            {
+            }
+
+            fenceActionToolStripMenuItem.Visible = fenceActionAreaRow >= 0;
+            if (fenceActionAreaRow < 0)
+                return;
+
+            // a fallback can only be set once the action before it is
+            var count = GetFenceAreaActions(fenceActionAreaRow).Count;
+            for (int i = 0; i < fenceActionIndexMenuItems.Length; i++)
+                fenceActionIndexMenuItems[i].Visible = i <= count;
+            fenceActionClearSeparator.Visible = count > 0;
+            fenceActionClearMenuItem.Visible = count > 0;
+        }
+
+        private bool IsFenceActionRow(int row)
+        {
+            return row >= 0 && row < Commands.Rows.Count &&
+                   Commands.Rows[row].Cells[Command.Index].Value?.ToString() ==
+                   MAVLink.MAV_CMD.SET_FENCE_ACTION.ToString();
+        }
+
+        /// <summary>
+        /// the breach actions of the fence polygon or circle starting at row, in the order they
+        /// are tried; empty if it has no SET_FENCE_ACTION row. DEFAULT (or NaN) ends the list.
+        /// </summary>
+        private List<MAVLink.MAV_FENCE_ACTION> GetFenceAreaActions(int row)
+        {
+            var ret = new List<MAVLink.MAV_FENCE_ACTION>();
+            if (!IsFenceActionRow(row - 1))
+                return ret;
+            foreach (var col in new[] {Param1.Index, Param2.Index, Param3.Index})
+            {
+                if (!float.TryParse(Commands.Rows[row - 1].Cells[col].Value?.ToString(), out var value) ||
+                    float.IsNaN(value) || value == (float) MAVLink.MAV_FENCE_ACTION.DEFAULT)
+                    break;
+                ret.Add((MAVLink.MAV_FENCE_ACTION) (int) value);
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// sets breach action number index (0 the action, 1 and 2 its fallbacks) of the fence
+        /// polygon or circle starting at row, adding a SET_FENCE_ACTION row before it if there is
+        /// none. DEFAULT ends the list there; with nothing left the row is removed.
+        /// </summary>
+        private void SetFenceAreaAction(int row, int index, MAVLink.MAV_FENCE_ACTION action)
+        {
+            if (row < 0 || row > Commands.Rows.Count)
+                return;
+
+            var actions = GetFenceAreaActions(row);
+            if (index > actions.Count)
+                return;
+            if (action == MAVLink.MAV_FENCE_ACTION.DEFAULT)
+                actions.RemoveRange(index, actions.Count - index);
+            else if (index < actions.Count)
+                actions[index] = action;
+            else
+                actions.Add(action);
+
+            if (actions.Count == 0)
+            {
+                ClearFenceAreaAction(row);
+                return;
+            }
+
+            var values = new int[3];
+            for (int i = 0; i < actions.Count; i++)
+                values[i] = (int) actions[i];
+
+            updateUndoBuffer(true);
+
+            if (IsFenceActionRow(row - 1))
+            {
+                Commands.Rows[row - 1].Cells[Param1.Index].Value = values[0];
+                Commands.Rows[row - 1].Cells[Param2.Index].Value = values[1];
+                Commands.Rows[row - 1].Cells[Param3.Index].Value = values[2];
+                writeKML();
+                return;
+            }
+
+            if (row < Commands.Rows.Count)
+                InsertCommand(row, MAVLink.MAV_CMD.SET_FENCE_ACTION, values[0], values[1], values[2], 0, 0, 0, 0);
+        }
+
+        /// <summary>
+        /// removes the SET_FENCE_ACTION row before the fence polygon or circle starting at row
+        /// </summary>
+        private void ClearFenceAreaAction(int row)
+        {
+            if (!IsFenceActionRow(row - 1))
+                return;
+
+            updateUndoBuffer(true);
+            Commands.Rows.RemoveAt(row - 1);
+            writeKML();
+        }
+
+        private bool InFenceMode()
+        {
+            return cmb_missiontype.SelectedValue is MAVLink.MAV_MISSION_TYPE type &&
+                   type == MAVLink.MAV_MISSION_TYPE.FENCE;
+        }
+
+        private List<DataGridViewRow> GridRows()
+        {
+            return Commands.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).ToList();
+        }
+
+        /// <summary>
+        /// the command and param1 (a polygon's vertex count) of rows: all that is needed to tell
+        /// which fence area each row belongs to. A cell that does not parse reads as 0.
+        /// </summary>
+        private List<Locationwp> FenceAreaItems(IList<DataGridViewRow> rows)
+        {
+            var ret = new List<Locationwp>();
+            foreach (var row in rows)
+            {
+                var item = new Locationwp();
+                try
+                {
+                    var name = row.Cells[Command.Index].Value?.ToString() ?? "";
+                    item.id = name.Contains("UNKNOWN")
+                        ? (ushort) row.Cells[Command.Index].Tag
+                        : getCmdID(name);
+                }
+                catch (Exception)
+                {
+                }
+
+                float.TryParse(row.Cells[Param1.Index].Value?.ToString(), out item.p1);
+                ret.Add(item);
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// for each SET_FENCE_ACTION row, with the rows in this order, the rows of the fence
+        /// polygon or circle it applies to (empty if none follows it)
+        /// </summary>
+        private Dictionary<DataGridViewRow, HashSet<DataGridViewRow>> FenceActionTargets(IList<DataGridViewRow> order)
+        {
+            return FenceActionTargetIndices(FenceAreaItems(order)).ToDictionary(kv => order[kv.Key],
+                kv => new HashSet<DataGridViewRow>(kv.Value.Select(j => order[j])));
+        }
+
+        /// <summary>
+        /// for each SET_FENCE_ACTION item in list, the indices of the fence polygon or circle it
+        /// applies to (empty if none follows it)
+        /// </summary>
+        private static Dictionary<int, List<int>> FenceActionTargetIndices(IList<Locationwp> list)
+        {
+            var ret = new Dictionary<int, List<int>>();
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].id != (ushort) MAVLink.MAV_CMD.SET_FENCE_ACTION)
+                    continue;
+                var area = new List<int>();
+                var start = i + 1;
+                if (start < list.Count && FenceAction.AreaStart(list, start) == start)
+                {
+                    for (int j = start; j < list.Count && FenceAction.AreaStart(list, j) == start; j++)
+                        area.Add(j);
+                }
+
+                ret[i] = area;
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// when planning a fence, true (after telling the user) if inserting a row at index would
+        /// change which fence area a breach action applies to
+        /// </summary>
+        private bool FenceInsertChangesActions(int index)
+        {
+            if (!InFenceMode())
+                return false;
+            var list = FenceAreaItems(GridRows());
+            if (index < 0 || index > list.Count)
+                return false;
+            var before = FenceActionTargetIndices(list);
+            if (before.Count == 0)
+                return false;
+            // the new row is not part of a fence area until its command is changed
+            list.Insert(index, new Locationwp {id = (ushort) MAVLink.MAV_CMD.WAYPOINT});
+            var after = FenceActionTargetIndices(list);
+            Func<int, int> shifted = j => j >= index ? j + 1 : j;
+            if (before.All(kv => after.TryGetValue(shifted(kv.Key), out var area) &&
+                                 area.SequenceEqual(kv.Value.Select(shifted))))
+                return false;
+            CustomMessageBox.Show("Inserting a row here would give a fence breach action to a different fence area.");
+            return true;
+        }
+
+        /// <summary>
+        /// when planning a fence, true (after telling the user) if moving row to index to would
+        /// change which fence area a breach action applies to
+        /// </summary>
+        private bool FenceMoveChangesActions(DataGridViewRow row, int to)
+        {
+            if (row == null || !InFenceMode())
+                return false;
+            var order = GridRows();
+            var before = FenceActionTargets(order);
+            if (before.Count == 0 || to < 0 || to >= order.Count)
+                return false;
+            order.Remove(row);
+            order.Insert(to, row);
+            var after = FenceActionTargets(order);
+            if (before.All(kv => after[kv.Key].SetEquals(kv.Value)))
+                return false;
+            CustomMessageBox.Show("Moving this row would give a fence breach action to a different fence area.");
+            return true;
+        }
+
+        /// <summary>
+        /// the SET_FENCE_ACTION rows to delete along with rows: those of the fence polygons and
+        /// circles all of whose rows are deleted, so that their actions do not pass to the next
+        /// fence area. Empty unless planning a fence.
+        /// </summary>
+        private List<int> FenceActionRowsRemovedWith(ICollection<int> rows)
+        {
+            var ret = new List<int>();
+            if (!InFenceMode())
+                return ret;
+
+            var order = GridRows();
+            foreach (var kv in FenceActionTargets(order))
+            {
+                var actionrow = kv.Key.Index;
+                if (rows.Contains(actionrow) || kv.Value.Count == 0)
+                    continue;
+                if (kv.Value.All(r => rows.Contains(r.Index)))
+                    ret.Add(actionrow);
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// deletes rows, and the SET_FENCE_ACTION rows of fence areas deleted with them
+        /// </summary>
+        private void DeleteCommandRows(ICollection<int> rows)
+        {
+            var all = new List<int>(rows);
+            all.AddRange(FenceActionRowsRemovedWith(rows));
+            var recount = FencePolygonsLosingVertices(all);
+            foreach (var row in all.Distinct().OrderByDescending(r => r))
+            {
+                if (row >= 0 && row < Commands.Rows.Count)
+                    Commands.Rows.RemoveAt(row);
+            }
+
+            foreach (var vertices in recount)
+            foreach (var vertex in vertices)
+                vertex.Cells[Param1.Index].Value = vertices.Count;
+        }
+
+        /// <summary>
+        /// when planning a fence, the remaining vertices of each polygon some but not all of whose
+        /// vertices are in rows. Deleting rows gives them their new vertex count, as the map's
+        /// delete does, so that they are not grouped with the next polygon's vertices.
+        /// </summary>
+        private List<List<DataGridViewRow>> FencePolygonsLosingVertices(ICollection<int> rows)
+        {
+            var ret = new List<List<DataGridViewRow>>();
+            if (!InFenceMode())
+                return ret;
+            var order = GridRows();
+            var list = FenceAreaItems(order);
+            var polygons = Enumerable.Range(0, list.Count).Where(i => FenceAction.IsVertex(list[i].id))
+                .GroupBy(i => FenceAction.AreaStart(list, i));
+            foreach (var polygon in polygons)
+            {
+                var remaining = polygon.Where(i => !rows.Contains(i)).Select(i => order[i]).ToList();
+                if (remaining.Count > 0 && remaining.Count < polygon.Count())
+                    ret.Add(remaining);
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// when planning a fence, the Delete key deletes the selected rows as the Delete column
+        /// does, so that a fence area's breach actions go with it. The grid's own row deletion is
+        /// off in a fence (see Cmb_missiontype_SelectedIndexChanged).
+        /// </summary>
+        private void Commands_KeyDownFence(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Delete || !InFenceMode() || Commands.IsCurrentCellInEditMode)
+                return;
+            var rows = Commands.SelectedRows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow)
+                .Select(r => r.Index).ToList();
+            if (rows.Count == 0)
+                return;
+            e.Handled = true;
+            updateUndoBuffer(true);
+            quickadd = true;
+            try
+            {
+                Commands.CurrentCell = null;
+                DeleteCommandRows(rows);
+            }
+            finally
+            {
+                quickadd = false;
+            }
+
+            writeKML();
+        }
+
+        private ContextMenuStrip fenceActionPickerMenu;
+        private int fenceActionPickerRow;
+        private int fenceActionPickerColumn;
+
+        /// <summary>
+        /// which action (0 the action, 1 and 2 its fallbacks) the picker is setting
+        /// </summary>
+        private int FenceActionPickerIndex()
+        {
+            if (fenceActionPickerColumn == Param1.Index)
+                return 0;
+            return fenceActionPickerColumn == Param2.Index ? 1 : 2;
+        }
+
+        /// <summary>
+        /// clicking an action of a SET_FENCE_ACTION row offers the MAV_FENCE_ACTION names
+        /// </summary>
+        private void Commands_CellClickFenceAction(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 ||
+                (e.ColumnIndex != Param1.Index && e.ColumnIndex != Param2.Index && e.ColumnIndex != Param3.Index) ||
+                !IsFenceActionRow(e.RowIndex))
+                return;
+
+            if (fenceActionPickerMenu == null)
+            {
+                fenceActionPickerMenu = new ContextMenuStrip();
+                foreach (MAVLink.MAV_FENCE_ACTION action in Enum.GetValues(typeof(MAVLink.MAV_FENCE_ACTION)))
+                {
+                    var a = action;
+                    fenceActionPickerMenu.Items.Add(a.ToString(), null, (s, ev) =>
+                    {
+                        if (!IsFenceActionRow(fenceActionPickerRow))
+                            return;
+                        if (Commands.IsCurrentCellInEditMode)
+                        {
+                            Commands.CancelEdit();
+                            Commands.EndEdit();
+                        }
+
+                        // as the map menu does: DEFAULT ends the list there, and an action can
+                        // only be set once the one before it is
+                        SetFenceAreaAction(fenceActionPickerRow + 1, FenceActionPickerIndex(), a);
+                    });
+                }
+            }
+
+            fenceActionPickerRow = e.RowIndex;
+            fenceActionPickerColumn = e.ColumnIndex;
+            var settable = FenceActionPickerIndex() <= GetFenceAreaActions(fenceActionPickerRow + 1).Count;
+            foreach (ToolStripItem item in fenceActionPickerMenu.Items)
+                item.Enabled = settable;
+            var rect = Commands.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, false);
+            fenceActionPickerMenu.Show(Commands, new Point(rect.Left, rect.Bottom));
+        }
+
+        /// <summary>
+        /// names the actions of SET_FENCE_ACTION rows in their cells' tooltips
+        /// </summary>
+        private void UpdateFenceActionToolTips()
+        {
+            foreach (DataGridViewRow row in Commands.Rows)
+            {
+                var isaction = IsFenceActionRow(row.Index);
+                foreach (var col in new[] {Param1.Index, Param2.Index, Param3.Index})
+                {
+                    var cell = row.Cells[col];
+                    var tip = "";
+                    if (isaction && float.TryParse(cell.Value?.ToString(), out var value))
+                        tip = FenceAction.Name(value);
+                    cell.ToolTipText = tip;
+                }
+            }
         }
 
         public void fenceHomeCircleToolStripMenuItem_Click(object sender, EventArgs e)
@@ -3462,11 +3938,18 @@ namespace MissionPlanner.GCSViews
                 {
                     try
                     {
+                        // removing the last item of a polygon or circle: its breach actions go too,
+                        // rather than passing to the next fence area
+                        var fenceactionrows = FenceActionRowsRemovedWith(new[] {no - 1});
                         if ((MAVLink.MAV_MISSION_TYPE) cmb_missiontype.SelectedValue ==
                             MAVLink.MAV_MISSION_TYPE.FENCE)
+                        {
                             ReCalcFence(no - 1, false, true);
+                        }
 
                         Commands.Rows.RemoveAt(no - 1); // home is 0
+                        foreach (var row in fenceactionrows) // all before no - 1
+                            Commands.Rows.RemoveAt(row);
                     }
                     catch (Exception ex)
                     {
@@ -3498,17 +3981,16 @@ namespace MissionPlanner.GCSViews
             }
             else if (groupmarkers.Count > 0)
             {
-                for (int a = Commands.Rows.Count; a > 0; a--)
+                try
                 {
-                    try
-                    {
-                        if (groupmarkers.Contains(a)) Commands.Rows.RemoveAt(a - 1); // home is 0
-                    }
-                    catch (Exception ex)
-                    {
-                        log.Error(ex);
-                        CustomMessageBox.Show("error selecting wp, please try again.");
-                    }
+                    // home is 0
+                    DeleteCommandRows(groupmarkers.Where(a => a > 0 && a <= Commands.Rows.Count)
+                        .Select(a => a - 1).ToList());
+                }
+                catch (Exception ex)
+                {
+                    log.Error(ex);
+                    CustomMessageBox.Show("error selecting wp, please try again.");
                 }
 
                 groupmarkers.Clear();
@@ -4375,6 +4857,9 @@ namespace MissionPlanner.GCSViews
             string wpno = (selectedrow + 1).ToString("0");
             if (InputBox.Show("Insert WP", "Insert WP after wp#", ref wpno) == DialogResult.OK)
             {
+                if (int.TryParse(wpno, out var insertat) && FenceInsertChangesActions(insertat))
+                    return;
+
                 try
                 {
                     Commands.Rows.Insert(int.Parse(wpno), 1);
@@ -4410,6 +4895,9 @@ namespace MissionPlanner.GCSViews
             string wpno = (selectedrow + 1).ToString("0");
             if (InputBox.Show("Insert WP", "Insert WP after wp#", ref wpno) == DialogResult.OK)
             {
+                if (int.TryParse(wpno, out var insertat) && FenceInsertChangesActions(insertat))
+                    return;
+
                 try
                 {
                     Commands.Rows.Insert(int.Parse(wpno), 1);
@@ -6177,6 +6665,13 @@ namespace MissionPlanner.GCSViews
 
         public void reverseWPsToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            // reversing would put each breach action after the fence area it applies to
+            if (InFenceMode() && FenceActionTargets(GridRows()).Count > 0)
+            {
+                CustomMessageBox.Show("The fence has breach actions; reversing it would give them to other fence areas.");
+                return;
+            }
+
             DataGridViewRowCollection rows = Commands.Rows;
             //Commands.Rows.Clear();
 
@@ -7479,6 +7974,10 @@ Column 1: Field type (RALLY is the only one at the moment -- may have RALLY_LAND
                 fenceNames[5] = "";
                 cmdParamNames.Add(MAVLink.MAV_CMD.FENCE_HOME_CIRCLE_INCLUSION.ToString(), fenceNames.ToArray());
                 cmdParamMultipliers.Add(MAVLink.MAV_CMD.FENCE_HOME_CIRCLE_INCLUSION.ToString(), fenceMult);
+                // breach actions (MAV_FENCE_ACTION) of the polygon or circle after it
+                cmdParamNames.Add(MAVLink.MAV_CMD.SET_FENCE_ACTION.ToString(),
+                    new[] {"Action", "Fallback", "Fallback 2", "", "", "", ""});
+                cmdParamMultipliers.Add(MAVLink.MAV_CMD.SET_FENCE_ACTION.ToString(), fenceMult);
             }
 
             if ((MAVLink.MAV_MISSION_TYPE) cmb_missiontype.SelectedValue == MAVLink.MAV_MISSION_TYPE.RALLY)
