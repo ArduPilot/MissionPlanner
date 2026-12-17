@@ -3801,4 +3801,598 @@
   <data name="&gt;&gt;$this.Type" xml:space="preserve">
     <value>System.Windows.Forms.Form, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
+  <data name="Advanced.Title" xml:space="preserve">
+    <value>Advanced Tools</value>
+  </data>
+  <data name="Advanced.Search" xml:space="preserve">
+    <value>Search tools</value>
+  </data>
+  <data name="Advanced.NoResults" xml:space="preserve">
+    <value>No tools match your search.</value>
+  </data>
+  <data name="Advanced.Status" xml:space="preserve">
+    <value>Vehicle Status</value>
+  </data>
+  <data name="Advanced.Disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="Advanced.Waiting" xml:space="preserve">
+    <value>Waiting for vehicle status</value>
+  </data>
+  <data name="Advanced.Connected" xml:space="preserve">
+    <value>Vehicle {0}, component {1}</value>
+  </data>
+  <data name="Advanced.ReplayStatus" xml:space="preserve">
+    <value>Vehicle {0}, component {1} · log playback</value>
+  </data>
+  <data name="Advanced.Stale" xml:space="preserve">
+    <value>Vehicle {0}, component {1} · no recent data</value>
+  </data>
+  <data name="Advanced.PlaybackStopped" xml:space="preserve">
+    <value>Vehicle {0}, component {1} · log playback stopped</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_RECOVERY_SYSTEM" xml:space="preserve">
+    <value>Recovery system</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_LEAK" xml:space="preserve">
+    <value>Leak detection</value>
+  </data>
+  <data name="Advanced.VehicleRequired" xml:space="preserve">
+    <value>Requires vehicle</value>
+  </data>
+  <data name="Advanced.BackToTools" xml:space="preserve">
+    <value>Back to Tools</value>
+  </data>
+  <data name="Advanced.Section.Controllers" xml:space="preserve">
+    <value>Controllers</value>
+  </data>
+  <data name="Advanced.Section.Direct" xml:space="preserve">
+    <value>Direct vehicle controls</value>
+  </data>
+  <data name="Advanced.Section.Development" xml:space="preserve">
+    <value>Development tools</value>
+  </data>
+  <data name="Advanced.Section.Bench" xml:space="preserve">
+    <value>Bench tests</value>
+  </data>
+  <data name="Advanced.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Advanced.Present" xml:space="preserve">
+    <value>Present</value>
+  </data>
+  <data name="Advanced.Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Advanced.Health" xml:space="preserve">
+    <value>Health</value>
+  </data>
+  <data name="Advanced.Absent" xml:space="preserve">
+    <value>Absent</value>
+  </data>
+  <data name="Advanced.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Advanced.Healthy" xml:space="preserve">
+    <value>Healthy</value>
+  </data>
+  <data name="Advanced.Fault" xml:space="preserve">
+    <value>Unhealthy</value>
+  </data>
+  <data name="Advanced.Unknown" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Advanced.Sensor._3D_GYRO" xml:space="preserve">
+    <value>Gyroscope</value>
+  </data>
+  <data name="Advanced.Sensor._3D_ACCEL" xml:space="preserve">
+    <value>Accelerometer</value>
+  </data>
+  <data name="Advanced.Sensor._3D_MAG" xml:space="preserve">
+    <value>Compass</value>
+  </data>
+  <data name="Advanced.Sensor._3D_GYRO2" xml:space="preserve">
+    <value>Gyroscope 2</value>
+  </data>
+  <data name="Advanced.Sensor._3D_ACCEL2" xml:space="preserve">
+    <value>Accelerometer 2</value>
+  </data>
+  <data name="Advanced.Sensor._3D_MAG2" xml:space="preserve">
+    <value>Compass 2</value>
+  </data>
+  <data name="Advanced.Sensor.SATCOM" xml:space="preserve">
+    <value>Satellite communication</value>
+  </data>
+  <data name="Advanced.Sensor.Z_ALTITUDE_CONTROL" xml:space="preserve">
+    <value>Altitude control</value>
+  </data>
+  <data name="Advanced.Sensor.XY_POSITION_CONTROL" xml:space="preserve">
+    <value>Horizontal position control</value>
+  </data>
+  <data name="Advanced.Sensor.RC_RECEIVER" xml:space="preserve">
+    <value>RC receiver</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_AHRS" xml:space="preserve">
+    <value>AHRS</value>
+  </data>
+  <data name="Advanced.Sensor.GPS" xml:space="preserve">
+    <value>GPS</value>
+  </data>
+  <data name="Advanced.Sensor.ABSOLUTE_PRESSURE" xml:space="preserve">
+    <value>Absolute pressure</value>
+  </data>
+  <data name="Advanced.Sensor.DIFFERENTIAL_PRESSURE" xml:space="preserve">
+    <value>Differential pressure</value>
+  </data>
+  <data name="Advanced.Sensor.OPTICAL_FLOW" xml:space="preserve">
+    <value>Optical flow</value>
+  </data>
+  <data name="Advanced.Sensor.VISION_POSITION" xml:space="preserve">
+    <value>Vision position</value>
+  </data>
+  <data name="Advanced.Sensor.LASER_POSITION" xml:space="preserve">
+    <value>Laser position</value>
+  </data>
+  <data name="Advanced.Sensor.EXTERNAL_GROUND_TRUTH" xml:space="preserve">
+    <value>External ground truth</value>
+  </data>
+  <data name="Advanced.Sensor.ANGULAR_RATE_CONTROL" xml:space="preserve">
+    <value>Angular rate control</value>
+  </data>
+  <data name="Advanced.Sensor.ATTITUDE_STABILIZATION" xml:space="preserve">
+    <value>Attitude stabilization</value>
+  </data>
+  <data name="Advanced.Sensor.YAW_POSITION" xml:space="preserve">
+    <value>Yaw position</value>
+  </data>
+  <data name="Advanced.Sensor.MOTOR_OUTPUTS" xml:space="preserve">
+    <value>Motor outputs</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_GEOFENCE" xml:space="preserve">
+    <value>Geofence</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_TERRAIN" xml:space="preserve">
+    <value>Terrain</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_REVERSE_MOTOR" xml:space="preserve">
+    <value>Reverse motor</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_LOGGING" xml:space="preserve">
+    <value>Logging</value>
+  </data>
+  <data name="Advanced.Sensor.BATTERY" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="Advanced.Sensor.PROXIMITY" xml:space="preserve">
+    <value>Proximity</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_PREARM_CHECK" xml:space="preserve">
+    <value>Pre-arm checks</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_OBSTACLE_AVOIDANCE" xml:space="preserve">
+    <value>Obstacle avoidance</value>
+  </data>
+  <data name="Advanced.Sensor.PROPULSION" xml:space="preserve">
+    <value>Propulsion</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_GYRO3" xml:space="preserve">
+    <value>Gyroscope 3</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_ACCEL3" xml:space="preserve">
+    <value>Accelerometer 3</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_MAG3" xml:space="preserve">
+    <value>Compass 3</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_GYRO4" xml:space="preserve">
+    <value>Gyroscope 4</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_ACCEL4" xml:space="preserve">
+    <value>Accelerometer 4</value>
+  </data>
+  <data name="Advanced.Sensor.MAV_SYS_STATUS_SENSOR_3D_MAG4" xml:space="preserve">
+    <value>Compass 4</value>
+  </data>
+  <data name="Advanced.Category.Diagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Advanced.Tool.but_mavinspector.Name" xml:space="preserve">
+    <value>MAVLink Inspector</value>
+  </data>
+  <data name="Advanced.Tool.but_mavinspector.Description" xml:space="preserve">
+    <value>Inspect live MAVLink messages, fields and rates.</value>
+  </data>
+  <data name="Advanced.Tool.button3.Name" xml:space="preserve">
+    <value>Warning Manager</value>
+  </data>
+  <data name="Advanced.Tool.button3.Description" xml:space="preserve">
+    <value>Create and manage custom audio warnings.</value>
+  </data>
+  <data name="Advanced.Tool.but_proximity.Name" xml:space="preserve">
+    <value>Proximity Display</value>
+  </data>
+  <data name="Advanced.Tool.but_proximity.Description" xml:space="preserve">
+    <value>View proximity sensor data from the selected vehicle.</value>
+  </data>
+  <data name="Advanced.Tool.but_optflowcalib.Name" xml:space="preserve">
+    <value>Optical Flow Calibration</value>
+  </data>
+  <data name="Advanced.Tool.but_optflowcalib.Description" xml:space="preserve">
+    <value>Enable calibration mode and view sensor images while the window is open.</value>
+  </data>
+  <data name="Advanced.Tool.but_hwids.Name" xml:space="preserve">
+    <value>Decode Hardware IDs</value>
+  </data>
+  <data name="Advanced.Tool.but_hwids.Description" xml:space="preserve">
+    <value>Identify devices from their numeric hardware IDs.</value>
+  </data>
+  <data name="Advanced.Tool.but_td.Name" xml:space="preserve">
+    <value>Download Autopilot File</value>
+  </data>
+  <data name="Advanced.Tool.but_td.Description" xml:space="preserve">
+    <value>Use MAVLink FTP to download a file, such as threads.txt, to the user data folder.</value>
+  </data>
+  <data name="Advanced.Tool.but_gimbaltest.Name" xml:space="preserve">
+    <value>Gimbal Projection Test</value>
+  </data>
+  <data name="Advanced.Tool.but_gimbaltest.Description" xml:space="preserve">
+    <value>Run the ground-point projection calculation with live mount and vehicle data.</value>
+  </data>
+  <data name="Advanced.Category.Logs" xml:space="preserve">
+    <value>Logs &amp; Analysis</value>
+  </data>
+  <data name="Advanced.Tool.butlogindex.Name" xml:space="preserve">
+    <value>Log Browser</value>
+  </data>
+  <data name="Advanced.Tool.butlogindex.Description" xml:space="preserve">
+    <value>Browse indexed telemetry and DataFlash logs.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_sorttlogs.Name" xml:space="preserve">
+    <value>Sort Telemetry Logs</value>
+  </data>
+  <data name="Advanced.Tool.BUT_sorttlogs.Description" xml:space="preserve">
+    <value>Reorganize telemetry logs in a folder you select.</value>
+  </data>
+  <data name="Advanced.Tool.but_sortlogs.Name" xml:space="preserve">
+    <value>Sort All Logs</value>
+  </data>
+  <data name="Advanced.Tool.but_sortlogs.Description" xml:space="preserve">
+    <value>Reorganize supported logs throughout the configured log directory.</value>
+  </data>
+  <data name="Advanced.Tool.but_remotedflogger.Name" xml:space="preserve">
+    <value>Remote DataFlash Logging</value>
+  </data>
+  <data name="Advanced.Tool.but_remotedflogger.Description" xml:space="preserve">
+    <value>Receive DataFlash logging from the selected vehicle into a local BIN file.</value>
+  </data>
+  <data name="Advanced.Tool.but_logdlscp.Name" xml:space="preserve">
+    <value>Download Logs via SCP</value>
+  </data>
+  <data name="Advanced.Tool.but_logdlscp.Description" xml:space="preserve">
+    <value>Open the SSH/SCP log downloader.</value>
+  </data>
+  <data name="Advanced.Tool.but_anonlog.Name" xml:space="preserve">
+    <value>Anonymize Log</value>
+  </data>
+  <data name="Advanced.Tool.but_anonlog.Description" xml:space="preserve">
+    <value>Create an anonymized copy of a telemetry or DataFlash log.</value>
+  </data>
+  <data name="Advanced.Tool.myButton1.Name" xml:space="preserve">
+    <value>Split DataFlash Log</value>
+  </data>
+  <data name="Advanced.Tool.myButton1.Description" xml:space="preserve">
+    <value>Split a DataFlash log into a chosen number of pieces.</value>
+  </data>
+  <data name="Advanced.Tool.but_gpsinj.Name" xml:space="preserve">
+    <value>Extract GPS Corrections</value>
+  </data>
+  <data name="Advanced.Tool.but_gpsinj.Description" xml:space="preserve">
+    <value>Save GPS injection and RTCM data from a telemetry log to a file.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_fft.Name" xml:space="preserve">
+    <value>Frequency Analysis (FFT)</value>
+  </data>
+  <data name="Advanced.Tool.BUT_fft.Description" xml:space="preserve">
+    <value>Plot frequency spectra from IMU log data or a mono WAV file.</value>
+  </data>
+  <data name="Advanced.Tool.but_maplogs.Name" xml:space="preserve">
+    <value>Generate Log Maps</value>
+  </data>
+  <data name="Advanced.Tool.but_maplogs.Description" xml:space="preserve">
+    <value>Create map JPEGs from flight tracks in a folder of logs.</value>
+  </data>
+  <data name="Advanced.Tool.but_dashware.Name" xml:space="preserve">
+    <value>DashWare Export</value>
+  </data>
+  <data name="Advanced.Tool.but_dashware.Description" xml:space="preserve">
+    <value>Export selected DataFlash message types to a DashWare CSV.</value>
+  </data>
+  <data name="Advanced.Category.Maps" xml:space="preserve">
+    <value>Maps &amp; Terrain</value>
+  </data>
+  <data name="Advanced.Tool.BUT_georefimage.Name" xml:space="preserve">
+    <value>Georeference Photos</value>
+  </data>
+  <data name="Advanced.Tool.BUT_georefimage.Description" xml:space="preserve">
+    <value>Use flight-log data to georeference photos.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_shptopoly.Name" xml:space="preserve">
+    <value>Convert Shapefile to Polygons</value>
+  </data>
+  <data name="Advanced.Tool.BUT_shptopoly.Description" xml:space="preserve">
+    <value>Convert a shapefile to Mission Planner polygon files.</value>
+  </data>
+  <data name="Advanced.Tool.but_GDAL.Name" xml:space="preserve">
+    <value>Custom GDAL Imagery &amp; Terrain</value>
+  </data>
+  <data name="Advanced.Tool.but_GDAL.Description" xml:space="preserve">
+    <value>Load a folder of custom imagery and terrain data.</value>
+  </data>
+  <data name="Advanced.Tool.but_dem.Name" xml:space="preserve">
+    <value>Elevation Models (DEM)</value>
+  </data>
+  <data name="Advanced.Tool.but_dem.Description" xml:space="preserve">
+    <value>List indexed elevation models and zoom the maps to their coverage.</value>
+  </data>
+  <data name="Advanced.Tool.but_3dmap.Name" xml:space="preserve">
+    <value>3D Map</value>
+  </data>
+  <data name="Advanced.Tool.but_3dmap.Description" xml:space="preserve">
+    <value>Open the experimental 3D map viewer.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_geinjection.Name" xml:space="preserve">
+    <value>Import Custom Map Tiles</value>
+  </data>
+  <data name="Advanced.Tool.BUT_geinjection.Description" xml:space="preserve">
+    <value>Add local image tiles to the custom map cache.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_clearcustommaps.Name" xml:space="preserve">
+    <value>Clear Custom Map Cache</value>
+  </data>
+  <data name="Advanced.Tool.BUT_clearcustommaps.Description" xml:space="preserve">
+    <value>Delete tiles from the custom map cache.</value>
+  </data>
+  <data name="Advanced.Tool.but_agemapdata.Name" xml:space="preserve">
+    <value>Remove Old Map Tiles</value>
+  </data>
+  <data name="Advanced.Tool.but_agemapdata.Description" xml:space="preserve">
+    <value>Delete tiles older than 30 days for the active map provider.</value>
+  </data>
+  <data name="Advanced.Category.Telemetry" xml:space="preserve">
+    <value>Telemetry &amp; Connections</value>
+  </data>
+  <data name="Advanced.Tool.BUT_movingbase.Name" xml:space="preserve">
+    <value>Moving Base</value>
+  </data>
+  <data name="Advanced.Tool.BUT_movingbase.Description" xml:space="preserve">
+    <value>Show an external GPS position on the map, with an optional plane rally-point update.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_outputnmea.Name" xml:space="preserve">
+    <value>NMEA Output</value>
+  </data>
+  <data name="Advanced.Tool.BUT_outputnmea.Description" xml:space="preserve">
+    <value>Output the vehicle position in NMEA format.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_outputMD.Name" xml:space="preserve">
+    <value>MicroDrone Output</value>
+  </data>
+  <data name="Advanced.Tool.BUT_outputMD.Description" xml:space="preserve">
+    <value>Output vehicle telemetry in MicroDrone format.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_outputMavlink.Name" xml:space="preserve">
+    <value>MAVLink Stream Mirror</value>
+  </data>
+  <data name="Advanced.Tool.BUT_outputMavlink.Description" xml:space="preserve">
+    <value>Configure a mirror of the MAVLink stream.</value>
+  </data>
+  <data name="Advanced.Tool.but_mavserialport.Name" xml:space="preserve">
+    <value>GPS Serial Passthrough</value>
+  </data>
+  <data name="Advanced.Tool.but_mavserialport.Description" xml:space="preserve">
+    <value>Start or stop a TCP bridge to the vehicle's primary GPS serial interface.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_CoT.Name" xml:space="preserve">
+    <value>Cursor-on-Target Output</value>
+  </data>
+  <data name="Advanced.Tool.BUT_CoT.Description" xml:space="preserve">
+    <value>Configure Cursor-on-Target (CoT) output.</value>
+  </data>
+  <data name="Advanced.Tool.but_messageinterval.Name" xml:space="preserve">
+    <value>MAVLink Message Rate</value>
+  </data>
+  <data name="Advanced.Tool.but_messageinterval.Description" xml:space="preserve">
+    <value>Set the requested rate for one MAVLink message or all messages on the vehicle.</value>
+  </data>
+  <data name="Advanced.Tool.but_signkey.Name" xml:space="preserve">
+    <value>MAVLink 2 Signing</value>
+  </data>
+  <data name="Advanced.Tool.but_signkey.Description" xml:space="preserve">
+    <value>Manage MAVLink 2 signing keys and view signing status.</value>
+  </data>
+  <data name="Advanced.Category.Video" xml:space="preserve">
+    <value>Video &amp; Overlays</value>
+  </data>
+  <data name="Advanced.Tool.but_osdvideo.Name" xml:space="preserve">
+    <value>HUD Video Overlay</value>
+  </data>
+  <data name="Advanced.Tool.but_osdvideo.Description" xml:space="preserve">
+    <value>Combine recorded video and telemetry for a HUD overlay.</value>
+  </data>
+  <data name="Advanced.Tool.myButton_vlc.Name" xml:space="preserve">
+    <value>VLC Video Stream</value>
+  </data>
+  <data name="Advanced.Tool.myButton_vlc.Description" xml:space="preserve">
+    <value>Open a video stream URL using the VLC renderer.</value>
+  </data>
+  <data name="Advanced.Category.Maintenance" xml:space="preserve">
+    <value>Vehicle Maintenance</value>
+  </data>
+  <data name="Advanced.Tool.but_blupdate.Name" xml:space="preserve">
+    <value>Bootloader Upgrade</value>
+  </data>
+  <data name="Advanced.Tool.but_blupdate.Description" xml:space="preserve">
+    <value>Request a bootloader upgrade on the selected autopilot.</value>
+  </data>
+  <data name="Advanced.Tool.but_reboot.Name" xml:space="preserve">
+    <value>Reboot Autopilot</value>
+  </data>
+  <data name="Advanced.Tool.but_reboot.Description" xml:space="preserve">
+    <value>Reboot the selected autopilot.</value>
+  </data>
+  <data name="Advanced.Tool.but_dfumode.Name" xml:space="preserve">
+    <value>Enter DFU Mode</value>
+  </data>
+  <data name="Advanced.Tool.but_dfumode.Description" xml:space="preserve">
+    <value>Request firmware update mode on the selected autopilot.</value>
+  </data>
+  <data name="Advanced.Tool.but_paramrestore.Name" xml:space="preserve">
+    <value>Restore Parameters</value>
+  </data>
+  <data name="Advanced.Tool.but_paramrestore.Description" xml:space="preserve">
+    <value>Write parameters from a file to the selected autopilot.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_forcecal_accel.Name" xml:space="preserve">
+    <value>Mark Accelerometer Calibrated</value>
+  </data>
+  <data name="Advanced.Tool.BUT_forcecal_accel.Description" xml:space="preserve">
+    <value>Mark the accelerometer as calibrated after restoring vehicle parameters.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_forcecal_mag.Name" xml:space="preserve">
+    <value>Mark Compass Calibrated</value>
+  </data>
+  <data name="Advanced.Tool.BUT_forcecal_mag.Description" xml:space="preserve">
+    <value>Mark the compass as calibrated after restoring vehicle parameters.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_QNH.Name" xml:space="preserve">
+    <value>Set Reference Pressure (QNH)</value>
+  </data>
+  <data name="Advanced.Tool.BUT_QNH.Description" xml:space="preserve">
+    <value>Enter the vehicle's barometric reference pressure directly.</value>
+  </data>
+  <data name="Advanced.Tool.but_acbarohight.Name" xml:space="preserve">
+    <value>Adjust Barometric Altitude Reference</value>
+  </data>
+  <data name="Advanced.Tool.but_acbarohight.Description" xml:space="preserve">
+    <value>Change the vehicle's reference pressure to adjust its barometric altitude reference.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_magfit2.Name" xml:space="preserve">
+    <value>Compass Offsets from Log</value>
+  </data>
+  <data name="Advanced.Tool.BUT_magfit2.Description" xml:space="preserve">
+    <value>Calculate compass offsets from a log and apply them when a compatible vehicle is connected.</value>
+  </data>
+  <data name="Advanced.Tool.but_apjtool.Name" xml:space="preserve">
+    <value>Embed APJ Parameter Defaults</value>
+  </data>
+  <data name="Advanced.Tool.but_apjtool.Description" xml:space="preserve">
+    <value>Create a new APJ firmware file with defaults from a parameter file.</value>
+  </data>
+  <data name="Advanced.Tool.but_getfw.Name" xml:space="preserve">
+    <value>Archive Firmware Catalog</value>
+  </data>
+  <data name="Advanced.Tool.but_getfw.Description" xml:space="preserve">
+    <value>Download firmware from the configured catalog into the local History folder.</value>
+  </data>
+  <data name="Advanced.Tool.but_driverclean.Name" xml:space="preserve">
+    <value>Remove Legacy Drivers</value>
+  </data>
+  <data name="Advanced.Tool.but_driverclean.Description" xml:space="preserve">
+    <value>Remove matching installed Windows driver packages.</value>
+  </data>
+  <data name="Advanced.Category.Flight" xml:space="preserve">
+    <value>Flight &amp; Swarm</value>
+  </data>
+  <data name="Advanced.Tool.BUT_follow_me.Name" xml:space="preserve">
+    <value>Follow Me</value>
+  </data>
+  <data name="Advanced.Tool.BUT_follow_me.Description" xml:space="preserve">
+    <value>Open the controller for following an external GPS position.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_swarm.Name" xml:space="preserve">
+    <value>Swarm Formation</value>
+  </data>
+  <data name="Advanced.Tool.BUT_swarm.Description" xml:space="preserve">
+    <value>Open the multi-vehicle formation controller.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_followleader.Name" xml:space="preserve">
+    <value>Follow Leader Path</value>
+  </data>
+  <data name="Advanced.Tool.BUT_followleader.Description" xml:space="preserve">
+    <value>Open the controller for following a leader's path.</value>
+  </data>
+  <data name="Advanced.Tool.but_trimble.Name" xml:space="preserve">
+    <value>Swarm Sequence Editor</value>
+  </data>
+  <data name="Advanced.Tool.but_trimble.Description" xml:space="preserve">
+    <value>Open the swarm sequence and layout editor.</value>
+  </data>
+  <data name="Advanced.Tool.but_followswarm.Name" xml:space="preserve">
+    <value>Waypoint Leader Swarm</value>
+  </data>
+  <data name="Advanced.Tool.but_followswarm.Description" xml:space="preserve">
+    <value>Open the waypoint-leader swarm controller.</value>
+  </data>
+  <data name="Advanced.Tool.but_armandtakeoff.Name" xml:space="preserve">
+    <value>Arm and Take Off</value>
+  </data>
+  <data name="Advanced.Tool.but_armandtakeoff.Description" xml:space="preserve">
+    <value>Send arming and takeoff commands to the selected vehicle.</value>
+  </data>
+  <data name="Advanced.Tool.but_disablearmswitch.Name" xml:space="preserve">
+    <value>Toggle Safety Switch</value>
+  </data>
+  <data name="Advanced.Tool.but_disablearmswitch.Description" xml:space="preserve">
+    <value>Request a change to the selected autopilot's safety switch state.</value>
+  </data>
+  <data name="Advanced.Category.Development" xml:space="preserve">
+    <value>Developer &amp; Bench</value>
+  </data>
+  <data name="Advanced.Tool.but_hexmavlink.Name" xml:space="preserve">
+    <value>Decode Continuous MAVLink Hex</value>
+  </data>
+  <data name="Advanced.Tool.but_hexmavlink.Description" xml:space="preserve">
+    <value>Decode a continuous hex string as a MAVLink packet and display JSON.</value>
+  </data>
+  <data name="Advanced.Tool.but_packetbytes.Name" xml:space="preserve">
+    <value>Decode MAVLink Packet Bytes</value>
+  </data>
+  <data name="Advanced.Tool.but_packetbytes.Description" xml:space="preserve">
+    <value>Decode a packet from separated hex or decimal bytes.</value>
+  </data>
+  <data name="Advanced.Tool.but_sitl_comb.Name" xml:space="preserve">
+    <value>SITL Stream Combiner</value>
+  </data>
+  <data name="Advanced.Tool.but_sitl_comb.Description" xml:space="preserve">
+    <value>Start the stream combiner and add detected simulated vehicles to Mission Planner.</value>
+  </data>
+  <data name="Advanced.Tool.but_structtest.Name" xml:space="preserve">
+    <value>MAVLink Decode Benchmark</value>
+  </data>
+  <data name="Advanced.Tool.but_structtest.Description" xml:space="preserve">
+    <value>Time byte-to-structure conversion methods and write the results to the console.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_paramgen.Name" xml:space="preserve">
+    <value>Regenerate Parameter Metadata</value>
+  </data>
+  <data name="Advanced.Tool.BUT_paramgen.Description" xml:space="preserve">
+    <value>Regenerate and reload Mission Planner's ArduPilot parameter metadata.</value>
+  </data>
+  <data name="Advanced.Tool.BUT_lang_edit.Name" xml:space="preserve">
+    <value>Translation Editor</value>
+  </data>
+  <data name="Advanced.Tool.BUT_lang_edit.Description" xml:space="preserve">
+    <value>Open the translation resource editor.</value>
+  </data>
+  <data name="Advanced.Tool.but_ManageCMDList.Name" xml:space="preserve">
+    <value>Manage Planner Command List</value>
+  </data>
+  <data name="Advanced.Tool.but_ManageCMDList.Description" xml:space="preserve">
+    <value>Edit extra MAVLink commands and parameter labels available in the Planner.</value>
+  </data>
+  <data name="Advanced.Tool.but_lockup.Name" xml:space="preserve">
+    <value>Autopilot Lockup Test</value>
+  </data>
+  <data name="Advanced.Tool.but_lockup.Description" xml:space="preserve">
+    <value>Intentionally lock up the selected autopilot for bench testing.</value>
+  </data>
 </root>

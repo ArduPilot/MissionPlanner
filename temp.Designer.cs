@@ -1,4 +1,5 @@
-﻿namespace MissionPlanner
+﻿#if LIB
+namespace MissionPlanner
 {
     partial class temp
     {
@@ -1222,3 +1223,4 @@
         private System.Windows.Forms.Label label58;
     }
 }
+#endif
