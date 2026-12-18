@@ -2929,6 +2929,36 @@
   <data name="&gt;&gt;CHK_rtsresetesp32.ZOrder" xml:space="preserve">
     <value>0</value>
   </data>
+  <data name="CHK_playtunes.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="CHK_playtunes.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="CHK_playtunes.Location" type="System.Drawing.Point, System.Drawing">
+    <value>496, 623</value>
+  </data>
+  <data name="CHK_playtunes.Size" type="System.Drawing.Size, System.Drawing">
+    <value>160, 17</value>
+  </data>
+  <data name="CHK_playtunes.TabIndex" type="System.Int32, mscorlib">
+    <value>132</value>
+  </data>
+  <data name="CHK_playtunes.Text" xml:space="preserve">
+    <value>Play tunes sent by vehicles</value>
+  </data>
+  <data name="&gt;&gt;CHK_playtunes.Name" xml:space="preserve">
+    <value>CHK_playtunes</value>
+  </data>
+  <data name="&gt;&gt;CHK_playtunes.Type" xml:space="preserve">
+    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;CHK_playtunes.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;CHK_playtunes.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
