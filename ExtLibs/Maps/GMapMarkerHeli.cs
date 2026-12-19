@@ -2,82 +2,27 @@
 using System.Drawing;
 using GMap.NET;
 using GMap.NET.WindowsForms;
-using MissionPlanner.Utilities;
 
 namespace MissionPlanner.Maps
 {
     [Serializable]
-    public class GMapMarkerHeli : GMapMarkerBase
+    public class GMapMarkerHeli : GMapMarkerVehicle
     {
-        private readonly Bitmap icon = global::MissionPlanner.Maps.Resources.heli;
-
-        float heading = 0;
-        float cog = -1;
-        float target = -1;
+        private static readonly Bitmap icon = global::MissionPlanner.Maps.Resources.heli;
 
         public GMapMarkerHeli(PointLatLng p, float heading, float cog, float target)
-            : base(p)
+            : base(p, heading, cog, -1, target)
         {
-            this.heading = heading;
-            this.cog = cog;
-            this.target = target;
             Size = icon.Size;
         }
 
-        public override void OnRender(IGraphics g)
+        protected override bool RotateWithMap => false;
+
+        protected override bool ShowNavBearing => false;
+
+        protected override void DrawVehicle(IGraphics g)
         {
-            if (IsHidden)
-            {
-                return;
-            }
-            
-            var temp = g.Transform;
-            g.TranslateTransform(LocalPosition.X, LocalPosition.Y);
-
-            // anti NaN
-            try
-            {
-                if (DisplayHeading)
-                    g.DrawLine(new Pen(Color.Red, 2), 0.0f, 0.0f,
-                        (float) Math.Cos((heading - 90) * MathHelper.deg2rad) * length,
-                        (float) Math.Sin((heading - 90) * MathHelper.deg2rad) * length);
-            }
-            catch
-            {
-            }
-
-            //g.DrawLine(new Pen(Color.Green, 2), 0.0f, 0.0f, (float)Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length, (float)Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
-            if (DisplayCOG)
-                g.DrawLine(new Pen(Color.Black, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((cog - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((cog - 90) * MathHelper.deg2rad) * length);
-            if (DisplayTarget)
-                g.DrawLine(new Pen(Color.Orange, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((target - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((target - 90) * MathHelper.deg2rad) * length);
-            // anti NaN
-            try
-            {
-                g.RotateTransform(heading);
-            }
-            catch
-            {
-            }
-
-#if NET472_OR_GREATER
-            var ia = new System.Drawing.Imaging.ImageAttributes();
-            if (IsTransparent)
-            {
-                // Draw image with transparency using a color matrix
-                var cm = new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.39f };
-                ia.SetColorMatrix(cm, System.Drawing.Imaging.ColorMatrixFlag.Default, System.Drawing.Imaging.ColorAdjustType.Bitmap);
-            }
-            g.DrawImage(icon, new Rectangle(-icon.Width / 2, -icon.Width / 2, icon.Width, icon.Height), 0, 0, icon.Width, icon.Height, GraphicsUnit.Pixel, ia);
-#else
-            g.DrawImageUnscaled(icon, icon.Width / -2 + 2, icon.Height / -2);
-#endif
-
-            g.Transform = temp;
+            DrawIcon(g, icon, icon.Width / -2 + 2, icon.Height / -2);
         }
     }
 }

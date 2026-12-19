@@ -2,20 +2,13 @@
 using System.Drawing;
 using GMap.NET;
 using GMap.NET.WindowsForms;
-using MissionPlanner.Utilities;
-using Org.BouncyCastle.Crypto.Signers;
 
 namespace MissionPlanner.Maps
 {
     [Serializable]
-    public class GMapMarkerQuad : GMapMarkerBase
+    public class GMapMarkerQuad : GMapMarkerVehicle
     {
-        private readonly Bitmap icon = global::MissionPlanner.Maps.Resources.quadicon;
-
-        float heading = 0;
-        float cog = -1;
-        float target = -1;
-        private long sysid = -1;
+        private static readonly Bitmap icon = global::MissionPlanner.Maps.Resources.quadicon;
 
         public float warn = -1;
         public float danger = -1;
@@ -95,10 +88,7 @@ namespace MissionPlanner.Maps
             }
         }
 
-        public float Heading { get => heading; set => heading = value; }
-        public float Cog { get => cog; set => cog = value; }
-        public float Target { get => target; set => target = value; }
-        public long Sysid { get => sysid; set => sysid = value; }
+        public long Sysid { get; set; } = -1;
         public float framerotation { get; set; } = 0;
 
         static GMapMarkerQuad()
@@ -110,59 +100,18 @@ namespace MissionPlanner.Maps
         }
 
         public GMapMarkerQuad(PointLatLng p, float heading, float cog, float target, long sysid)
-            : base(p)
+            : base(p, heading, cog, -1, target)
         {
-            this.Heading = heading;
-            this.Cog = cog;
-            this.Target = target;
             this.Sysid = sysid;
             Size = icon.Size;
             // for hitzone
             Offset = new Point(-icon.Width / 2, -icon.Width / 2);
         }
 
-        public override void OnRender(IGraphics g)
+        protected override bool ShowNavBearing => false;
+
+        protected override void DrawVehicle(IGraphics g)
         {
-            if (IsHidden)
-            {
-                return;
-            }
-
-            var temp = g.Transform;
-            g.TranslateTransform(LocalPosition.X, LocalPosition.Y);
-            g.TranslateTransform(-Offset.X, -Offset.Y);
-            g.RotateTransform(-Overlay.Control.Bearing);
-
-            // anti NaN
-            try
-            {
-                if (DisplayHeading)
-                    g.DrawLine(new Pen(Color.Red, 2), 0.0f, 0.0f,
-                        (float) Math.Cos((Heading - 90) * MathHelper.deg2rad) * length,
-                        (float) Math.Sin((Heading - 90) * MathHelper.deg2rad) * length);
-            }
-            catch
-            {
-            }
-
-            //g.DrawLine(new Pen(Color.Green, 2), 0.0f, 0.0f, (float)Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length, (float)Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
-            if (DisplayCOG)
-                g.DrawLine(new Pen(Color.Black, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((Cog - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((Cog - 90) * MathHelper.deg2rad) * length);
-            if (DisplayTarget)
-                g.DrawLine(new Pen(Color.Orange, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((Target - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((Target - 90) * MathHelper.deg2rad) * length);
-            // anti NaN
-            try
-            {
-                g.RotateTransform(Heading);
-            }
-            catch
-            {
-            }
-
             //g.DrawImageUnscaled(icon, icon.Width / -2 + 2, icon.Height / -2);
 
             {
@@ -191,9 +140,10 @@ namespace MissionPlanner.Maps
             }
 
             g.DrawString(Sysid.ToString(), new Font(FontFamily.GenericMonospace, 15, FontStyle.Bold), thistextbrush, -8, -8);
+        }
 
-            g.Transform = temp;
-
+        protected override void DrawAfter(IGraphics g)
+        {
             {
                 double width =
                     (Overlay.Control.MapProvider.Projection.GetDistance(Overlay.Control.FromLocalToLatLng(0, 0),
@@ -234,4 +184,4 @@ namespace MissionPlanner.Maps
             }
         }
     }
-}
+}
