@@ -2796,16 +2796,17 @@ namespace MissionPlanner.Controls
                     graphicsObject.ResetTransform();
 
                     // mode and wp dist and wp
-                    if (_modechanged.AddSeconds(2) > datetime)
-                    {
-                        drawstring(_mode, font, fontsize, _redBrush, scrollbg.Left - 30,
-                            scrollbg.Bottom + 5);
+                    var modebrush = _modechanged.AddSeconds(2) > datetime ? _redBrush : _whiteBrush;
+
+                    // shift left if the mode name would run off the right hand edge
+                    float modex = scrollbg.Left - 30;
+                    var modewidth = calcsize(_mode, fontsize, modebrush).Width;
+                    var modemargin = fontsize / 2;
+                    if (modex + modewidth + modemargin > this.Width) {
+                        modex = Math.Max(0, this.Width - modewidth - modemargin);
                     }
-                    else
-                    {
-                        drawstring(_mode, font, fontsize, _whiteBrush, scrollbg.Left - 30,
-                            scrollbg.Bottom + 5);
-                    }
+
+                    drawstring(_mode, font, fontsize, modebrush, modex, scrollbg.Bottom + 5);
 
                     var newdist = _disttowp;
                     var newdistunit = distunit;
