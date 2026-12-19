@@ -7,9 +7,9 @@ using MissionPlanner.Utilities;
 namespace MissionPlanner.Maps
 {
     [Serializable]
-    public class GMapMarkerPlane : GMapMarkerBase
+    public class GMapMarkerPlane : GMapMarkerVehicle
     {
-        private readonly Bitmap icon = global::MissionPlanner.Maps.Resources.planeicon;
+        private static readonly Bitmap icon = global::MissionPlanner.Maps.Resources.planeicon;
 
         static SolidBrush shadow = new SolidBrush(Color.FromArgb(50, Color.Black));
 
@@ -46,68 +46,21 @@ namespace MissionPlanner.Maps
             return mid - delta;
         }
 
-        float cog = -1;
-        float heading = 0;
-        float nav_bearing = -1;
-        float radius = -1;
-        float target = -1;
         long which = 0;
 
         public GMapMarkerPlane(long which, PointLatLng p, float heading, float cog, float nav_bearing, float target,
             float radius)
-            : base(p)
+            : base(p, heading, cog, nav_bearing, target)
         {
-            this.heading = heading;
-            this.cog = cog;
-            this.target = target;
-            this.nav_bearing = nav_bearing;
-            this.radius = radius;
+            this.Radius = radius;
             this.which = which;
             Size = icon.Size;
         }
 
-        public float Cog { get => cog; set => cog = value; }
-        public float Heading { get => heading; set => heading = value; }
-        public float Nav_bearing { get => nav_bearing; set => nav_bearing = value; }
-        public float Radius { get => radius; set => radius = value; }
-        public float Target { get => target; set => target = value; }
+        public float Radius { get; set; } = -1;
 
-        public override void OnRender(IGraphics g)
+        protected override void DrawBeforeHeading(IGraphics g)
         {
-            if(IsHidden)
-            {
-                return;
-            }
-
-            var temp = g.Transform;
-            g.TranslateTransform(LocalPosition.X, LocalPosition.Y);
-
-            g.RotateTransform(-Overlay.Control.Bearing);
-
-            // anti NaN
-            try
-            {
-                if (DisplayHeading)
-                    g.DrawLine(new Pen(Color.Red, 2), 0.0f, 0.0f,
-                        (float) Math.Cos((heading - 90) * MathHelper.deg2rad) * length,
-                        (float) Math.Sin((heading - 90) * MathHelper.deg2rad) * length);
-            }
-            catch
-            {
-            }
-
-            if (DisplayNavBearing)
-                g.DrawLine(new Pen(Color.Green, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
-            if (DisplayCOG)
-                g.DrawLine(new Pen(Color.Black, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((cog - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((cog - 90) * MathHelper.deg2rad) * length);
-            if (DisplayTarget)
-                g.DrawLine(new Pen(Color.Orange, 2), 0.0f, 0.0f,
-                    (float) Math.Cos((target - 90) * MathHelper.deg2rad) * length,
-                    (float) Math.Sin((target - 90) * MathHelper.deg2rad) * length);
             // anti NaN
             try
             {
@@ -120,31 +73,31 @@ namespace MissionPlanner.Maps
                              Overlay.Control.FromLocalToLatLng(Overlay.Control.Width, 0)) * 1000.0);
                     double m2pixelwidth = Overlay.Control.Width / width;
 
-                    float alpha = (float) (((desired_lead_dist * (float) m2pixelwidth) / radius) * MathHelper.rad2deg);
+                    float alpha = (float) (((desired_lead_dist * (float) m2pixelwidth) / Radius) * MathHelper.rad2deg);
 
-                    var scaledradius = radius * (float) m2pixelwidth;
+                    var scaledradius = Radius * (float) m2pixelwidth;
 
-                    if (radius < -1 && alpha < -1)
+                    if (Radius < -1 && alpha < -1)
                     {
-                        // fixme 
+                        // fixme
 
-                        float p1 = (float) Math.Cos((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p1 = (float) Math.Cos((Cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
-                        float p2 = (float) Math.Sin((cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p2 = (float) Math.Sin((Cog) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
                         g.DrawArc(new Pen(Color.HotPink, 2), p1, p2, Math.Abs(scaledradius) * 2,
-                            Math.Abs(scaledradius) * 2, cog, alpha);
+                            Math.Abs(scaledradius) * 2, Cog, alpha);
                     }
 
-                    else if (radius > 1 && alpha > 1)
+                    else if (Radius > 1 && alpha > 1)
                     {
                         // correct
 
-                        float p1 = (float) Math.Cos((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p1 = (float) Math.Cos((Cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
-                        float p2 = (float) Math.Sin((cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
+                        float p2 = (float) Math.Sin((Cog - 180) * MathHelper.deg2rad) * scaledradius + scaledradius;
 
-                        g.DrawArc(new Pen(Color.HotPink, 2), -p1, -p2, scaledradius * 2, scaledradius * 2, cog - 180,
+                        g.DrawArc(new Pen(Color.HotPink, 2), -p1, -p2, scaledradius * 2, scaledradius * 2, Cog - 180,
                             alpha);
                     }
                 }
@@ -152,15 +105,10 @@ namespace MissionPlanner.Maps
             catch
             {
             }
+        }
 
-            try
-            {
-                g.RotateTransform(heading);
-            }
-            catch
-            {
-            }
-
+        protected override void DrawVehicle(IGraphics g)
+        {
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             // the shadow
             g.TranslateTransform(-26, -26);
@@ -192,8 +140,6 @@ namespace MissionPlanner.Maps
             }
 
             g.FillPolygon(new SolidBrush(color), plane);
-
-            g.Transform = temp;
         }
     }
 }
