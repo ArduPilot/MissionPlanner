@@ -1748,6 +1748,26 @@ namespace RFD.RFD900
     public abstract class RFD900
     {
         protected TSession _Session;
+
+        // L10NU lives in the MissionPlanner.Utilities assembly, which the standalone SikRadio
+        // build does not reference; resolve it by reflection and fall back to the English text.
+        protected static string L10N(string key, string defaultTo = null)
+        {
+            if (defaultTo == null)
+                defaultTo = key;
+
+            try
+            {
+                var l10nu = Type.GetType("MissionPlanner.Utilities.L10NU, MissionPlanner.Utilities", false);
+                var m = l10nu?.GetMethod("GetString", new[] {typeof(string), typeof(string)});
+                var value = m?.Invoke(null, new object[] {key, defaultTo}) as string;
+                return string.IsNullOrEmpty(value) ? defaultTo : value;
+            }
+            catch
+            {
+                return defaultTo;
+            }
+        }
         bool _IsDINIO = false;
 
         public RFD900(TSession Session)
