@@ -68,37 +68,15 @@ namespace MissionPlanner.Utilities
                 if (exactmap == null)
                     return raw;
 
-                var hit = Lookup(raw);
+                var hit = LookupDisplay(raw);
                 if (hit != null)
                     return hit;
 
-                // the same arming check failure is sent with different prefix tokens,
-                // retry the other prefixes and put the raw prefix back in the display form
-                foreach (var prefix in armingPrefixes)
-                {
-                    if (!raw.StartsWith(prefix, StringComparison.Ordinal))
-                        continue;
-
-                    var body = raw.Substring(prefix.Length);
-
-                    foreach (var other in armingPrefixes)
-                    {
-                        if (other == prefix)
-                            continue;
-
-                        hit = Lookup(other + body);
-                        if (hit == null)
-                            continue;
-
-                        foreach (var token in armingPrefixes)
-                        {
-                            if (hit.StartsWith(token, StringComparison.Ordinal))
-                                return prefix + hit.Substring(token.Length);
-                        }
-
-                        return hit;
-                    }
-                }
+                // child vehicle echoes are stored as "<compid> : <raw>" (see
+                // ProcessStatusText), translate the tail and put the prefix back
+                var echo = TranslateChildEcho(raw);
+                if (echo != null)
+                    return echo;
 
                 return raw;
             }
@@ -107,6 +85,63 @@ namespace MissionPlanner.Utilities
                 log.Error("STATUSTEXT translation failed", ex);
                 return raw;
             }
+        }
+
+        // exact table, then the regex table, then the arming prefix retry;
+        // null when nothing matched
+        private static string LookupDisplay(string text)
+        {
+            var hit = Lookup(text);
+            if (hit != null)
+                return hit;
+
+            // the same arming check failure is sent with different prefix tokens,
+            // retry the other prefixes and put the raw prefix back in the display form
+            foreach (var prefix in armingPrefixes)
+            {
+                if (!text.StartsWith(prefix, StringComparison.Ordinal))
+                    continue;
+
+                var body = text.Substring(prefix.Length);
+
+                foreach (var other in armingPrefixes)
+                {
+                    if (other == prefix)
+                        continue;
+
+                    hit = Lookup(other + body);
+                    if (hit == null)
+                        continue;
+
+                    foreach (var token in armingPrefixes)
+                    {
+                        if (hit.StartsWith(token, StringComparison.Ordinal))
+                            return prefix + hit.Substring(token.Length);
+                    }
+
+                    return hit;
+                }
+            }
+
+            return null;
+        }
+
+        // "<digits> : <raw>" echo lines written by ProcessStatusText for child vehicles
+        private static string TranslateChildEcho(string raw)
+        {
+            var sep = raw.IndexOf(" : ", StringComparison.Ordinal);
+            if (sep < 1)
+                return null;
+
+            for (var i = 0; i < sep; i++)
+                if (raw[i] < '0' || raw[i] > '9')
+                    return null;
+
+            var hit = LookupDisplay(raw.Substring(sep + 3));
+            if (hit == null)
+                return null;
+
+            return raw.Substring(0, sep + 3) + hit;
         }
 
         private static void EnsureLoaded()
@@ -140,7 +175,7 @@ namespace MissionPlanner.Utilities
                         if (type == "exact")
                             exact[value] = zh;
                         else if (type == "regex")
-                            regexes.Add((new Regex(value, RegexOptions.Compiled | RegexOptions.CultureInvariant), zh));
+                            regexes.Add((new Regex(value, RegexOptions.CultureInvariant), zh));
                     }
 
                     // published only once complete, reads are lock free afterwards

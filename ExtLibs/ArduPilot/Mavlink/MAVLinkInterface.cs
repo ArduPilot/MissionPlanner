@@ -502,6 +502,10 @@ namespace MissionPlanner
 
 
         public static ISpeech Speech;
+        // false until the host proves an installed TTS voice can speak chinese (see
+        // MainV2/Speech.HasChineseVoice); when false the raw firmware text is spoken
+        // instead of a translation, an english only voice would stay silent or spell noise
+        public static bool SpeakTranslations;
 
         ~MAVLinkInterface()
         {
@@ -5489,7 +5493,10 @@ Mission Planner waits for 2 valid heartbeat packets before connecting
             // translated display form, the raw firmware text stays in the log line above
             string displayText = StatusTextTranslator.Translate(logdata);
 
-            MAVlist[sysid, compid].cs.messages.Add((DateTime.Now, displayText));
+            // the model keeps the raw firmware text - Script.WaitFor and plugins match on
+            // it; the display sites (message tab, compassmot, prearm dialog) translate on
+            // the way out
+            MAVlist[sysid, compid].cs.messages.Add((DateTime.Now, logdata));
 
             // cap list at 1000 element
             while (MAVlist[sysid, compid].cs.messages.Count > 1000)
@@ -5498,7 +5505,7 @@ Mission Planner waits for 2 valid heartbeat packets before connecting
             // gymbals etc are a child/slave to the main sysid, this displays the children messages under the current displayed vehicle
             if (sysid == sysidcurrent && compid != compidcurrent)
                 MAVlist[sysidcurrent, compidcurrent].cs.messages
-                    .Add((DateTime.Now, compid + " : " + displayText));
+                    .Add((DateTime.Now, compid + " : " + logdata));
 
             bool printit = false;
 
@@ -5530,8 +5537,16 @@ Mission Planner waits for 2 valid heartbeat packets before connecting
                     Settings.Instance["speechenable"] != null &&
                     Settings.Instance["speechenable"].ToString() == "True")
                 {
-                    if (speechenabled && !logdata.StartsWith("PreArm:")) // Suppress audible PreArm messages (raw check, translated speech)
-                        Speech.SpeakAsync(displayText);
+                    if (speechenabled && !logdata.StartsWith("PreArm:")) // Suppress audible PreArm messages (raw check)
+                    {
+                        // speak the translation only when a chinese TTS voice is installed
+                        // (SpeakTranslations is set by MainV2), otherwise keep the raw
+                        // english text an english only voice can actually speak
+                        if (displayText != logdata && !SpeakTranslations)
+                            Speech.SpeakAsync(logdata);
+                        else
+                            Speech.SpeakAsync(displayText);
+                    }
                 }
             }
         }

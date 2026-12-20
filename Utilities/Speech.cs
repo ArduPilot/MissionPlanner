@@ -45,6 +45,46 @@ namespace MissionPlanner.Utilities
             }
         }
 
+        bool? _hasChineseVoice;
+
+        /// <summary>
+        /// true when an installed TTS voice can speak chinese (zh). false on mono
+        /// (festival is english only) and whenever the voices cannot be enumerated;
+        /// the host uses this to decide between speaking a translation or the raw text
+        /// </summary>
+        public bool HasChineseVoice
+        {
+            get
+            {
+                if (_hasChineseVoice.HasValue)
+                    return _hasChineseVoice.Value;
+
+                try
+                {
+                    if (!MONO && _speechwindows != null)
+                    {
+                        foreach (var voice in _speechwindows.GetInstalledVoices())
+                        {
+                            var culture = voice.VoiceInfo.Culture;
+                            if (voice.Enabled && culture != null &&
+                                culture.TwoLetterISOLanguageName == "zh")
+                            {
+                                _hasChineseVoice = true;
+                                return true;
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    log.Error(ex);
+                }
+
+                _hasChineseVoice = false;
+                return false;
+            }
+        }
+
         public Speech()
         {
             var t = Type.GetType("Mono.Runtime");
