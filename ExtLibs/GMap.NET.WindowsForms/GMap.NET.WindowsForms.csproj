@@ -27,13 +27,13 @@
       <LogicalName>GMap.NET.TilePrefetcher.resources</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Update="GMap.NET.WindowsForms\TilePrefetcher.zh-Hans.resx">
-      <LogicalName>GMap.NET.TilePrefetcher.resources</LogicalName>
+      <LogicalName>GMap.NET.TilePrefetcher.zh-Hans.resources</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Update="GMap.NET.WindowsForms\TilePrefetcherMenu.resx">
       <LogicalName>GMap.NET.TilePrefetcherMenu.resources</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Update="GMap.NET.WindowsForms\TilePrefetcherMenu.zh-Hans.resx">
-      <LogicalName>GMap.NET.TilePrefetcherMenu.resources</LogicalName>
+      <LogicalName>GMap.NET.TilePrefetcherMenu.zh-Hans.resources</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 </Project>
