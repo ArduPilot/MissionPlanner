@@ -81,6 +81,9 @@ namespace Xamarin.GCSViews
 
             Console.WriteLine("Final Size " + size);
 
+            if (Device.RuntimePlatform == Device.macOS)
+                Hwnd.PaintScale = (float) Device.Info.ScalingFactor;
+
             Instance = this;
             try
             {
