@@ -31,6 +31,13 @@ namespace MissionPlanner.Controls.BackstageView
 
         private const int ButtonHeight = 30;
 
+        /// <summary>
+        /// HiDPI layout scale; see <see cref="MonoDpi"/>. Always 1 on Windows.
+        /// </summary>
+        internal static float DpiScale => MonoDpi.Scale;
+
+        private static int Scale(int px) => (int)Math.Round(px * DpiScale);
+
         private List<BackstageViewPage> expanded = new List<BackstageViewPage>();
 
         public BackstageViewPage SelectedPage { get { return _activePage; } }
@@ -48,12 +55,14 @@ namespace MissionPlanner.Controls.BackstageView
 
         public int WidthMenu
         {
+            // Design-time (96 DPI) width; the panel itself is DpiScale times wider.
             get
             {
-                return pnlMenu.Width;
+                return (int)Math.Round(pnlMenu.Width / DpiScale);
             }
             set
             {
+                value = Scale(value);
                 int delta = value - pnlMenu.Width;
                 pnlMenu.Width = value;
                 pnlPages.Location = new Point(pnlPages.Location.X + delta, pnlPages.Location.Y);
@@ -211,7 +220,7 @@ namespace MissionPlanner.Controls.BackstageView
         /// <param name="spacerheight">the amount to space by</param>
         public void AddSpacer(int spacerheight)
         {
-            ButtonTopPos += spacerheight;
+            ButtonTopPos += Scale(spacerheight);
         }
 
         private void CreateLinkButton(BackstageViewPage page, bool haschild = false, bool child = false)
@@ -230,7 +239,7 @@ namespace MissionPlanner.Controls.BackstageView
             {
                 int count = label.Split('\n').Count();
                 label = "      " + label.Replace("\n", "\n      ");
-                heightextra = 15 * (count - 1);
+                heightextra = Scale(15) * (count - 1);
             }
 
             var lnkButton = new BackstageViewButton
@@ -240,7 +249,7 @@ namespace MissionPlanner.Controls.BackstageView
                                     Top = ButtonTopPos,
                                     // Top = _items.TakeWhile(i => i != page).Sum(i => i.Spacing),
                                     Width = this.pnlMenu.Width,
-                                    Height = ButtonHeight + heightextra,
+                                    Height = Scale(ButtonHeight) + heightextra,
                                     ContentPageColor = this.BackColor,
                                     PencilBorderColor = _buttonsAreaPencilColor,
                                     SelectedTextColor = _selectedTextColor,
