@@ -104,5 +104,14 @@ namespace MissionPlanner.Utilities.Properties {
                 return ResourceManager.GetString("strings_uk", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string in ps
+        /// </summary>
+        internal static string strings_ps {
+            get {
+                return ResourceManager.GetString("strings_ps", resourceCulture);
+            }
+        }
     }
 }

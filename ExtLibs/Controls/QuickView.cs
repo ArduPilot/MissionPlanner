@@ -68,6 +68,39 @@ namespace MissionPlanner.Controls
             InitializeComponent();
 
             PaintSurface+= OnPaintSurface;
+            Disposed += (s, e) => _rtlDesc?.Dispose();
+        }
+
+        private Bitmap _rtlDesc;
+        private string _rtlDescKey;
+
+        // Hebrew and Arabic blocks, with their presentation forms
+        private static bool IsRightToLeft(string text)
+        {
+            return text != null && text.Any(c => c >= 0x0590 && c <= 0x08FF || c >= 0xFB1D && c <= 0xFEFC);
+        }
+
+        // Skia draws the characters one by one, left to right. GDI+ joins the letters and orders them.
+        private Bitmap GetRightToLeftDesc()
+        {
+            var key = desc + "|" + this.Width + "|" + this.ForeColor.ToArgb() + "|" + this.Font;
+            if (_rtlDesc != null && _rtlDescKey == key)
+                return _rtlDesc;
+
+            _rtlDesc?.Dispose();
+            _rtlDesc = new Bitmap(Math.Max(1, this.Width), this.Font.Height + 4);
+            _rtlDescKey = key;
+
+            using (var g = Graphics.FromImage(_rtlDesc))
+            using (var brush = new SolidBrush(this.ForeColor))
+            using (var format = new StringFormat(StringFormatFlags.DirectionRightToLeft | StringFormatFlags.NoWrap))
+            {
+                format.Alignment = StringAlignment.Center;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                g.DrawString(desc, this.Font, brush, new RectangleF(0, 0, _rtlDesc.Width, _rtlDesc.Height), format);
+            }
+
+            return _rtlDesc;
         }
 
         private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs e2)
@@ -80,7 +113,10 @@ namespace MissionPlanner.Controls
 
                 var mid = extent.Width / 2;
 
-                e.DrawString(desc, this.Font, new SolidBrush(this.ForeColor), this.Width / 2 - mid, 5);
+                if (IsRightToLeft(desc))
+                    e.DrawImage(GetRightToLeftDesc(), 0, 5);
+                else
+                    e.DrawString(desc, this.Font, new SolidBrush(this.ForeColor), this.Width / 2 - mid, 5);
 
                 y = extent.Height;
             }
