@@ -1,5 +1,10 @@
 # MissionPlanner
 
+> **Roboteering USV Planner fork.** This repository is Roboteering's fork of
+> ArduPilot Mission Planner. For the fork's Windows build, releases and notes see
+> [USV-Planner-docs](USV-Planner-docs/README.md). The rest of this README is the
+> upstream Mission Planner README.
+
 ![Dot Net](https://github.com/ardupilot/missionplanner/actions/workflows/main.yml/badge.svg) ![Android](https://github.com/ardupilot/missionplanner/actions/workflows/android.yml/badge.svg) ![OSX/IOS](https://github.com/ardupilot/missionplanner/actions/workflows/mac.yml/badge.svg)
 
 Website : http://ardupilot.org/planner/
