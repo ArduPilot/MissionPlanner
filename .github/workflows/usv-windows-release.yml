@@ -1,0 +1,107 @@
+# USV Planner - portable Windows build and GitHub Release.
+#
+# - Manual run (Actions > "USV Planner Windows Release" > Run workflow): builds the
+#   selected branch and uploads the ZIP as a workflow artifact only.
+# - Pushing a tag named usv-v* (for example usv-v0.1.0): builds that tag and
+#   publishes a GitHub Release with the ZIP and its SHA-256 checksum. Tags with a
+#   hyphen after the version (usv-v0.1.0-rc1) are published as pre-releases.
+#
+# The build itself is Windows/build-portable.ps1, the same script used for local
+# builds, so a release can be reproduced on any Windows PC with Visual Studio 2022.
+name: USV Planner Windows Release
+
+on:
+  push:
+    tags:
+      - 'usv-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: usv-windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build portable ZIP
+    runs-on: windows-latest
+    timeout-minutes: 90
+    outputs:
+      package: ${{ steps.build.outputs.package }}
+      commit: ${{ steps.build.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 1
+
+      - name: Build and package
+        id: build
+        shell: pwsh
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $params = @{ ClearNuGetCache = $true; OutputDir = "$env:GITHUB_WORKSPACE\dist" }
+          if ($env:REF_TYPE -eq 'tag') {
+            # Make sure the tag object is present locally so BUILD-INFO.txt lists it.
+            git fetch --quiet --no-tags --depth=1 origin "+refs/tags/$($env:REF_NAME):refs/tags/$($env:REF_NAME)"
+            $params.Label = $env:REF_NAME
+          }
+          & .\Windows\build-portable.ps1 @params
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.build.outputs.package }}
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.package }}
+          path: dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          PACKAGE: ${{ needs.build.outputs.package }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prerelease=()
+          if [[ "$TAG" =~ ^usv-v[0-9.]+- ]]; then prerelease=(--prerelease); fi
+          sha=$(cut -d' ' -f1 "dist/$PACKAGE.zip.sha256")
+          cat > notes.md <<EOF
+          Portable Windows build of USV Planner (Roboteering fork of ArduPilot Mission Planner).
+
+          - Source commit: \`$COMMIT\` (tag \`$TAG\`)
+          - Built by: $RUN_URL
+          - SHA-256 of \`$PACKAGE.zip\`: \`$sha\`
+
+          Unblock the ZIP (right-click > Properties > Unblock), extract it to its own folder and run
+          \`MissionPlanner.exe\`. It runs alongside an installed Mission Planner without replacing it;
+          see \`USV-Planner-docs/SIDE-BY-SIDE.md\` inside the ZIP for the settings the two copies share.
+          \`BUILD-INFO.txt\` in the ZIP records the exact source revision and toolchain.
+
+          Licence: GNU GPL v3. The complete corresponding source is this repository at the commit above.
+          EOF
+          gh release create "$TAG" "dist/$PACKAGE.zip" "dist/$PACKAGE.zip.sha256" \
+            --verify-tag --title "USV Planner $TAG" --notes-file notes.md "${prerelease[@]}"

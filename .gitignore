@@ -48,3 +48,6 @@ obj3/
 
 /.claude/settings.local.json
 /CLAUDE.md
+
+# USV Planner portable build output (Windows/build-portable.ps1)
+/dist/
