@@ -363,7 +363,7 @@ namespace MissionPlanner.Controls.Tests
         public void AutoType_FollowsTheKindOfVehicle()
         {
             Assert.AreEqual("a-f-A-M-F-Q", CotVehicles.AutoType(MAVLink.MAV_TYPE.FIXED_WING));
-            Assert.AreEqual("a-f-A-M-F-Q", CotVehicles.AutoType(MAVLink.MAV_TYPE.VTOL_QUADROTOR));
+            Assert.AreEqual("a-f-A-M-F-Q", CotVehicles.AutoType(MAVLink.MAV_TYPE.VTOL_TILTROTOR));
             Assert.AreEqual("a-f-A-M-H-Q", CotVehicles.AutoType(MAVLink.MAV_TYPE.QUADROTOR));
             Assert.AreEqual("a-f-A-M-H-Q", CotVehicles.AutoType(MAVLink.MAV_TYPE.HELICOPTER));
             Assert.AreEqual("a-f-A-M-H-Q", CotVehicles.AutoType(MAVLink.MAV_TYPE.HEXAROTOR));
