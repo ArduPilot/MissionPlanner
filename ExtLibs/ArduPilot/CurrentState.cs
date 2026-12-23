@@ -1155,6 +1155,32 @@ namespace MissionPlanner
         /// </summary>
         private bool nav_setpoints_sender;
 
+        /// <summary>
+        /// Receive time (log time in playback) of the last MAVLink 2
+        /// NAV_CONTROLLER_OUTPUT from a sender with setpoint fields: its targets
+        /// are dropped if only MAVLink 1 frames follow.  Not datetime, which
+        /// does not advance for a vehicle that is not selected
+        /// </summary>
+        private DateTime nav_setpoints_mavlink2_time = DateTime.MinValue;
+
+        /// <summary>
+        /// Hide every target of a sender with setpoint fields
+        /// </summary>
+        private void clear_nav_setpoints()
+        {
+            setpoint_flags = 0;
+            nav_heading = float.NaN;
+            nav_course = float.NaN;
+            nav_alt = float.NaN;
+            nav_speed = float.NaN;
+            speed_error = float.NaN;
+            targetgroundspeed = float.NaN;
+            targetalt = float.NaN;
+            targetairspeed = float.NaN;
+            _alt_error = float.NaN;
+            _aspd_error = float.NaN;
+        }
+
         private float _nav_alt = float.NaN;
         private float _nav_speed = float.NaN;
         private float _speed_error = float.NaN;
@@ -3688,6 +3714,24 @@ namespace MissionPlanner
                             nav_bearing = nav.nav_bearing;
                             target_bearing = nav.target_bearing;
                             wp_dist = nav.wp_dist;
+                            xtrack_error = nav.xtrack_error;
+
+                            // a MAVLink 1 frame has no room for the setpoint fields, so its zero
+                            // flags say nothing (a vehicle may send on a MAVLink 1 and a MAVLink 2
+                            // link at once): a new sender's setpoints, alt_error and aspd_error
+                            // stay as its last MAVLink 2 frame set them
+                            if (nav_setpoints_sender && !mavLinkMessage.ismavlink2)
+                            {
+                                // but not for ever: if its MAVLink 2 frames stop, its
+                                // targets are hidden rather than left showing
+                                if ((mavLinkMessage.rxtime - nav_setpoints_mavlink2_time).TotalSeconds > 5 ||
+                                    mavLinkMessage.rxtime < nav_setpoints_mavlink2_time)
+                                    clear_nav_setpoints();
+                                break;
+                            }
+                            if (nav_setpoints_sender)
+                                nav_setpoints_mavlink2_time = mavLinkMessage.rxtime;
+
                             // a new sender's alt_error is meaningless (stale) without NAV_ALT_VALID
                             alt_error = nav_setpoints_sender && !has(MAVLink.NAV_CONTROLLER_SETPOINT_FLAGS.CONTROLLER_SETPOINT_FLAGS_ALT_VALID)
                                 ? float.NaN
@@ -3696,7 +3740,6 @@ namespace MissionPlanner
                             // comes from speed_error below
                             if (!nav_setpoints_sender)
                                 aspd_error = nav.aspd_error / 100.0f;
-                            xtrack_error = nav.xtrack_error;
 
                             setpoint_flags = nav.setpoint_flags;
                             speed_type = nav.speed_type;
@@ -4728,18 +4771,16 @@ namespace MissionPlanner
                 voltageflag = (uint)MAVLink.MAV_POWER_STATUS.USB_CONNECTED;
                 capabilities = 0;
                 // the next vehicle (or a log played from elsewhere) may be an old
-                // NAV_CONTROLLER_OUTPUT sender: forget every target
+                // NAV_CONTROLLER_OUTPUT sender: forget every target, and start
+                // from an old sender's defaults, which it only updates when its
+                // errors change
                 nav_setpoints_sender = false;
-                setpoint_flags = 0;
+                nav_setpoints_mavlink2_time = DateTime.MinValue;
+                clear_nav_setpoints();
+                // or an old sender's heading and course targets would show its
+                // last nav_bearing until the next NAV_CONTROLLER_OUTPUT
+                nav_bearing = float.NaN;
                 speed_type = 0;
-                nav_heading = float.NaN;
-                nav_course = float.NaN;
-                nav_alt = float.NaN;
-                nav_speed = float.NaN;
-                speed_error = float.NaN;
-                targetgroundspeed = float.NaN;
-                // and start from an old sender's defaults, which it only
-                // updates when its errors change
                 _alt_error = 0;
                 _aspd_error = 0;
                 targetalt = 0;
