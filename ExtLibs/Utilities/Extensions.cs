@@ -551,6 +551,16 @@ namespace MissionPlanner.Utilities
             return Regex.Replace(input, @"[^\u0020-\u007E]", String.Empty);
         }
 
+        /// <summary>
+        /// remove control characters (C0, DEL and C1 ranges) but keep printable non-ascii,
+        /// so translated (CJK) statustext survives. ascii printable input is returned
+        /// unchanged, exactly what TrimUnPrintable returns for it
+        /// </summary>
+        public static string TrimControlChars(this string input)
+        {
+            return Regex.Replace(input, @"[\u0000-\u001F\u007F-\u009F]", String.Empty);
+        }
+
         public static double ConvertToDouble(this object input)
         {
             if (input.GetType() == typeof(float))
