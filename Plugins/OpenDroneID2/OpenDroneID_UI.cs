@@ -10,6 +10,7 @@ using System.Drawing;
 using System.Diagnostics;
 using static MissionPlanner.Utilities.LTM;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 
 
 namespace MissionPlanner.Controls
@@ -284,12 +285,21 @@ namespace MissionPlanner.Controls
 
             if (txt_UserID.Text.Length > 0)
             {
-                myDID.operator_id = txt_UserID.Text;
                 myDID.operator_id_type = (MAVLink.MAV_ODID_OPERATOR_ID_TYPE)CMB_op_id_type.SelectedIndex;
+                myDID.operator_id = myDID.operator_id_type == MAVLink.MAV_ODID_OPERATOR_ID_TYPE.CAA
+                    ? RemoveCaaPrivateKey(txt_UserID.Text)
+                    : txt_UserID.Text;
             }
 
             
             
+        }
+
+        // CAA operator IDs are 16 characters, then a 3 character private key that must not be broadcast
+        private static string RemoveCaaPrivateKey(string id)
+        {
+            var match = Regex.Match(id, @"^\s*(GBR[0-9a-z]{13})\W?[0-9a-z]{0,3}\s*$");
+            return match.Success ? match.Groups[1].Value : id;
         }
 
         private void checkGCSGPS()
