@@ -764,6 +764,10 @@ namespace MissionPlanner
             {
             }
 
+#if !LIB
+            MAVLinkInterface.TunePlayer = new TunePlayer { Enabled = Settings.Instance.GetBoolean("playtunes", true) };
+#endif
+
             // proxy loader - dll load now instead of on config form load
             new Transition(new TransitionType_EaseInEaseOut(2000));
 
@@ -2182,6 +2186,10 @@ namespace MissionPlanner
             catch
             {
             } // i get alot of these errors, the port is still open, but not valid - user has unpluged usb
+
+            // not all ports are closed here, so a tune could still be playing
+            if (MAVLinkInterface.TunePlayer != null)
+                MAVLinkInterface.TunePlayer.Enabled = false;
 
             // save config
             SaveConfig();
