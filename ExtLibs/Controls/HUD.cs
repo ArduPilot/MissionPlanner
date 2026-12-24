@@ -563,6 +563,46 @@ namespace MissionPlanner.Controls
             }
         }
 
+        private bool _targetspeedisgroundspeed = false;
+
+        /// <summary>
+        /// True when targetspeed is a groundspeed: the speed tape then shows the
+        /// groundspeed even when there is an airspeed
+        /// </summary>
+        [System.ComponentModel.Browsable(true), System.ComponentModel.Category("Values")]
+        public bool targetspeedisgroundspeed
+        {
+            get { return _targetspeedisgroundspeed; }
+            set
+            {
+                if (_targetspeedisgroundspeed != value)
+                {
+                    _targetspeedisgroundspeed = value;
+                    this.Invalidate();
+                }
+            }
+        }
+
+        private bool _targetspeedisairspeed = false;
+
+        /// <summary>
+        /// True when targetspeed is an airspeed setpoint: the speed tape then
+        /// shows the airspeed even when it is zero
+        /// </summary>
+        [System.ComponentModel.Browsable(true), System.ComponentModel.Category("Values")]
+        public bool targetspeedisairspeed
+        {
+            get { return _targetspeedisairspeed; }
+            set
+            {
+                if (_targetspeedisairspeed != value)
+                {
+                    _targetspeedisairspeed = value;
+                    this.Invalidate();
+                }
+            }
+        }
+
         [System.ComponentModel.Browsable(true), System.ComponentModel.Category("Values")]
         public float batterylevel
         {
@@ -2326,15 +2366,19 @@ namespace MissionPlanner.Controls
                     float space = (headbg.Width - 10) / 120.0f;
                     int start = (int) Math.Round((_heading - 60), 1);
 
-                    // draw for outside the 60 deg
-                    if (_targetheading < start)
+                    // NaN: no heading target, draw no marker
+                    bool drawtargetheading = !float.IsNaN(_targetheading);
+
+                    // draw for outside the 60 deg.  Whole degrees, like the
+                    // ticks below, so a fractional target gets one mark
+                    if (drawtargetheading && (int) _targetheading < start)
                     {
                         this._greenPen.Width = 6;
                         graphicsObject.DrawLine(this._greenPen, headbg.Left + 5 + space * 0, headbg.Bottom,
                             headbg.Left + 5 + space * (0), headbg.Top);
                     }
 
-                    if (_targetheading > _heading + 60)
+                    if (drawtargetheading && (int) _targetheading > _heading + 60)
                     {
                         this._greenPen.Width = 6;
                         graphicsObject.DrawLine(this._greenPen, headbg.Left + 5 + space * 60, headbg.Bottom,
@@ -2344,7 +2388,7 @@ namespace MissionPlanner.Controls
                     for (int a = start; a <= _heading + 60; a += 1)
                     {
                         // target heading
-                        if (((int) (a + 360) % 360) == (int) _targetheading)
+                        if (drawtargetheading && ((int) (a + 360) % 360) == (int) _targetheading)
                         {
                             this._greenPen.Width = 6;
                             graphicsObject.DrawLine(this._greenPen, headbg.Left + 5 + space * (a - start),
@@ -2562,13 +2606,16 @@ namespace MissionPlanner.Controls
                     float viewrange = 26;
 
                     float speed = _airspeed;
-                    if (speed == 0)
+                    if (_targetspeedisgroundspeed || (speed == 0 && !_targetspeedisairspeed))
                         speed = _groundspeed;
 
                     float space = (scrollbg.Height) / viewrange;
                     float start = (long) (speed - viewrange / 2);
 
-                    if (start > _targetspeed)
+                    // NaN: no speed target, draw no marker
+                    bool drawtargetspeed = !float.IsNaN(_targetspeed);
+
+                    if (drawtargetspeed && start > _targetspeed)
                     {
                         this._greenPen.Color = Color.FromArgb(128, this._greenPen.Color);
                         this._greenPen.Width = 6;
@@ -2577,7 +2624,7 @@ namespace MissionPlanner.Controls
                         this._greenPen.Color = Color.FromArgb(255, this._greenPen.Color);
                     }
 
-                    if ((speed + viewrange / 2) < _targetspeed)
+                    if (drawtargetspeed && (speed + viewrange / 2) < _targetspeed)
                     {
                         this._greenPen.Color = Color.FromArgb(128, this._greenPen.Color);
                         this._greenPen.Width = 6;
@@ -2589,7 +2636,7 @@ namespace MissionPlanner.Controls
                     long end = (long) (speed + viewrange / 2);
                     for (long a = (long) start; a <= end; a += 1)
                     {
-                        if (a == (long) _targetspeed && _targetspeed != 0)
+                        if (drawtargetspeed && a == (long) _targetspeed && _targetspeed != 0)
                         {
                             this._greenPen.Width = 6;
                             graphicsObject.DrawLine(this._greenPen, scrollbg.Left, scrollbg.Top - space * (a - start),
@@ -2664,7 +2711,10 @@ namespace MissionPlanner.Controls
                     float space = (scrollbg.Height) / (float) viewrange;
                     long start = ((int) _alt - viewrange / 2);
 
-                    if (start > _targetalt)
+                    // NaN: no altitude target, draw no marker
+                    bool drawtargetalt = !float.IsNaN(_targetalt);
+
+                    if (drawtargetalt && start > _targetalt)
                     {
                         this._greenPen.Color = Color.FromArgb(128, this._greenPen.Color);
                         this._greenPen.Width = 6;
@@ -2673,7 +2723,7 @@ namespace MissionPlanner.Controls
                         this._greenPen.Color = Color.FromArgb(255, this._greenPen.Color);
                     }
 
-                    if ((_alt + viewrange / 2) < _targetalt)
+                    if (drawtargetalt && (_alt + viewrange / 2) < _targetalt)
                     {
                         this._greenPen.Color = Color.FromArgb(128, this._greenPen.Color);
                         this._greenPen.Width = 6;
@@ -2686,7 +2736,7 @@ namespace MissionPlanner.Controls
 
                     for (long a = start; a <= (_alt + viewrange / 2); a += 1)
                     {
-                        if (a == Math.Round(_targetalt) && _targetalt != 0)
+                        if (drawtargetalt && a == Math.Round(_targetalt) && _targetalt != 0)
                         {
                             this._greenPen.Width = 6;
                             graphicsObject.DrawLine(this._greenPen, scrollbg.Left, scrollbg.Top - space * (a - start),

@@ -923,8 +923,10 @@ namespace Xamarin
                         hud1.roll = MainV2.comPort.MAV.cs.roll;
                         hud1.status = MainV2.comPort.MAV.cs.armed;
                         hud1.targetalt = MainV2.comPort.MAV.cs.targetalt;
-                        hud1.targetheading = MainV2.comPort.MAV.cs.nav_bearing;
-                        hud1.targetspeed = MainV2.comPort.MAV.cs.targetairspeed;
+                        hud1.targetheading = MainV2.comPort.MAV.cs.targetheadingorcourse;
+                        hud1.targetspeed = MainV2.comPort.MAV.cs.targetspeed;
+                        hud1.targetspeedisgroundspeed = MainV2.comPort.MAV.cs.targetspeedisgroundspeed;
+                        hud1.targetspeedisairspeed = MainV2.comPort.MAV.cs.targetspeedisairspeed;
                         hud1.turnrate = MainV2.comPort.MAV.cs.turnrate;
                         hud1.verticalspeed = MainV2.comPort.MAV.cs.verticalspeed;
                         hud1.vibex = MainV2.comPort.MAV.cs.vibex;
@@ -1496,7 +1498,16 @@ namespace Xamarin
                 BUT_clear_track_Click(sender, e);
 
                 MainV2.comPort.lastlogread = DateTime.MinValue;
-                MainV2.comPort.MAV.cs.ResetInternals();
+                // every vehicle in a log rewinds, not just the selected one
+                if (MainV2.comPort.logplaybackfile != null)
+                {
+                    foreach (var mav in MainV2.comPort.MAVlist)
+                        mav.cs.ResetInternals();
+                }
+                else
+                {
+                    MainV2.comPort.MAV.cs.ResetInternals();
+                }
 
                 if (MainV2.comPort.logplaybackfile != null)
                     MainV2.comPort.logplaybackfile.BaseStream.Position =

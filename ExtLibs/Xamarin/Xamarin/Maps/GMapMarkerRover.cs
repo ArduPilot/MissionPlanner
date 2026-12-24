@@ -46,7 +46,7 @@ namespace MissionPlanner.Maps
             {
             }
 
-            if (DisplayNavBearing)
+            if (DisplayNavBearing && !float.IsNaN(nav_bearing))
                 g.DrawLine(new Pen(Color.Green, 2), 0.0f, 0.0f,
                     (float) Math.Cos((nav_bearing - 90) * MathHelper.deg2rad) * length,
                     (float) Math.Sin((nav_bearing - 90) * MathHelper.deg2rad) * length);
