@@ -59,7 +59,11 @@ namespace MissionPlanner
 
         public temp()
         {
+#if LIB
             InitializeComponent();
+#else
+            InitializeAdvancedTools();
+#endif
 
             Tracking.AddPage(
                 MethodBase.GetCurrentMethod().DeclaringType.ToString(),
@@ -121,8 +125,12 @@ namespace MissionPlanner
 
                     var pnt = new GPoint(int.Parse(mat.Groups[3].Value), int.Parse(mat.Groups[2].Value));
 
+#if LIB
                     BUT_geinjection.Text = file;
                     BUT_geinjection.Refresh();
+#else
+                    ShowToolProgress(file);
+#endif
 
                     //MainMap.Projection.
 
@@ -821,6 +829,10 @@ namespace MissionPlanner
                 case 0x86: // WM_NCACTIVATE
                     var child = Control.FromHandle(m.LParam);
 
+#if !LIB
+                    if (child is temp || child is MainV2)
+                        break;
+#endif
                     if (child is Form)
                     {
                         ThemeManager.ApplyThemeTo(child);
