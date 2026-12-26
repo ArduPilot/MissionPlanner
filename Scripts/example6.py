@@ -101,7 +101,10 @@ while 1:
        MissionPlanner.Utilities.Locationwp.lng.SetValue(item,float_lng)
        #MissionPlanner.Utilities.Locationwp.groundcourse.SetValue(item,float_heading)
        MissionPlanner.Utilities.Locationwp.alt.SetValue(item,float_alt) #Can only use lat,lng, or alt
-       MAV.setGuidedModeWP(item) #set waypoint
+       try:
+           MAV.setGuidedModeWP(item) #set waypoint
+       except Exception as e:
+           print('Vehicle would not take the target: ' + str(e))
        print('Waypoint Sent')
        print(time.strftime('%X %x %Z'))
 # exit

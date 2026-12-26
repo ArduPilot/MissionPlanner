@@ -53,7 +53,10 @@ Locationwp.lat.SetValue(item,target[0]) # sets latitude
 Locationwp.lng.SetValue(item,target[1]) # sets longitude
 Locationwp.alt.SetValue(item,alt) # sets altitude
 print('Drop zone set')
-MAV.setGuidedModeWP(item) # tells UAV "go to" the set lat/long @ alt
+try:
+    MAV.setGuidedModeWP(item) # tells UAV "go to" the set lat/long @ alt
+except Exception as e:
+    print('Vehicle would not take the target: ' + str(e))
 print('Going to DZ')
 Good = True
 while Good == True:

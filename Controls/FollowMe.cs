@@ -180,6 +180,7 @@ namespace MissionPlanner.Controls
                         gotohere.alt = (float)(gotolocation.Alt);
                         gotohere.lat = (gotolocation.Lat);
                         gotohere.lng = (gotolocation.Lng);
+                        gotohere.frame = (byte)MAVLink.MAV_FRAME.GLOBAL_RELATIVE_ALT;
 
                         try
                         {
@@ -193,7 +194,7 @@ namespace MissionPlanner.Controls
                         {
                             try
                             {
-                                MainV2.comPort.setGuidedModeWP(gotohere, false);
+                                MainV2.comPort.setGuidedModeWP(gotohere, false, retries: 0);
                             }
                             catch
                             {
