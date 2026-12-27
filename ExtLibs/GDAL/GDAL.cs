@@ -190,6 +190,9 @@ namespace GDAL
                 if (projection != null)
                 {
                     srs = new SpatialReference(null);
+                    // the corners below are always easting/northing, but GDAL 3 follows the grid's own
+                    // axis order, and many grids (NZTM, EPSG:2193, for one) list northing first
+                    srs.SetAxisMappingStrategy(AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
                     if (srs.ImportFromWkt(ref projection) == 0)
                     {
                         string wkt;
