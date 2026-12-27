@@ -4,6 +4,7 @@ using System.IO;
 using System.Xml.Linq;
 using System.Linq;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO.Compression;
@@ -18,7 +19,9 @@ namespace MissionPlanner.Utilities
         private static readonly ILog log =
             LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        private static Dictionary<string,XDocument> _parameterMetaDataXML = new Dictionary<string, XDocument>();
+        // used from the reader of every link, the config pages and the download tasks at the same time:
+        // two of them adding to a plain Dictionary at once can leave it with a lookup that never returns
+        private static ConcurrentDictionary<string, XDocument> _parameterMetaDataXML = new ConcurrentDictionary<string, XDocument>();
 
         private static string[] vehicles = new[]
         {
@@ -78,8 +81,8 @@ namespace MissionPlanner.Utilities
 
                     var veh = vehicles.First(b => b.Contains(a));
 
-                    if(_parameterMetaDataXML.ContainsKey(a + version.ToString()))
-                        _parameterMetaDataXML[veh] = _parameterMetaDataXML[a + version.ToString()];
+                    if (_parameterMetaDataXML.TryGetValue(a + version.ToString(), out var versioned))
+                        _parameterMetaDataXML[veh] = versioned;
                 }
                 catch (Exception ex) { log.Error(ex); }
             });
@@ -213,12 +216,12 @@ namespace MissionPlanner.Utilities
             if (metaKey == ParameterMetaDataConstants.User)
                 metaKey = "user";
 
-            if (_parameterMetaDataXML.ContainsKey(vechileType))
+            if (_parameterMetaDataXML.TryGetValue(vechileType, out var metaData))
             {
                 try
                 {
                     var vechileKey = vechileType + ":" + nodeKey;
-                    foreach (var paramfile in _parameterMetaDataXML[vechileType].Element("paramfile").Elements())
+                    foreach (var paramfile in metaData.Element("paramfile").Elements())
                     {
                         foreach (var parameters in paramfile.Elements())
                         {
