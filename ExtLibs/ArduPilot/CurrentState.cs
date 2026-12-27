@@ -3988,20 +3988,27 @@ namespace MissionPlanner
                             string name = "MAV_" + mav_value_name.ToUpper();
 
                             float value = named_float.value;
-                            var field = custom_field_names.FirstOrDefault(x => x.Value == name).Key;
+                            string field;
 
-                            //todo: if field is null then check if we have a free customfield and add the named_value
-                            if (field == null)
+                            // the names are shared by all vehicles, and links are read on more than one thread: look up
+                            // and add as one step, two adding at once can leave a lookup that never returns
+                            lock (custom_field_names)
                             {
-                                short i;
-                                for (i = 0; i < 20; i++)
+                                field = custom_field_names.FirstOrDefault(x => x.Value == name).Key;
+
+                                //todo: if field is null then check if we have a free customfield and add the named_value
+                                if (field == null)
                                 {
-                                    if (!custom_field_names.ContainsKey("customfield" + i.ToString())) break;
-                                }
-                                if (i < 20)
-                                {
-                                    field = "customfield" + i.ToString();
-                                    custom_field_names.Add(field, name);
+                                    short i;
+                                    for (i = 0; i < 20; i++)
+                                    {
+                                        if (!custom_field_names.ContainsKey("customfield" + i.ToString())) break;
+                                    }
+                                    if (i < 20)
+                                    {
+                                        field = "customfield" + i.ToString();
+                                        custom_field_names.Add(field, name);
+                                    }
                                 }
                             }
 
