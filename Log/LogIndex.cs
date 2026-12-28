@@ -1,5 +1,4 @@
-﻿using BrightIdeasSoftware;
-using log4net;
+﻿using log4net;
 using MissionPlanner.Controls;
 using MissionPlanner.Utilities;
 using System;
@@ -18,13 +17,9 @@ namespace MissionPlanner.Log
         private static readonly ILog log =
             LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-
-
         public LogIndex()
         {
             InitializeComponent();
-
-            this.olvColumnImage.Renderer = new NonSelectableRenderer();
         }
 
         private void LogIndex_Load(object sender, EventArgs e)
@@ -73,19 +68,50 @@ namespace MissionPlanner.Log
             }
         }
 
+        private void StartScan(string directory)
+        {
+            // queueRunner holds the lock on files for the whole scan: a second click would block the UI on it
+            but_defaultlogdir.Enabled = BUT_changedir.Enabled = false;
+            try
+            {
+                createFileList(directory);
+                System.Threading.ThreadPool.QueueUserWorkItem(queueRunner);
+            }
+            catch
+            {
+                Loading.Close();
+                but_defaultlogdir.Enabled = BUT_changedir.Enabled = true;
+                throw;
+            }
+        }
+
         private void queueRunner(object nothing)
         {
             a = 0;
             lock (files)
-                Parallel.ForEach(files,
-                    //new ParallelOptions() { MaxDegreeOfParallelism = 8 },
-                    async (file) => { await ProcessFile(file).ConfigureAwait(false); });
+                // Parallel.ForEach does not wait for an async lambda, so the list used to be filled before the
+                // tlogs were read
+                Parallel.ForEach(files, file => ProcessFile(file).GetAwaiter().GetResult());
 
             Loading.ShowLoading("Populating Data", this);
 
             this.BeginInvokeIfRequired(a =>
             {
-                objectListView1.AddObjects(logs);
+                try
+                {
+                    List<loginfo> toshow;
+                    lock (logs)
+                    {
+                        toshow = logs.ToList();
+                        logs.Clear();
+                    }
+                    foreach (var info in toshow)
+                        ShowLog(info);
+                }
+                finally
+                {
+                    but_defaultlogdir.Enabled = BUT_changedir.Enabled = true;
+                }
             });
 
             Loading.Close();
@@ -93,11 +119,23 @@ namespace MissionPlanner.Log
 
         private async Task ProcessFile(string file)
         {
-            if (File.Exists(file))
-                await processbg(file).ConfigureAwait(false);
+            try
+            {
+                if (File.Exists(file))
+                    await processbg(file).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                // one unreadable log must not end the scan
+                log.Error(file, ex);
+            }
         }
 
-        List<object> logs = new List<object>();
+        // read by the running scan, not in the grid yet
+        List<loginfo> logs = new List<loginfo>();
+        // the grid row of each log by its path: scanning a folder again updates the rows
+        Dictionary<string, DataGridViewRow> rows =
+            new Dictionary<string, DataGridViewRow>(StringComparer.OrdinalIgnoreCase);
         int a = 0;
         async Task processbg(string file)
         {
@@ -299,7 +337,30 @@ namespace MissionPlanner.Log
 
             internal string imgfile { get; set; }
             private Bitmap image = null;
-            public Image img { get { lock (this) { if (image == null && !String.IsNullOrEmpty(imgfile)) image = GetBitmap(imgfile); return image; } } }
+            public Image img
+            {
+                get
+                {
+                    lock (this)
+                    {
+                        if (image == null && !String.IsNullOrEmpty(imgfile))
+                        {
+                            try
+                            {
+                                image = GetBitmap(imgfile);
+                            }
+                            catch (Exception ex)
+                            {
+                                // a truncated or locked picture: an empty cell, not an error on every repaint
+                                log.Error(imgfile, ex);
+                                imgfile = null;
+                            }
+                        }
+
+                        return image;
+                    }
+                }
+            }
             public string Duration { get; set; }
             public DateTime Date { get; set; }
             public uint Aircraft { get; set; }
@@ -323,37 +384,56 @@ namespace MissionPlanner.Log
         {
             using (var file = File.Open(imgFile, FileMode.Open, FileAccess.Read))
             {
-                return new Bitmap(file);
+                // a 150x150 copy, the size the grid shows: the map pictures of many logs stay small in memory
+                using (var full = new Bitmap(file))
+                    return new Bitmap(full, 150, 150);
             }
         }
 
-        private void objectListView1_FormatCell(object sender, FormatCellEventArgs e)
+        private void ShowLog(loginfo info)
         {
-            if (e.ColumnIndex != 0)
-                return;
-
-            loginfo info = (loginfo)e.Model;
-
-            if (info.img == null)
-                return;
-
-            ImageDecoration decoration = new ImageDecoration(new Bitmap(info.img, 150, 150), 255);
-            //decoration.ShrinkToWidth = true;
-            decoration.AdornmentCorner = ContentAlignment.TopCenter;
-            decoration.ReferenceCorner = ContentAlignment.TopCenter;
-            e.SubItem.Decoration = decoration;
-        }
-
-        /// <summary>
-        /// This renderer doesn't ever draw it's cells as selected.
-        /// </summary>
-        public class NonSelectableRenderer : BaseRenderer
-        {
-            public override void Render(Graphics g, Rectangle r)
+            if (rows.TryGetValue(info.fullname, out var shown))
             {
-                this.IsItemSelected = false;
-                base.Render(g, r);
+                shown.Tag = info;
+                FillRow(shown, info);
+                dataGridView1.InvalidateRow(shown.Index);
+                return;
             }
+
+            // a copy of RowTemplate has its 150 px height; Tag and values are set before the grid sees the row
+            var row = (DataGridViewRow)dataGridView1.RowTemplate.Clone();
+            row.CreateCells(dataGridView1);
+            row.Tag = info;
+            FillRow(row, info);
+            dataGridView1.Rows.Add(row);
+            rows[info.fullname] = row;
+        }
+
+        // the cells hold the values themselves, so a click on a column header sorts by them
+        private void FillRow(DataGridViewRow row, loginfo info)
+        {
+            row.Cells[colDate.Index].Value = info.Date;
+            row.Cells[colDirectory.Index].Value = info.Directory;
+            row.Cells[colFrame.Index].Value = info.Frame;
+            row.Cells[colAircraft.Index].Value = info.Aircraft;
+            row.Cells[colDuration.Index].Value = info.Duration;
+            row.Cells[colName.Index].Value = info.Name;
+            row.Cells[colSize.Index].Value = info.Size;
+            row.Cells[colHome.Index].Value = info.Home?.ToString();
+            row.Cells[colTimeInAir.Index].Value = info.TimeInAir;
+            row.Cells[colDistTraveled.Index].Value = info.DistTraveled;
+            row.Cells[colCamMSG.Index].Value = info.CamMSG;
+        }
+
+        private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            // the map picture is loaded when its row is shown, not for every log at once
+            if (e.ColumnIndex != colImage.Index || e.RowIndex < 0)
+                return;
+
+            var info = dataGridView1.Rows[e.RowIndex].Tag as loginfo;
+            e.Value = info?.img;
+            e.FormattingApplied = true;
         }
 
         private void BUT_changedir_Click(object sender, EventArgs e)
@@ -362,23 +442,17 @@ namespace MissionPlanner.Log
 
             if (fbd.ShowDialog() == System.Windows.Forms.DialogResult.OK)
             {
-                lock (files)
-                    files.Clear();
-                createFileList(fbd.SelectedPath);
-                System.Threading.ThreadPool.QueueUserWorkItem(queueRunner);
+                StartScan(fbd.SelectedPath);
             }
         }
 
         private void btnDeleteLog_Click(object sender, EventArgs e)
         {
-            if (CustomMessageBox.Show(string.Format("Do you really want to delete {0} logs?", objectListView1.SelectedIndices.Count), MessageBoxButtons: CustomMessageBox.MessageBoxButtons.YesNo) == CustomMessageBox.DialogResult.Yes)
+            if (CustomMessageBox.Show(string.Format("Do you really want to delete {0} logs?", dataGridView1.SelectedRows.Count), MessageBoxButtons: CustomMessageBox.MessageBoxButtons.YesNo) == CustomMessageBox.DialogResult.Yes)
             {
-                foreach (int i in objectListView1.SelectedIndices)
+                foreach (DataGridViewRow row in dataGridView1.SelectedRows)
                 {
-                    var item = (OLVListItem)objectListView1.Items[i];
-                    var log = (LogIndex.loginfo)item.RowObject;
-
-                    if (log.fullname == "--- DELETED ---")
+                    if (!(row.Tag is LogIndex.loginfo log) || log.fullname == "--- DELETED ---")
                         continue;
 
                     var files = Directory.GetFiles(Path.GetDirectoryName(log.fullname), Path.GetFileName(log.fullname) + ".*").ToList();
@@ -398,34 +472,36 @@ namespace MissionPlanner.Log
                         }
                     }
 
+                    rows.Remove(log.fullname);
                     log.fullname = "--- DELETED ---";
                     log.imgfile = null;
                     log.TimeInAir = 0;
                     log.DistTraveled = 0;
                     log.Duration = "";
+                    FillRow(row, log);
                 }
 
-                objectListView1.Refresh();
+                dataGridView1.Invalidate();
             }
         }
 
-        private void objectListView1_SelectedIndexChanged(object sender, EventArgs e)
+        private void dataGridView1_SelectionChanged(object sender, EventArgs e)
         {
-            btnDeleteLog.Enabled = objectListView1.SelectedIndices.Count > 0;
+            btnDeleteLog.Enabled = dataGridView1.SelectedRows.Count > 0;
 
             float timeInAir = 0;
             float distTraveled = 0;
-            foreach (int i in objectListView1.SelectedIndices)
+            foreach (DataGridViewRow row in dataGridView1.SelectedRows)
             {
-                var item = (OLVListItem)objectListView1.Items[i];
-                var log = (LogIndex.loginfo)item.RowObject;
+                if (!(row.Tag is LogIndex.loginfo log))
+                    continue;
 
                 timeInAir += log.TimeInAir;
                 distTraveled += log.DistTraveled;
 
             }
 
-            lbStats.Text = string.Format("Selected: {2}; TimeInAir: {0}; DistTraveled: {1}m", ToHours(timeInAir), (int)distTraveled, objectListView1.SelectedIndices.Count);
+            lbStats.Text = string.Format("Selected: {2}; TimeInAir: {0}; DistTraveled: {1}m", ToHours(timeInAir), (int)distTraveled, dataGridView1.SelectedRows.Count);
         }
 
         private static string ToHours(float seconds)
@@ -439,9 +515,7 @@ namespace MissionPlanner.Log
 
         private void but_defaultlogdir_Click(object sender, EventArgs e)
         {
-            createFileList(Settings.Instance.LogDir);
-
-            System.Threading.ThreadPool.QueueUserWorkItem(queueRunner);
+            StartScan(Settings.Instance.LogDir);
         }
     }
 }
