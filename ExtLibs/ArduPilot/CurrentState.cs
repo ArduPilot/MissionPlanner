@@ -82,6 +82,36 @@ namespace MissionPlanner
 
         private uint _mode = 99999;
 
+        // firmware the name for _mode was looked up with
+        private Firmwares _modeFirmware;
+
+        /// <summary>
+        /// Set the mode name from the reported custom mode number.
+        /// If there is no name for the number "Unknown (number)" is reported.
+        /// </summary>
+        private void UpdateMode(uint custom_mode)
+        {
+            // prevent running the lookup unless there is a change in mode number or firmware
+            if (_mode == custom_mode && _modeFirmware == firmware) {
+                return;
+            }
+            _mode = custom_mode;
+            _modeFirmware = firmware;
+
+            var modelist = Common.getModesList(firmware);
+            if (modelist != null) {
+                foreach (var pair in modelist) {
+                    if (pair.Key == custom_mode) {
+                        mode = pair.Value;
+                        return;
+                    }
+                }
+            }
+
+            mode = "Unknown (" + custom_mode + ")";
+            log.Warn("Mode not found fw:" + firmware + " cm:" + custom_mode);
+        }
+
         private PointLatLngAlt _base = new PointLatLngAlt();
         private float _remotesnrdb;
 
@@ -2448,27 +2478,8 @@ namespace MissionPlanner
 
                             landed = highlatency.landed_state == 1;
 
-                            if ((highlatency.base_mode & (byte)MAVLink.MAV_MODE_FLAG.CUSTOM_MODE_ENABLED) != 0)
-                            {
-                                var modelist = Common.getModesList(firmware);
-
-                                if (modelist != null)
-                                {
-                                    var found = false;
-
-                                    foreach (var pair in modelist)
-                                        if (pair.Key == highlatency.custom_mode)
-                                        {
-                                            mode = pair.Value;
-                                            _mode = highlatency.custom_mode;
-                                            found = true;
-                                            break;
-                                        }
-
-                                    if (!found)
-                                        log.Warn("Mode not found bm:" + highlatency.base_mode + " cm:" +
-                                                 highlatency.custom_mode);
-                                }
+                            if ((highlatency.base_mode & (byte)MAVLink.MAV_MODE_FLAG.CUSTOM_MODE_ENABLED) != 0) {
+                                UpdateMode(highlatency.custom_mode);
                             }
 
                             roll = highlatency.roll / 100f;
@@ -2499,27 +2510,7 @@ namespace MissionPlanner
                         {
                             var highlatency = mavLinkMessage.ToStructure<MAVLink.mavlink_high_latency2_t>();
 
-                            {
-                                var modelist = Common.getModesList(firmware);
-
-                                if (modelist != null)
-                                {
-                                    var found = false;
-
-                                    foreach (var pair in modelist)
-                                        if (pair.Key == highlatency.custom_mode)
-                                        {
-                                            mode = pair.Value;
-                                            _mode = highlatency.custom_mode;
-                                            found = true;
-                                            break;
-                                        }
-
-                                    if (!found)
-                                        log.Warn("Mode not found cm:" +
-                                                 highlatency.custom_mode);
-                                }
-                            }
+                            UpdateMode(highlatency.custom_mode);
 
                             lat = highlatency.latitude / 1e7;
                             lng = highlatency.longitude / 1e7;
@@ -2958,30 +2949,7 @@ namespace MissionPlanner
                                 var oldmode = mode;
 
                                 if ((hb.base_mode & (byte)MAVLink.MAV_MODE_FLAG.CUSTOM_MODE_ENABLED) != 0)
-                                    // prevent running thsi unless we have to
-                                    if (_mode != hb.custom_mode)
-                                    {
-                                        var modelist = Common.getModesList(firmware);
-
-                                        if (modelist != null)
-                                        {
-                                            var found = false;
-
-                                            foreach (var pair in modelist)
-                                                if (pair.Key == hb.custom_mode)
-                                                {
-                                                    mode = pair.Value;
-                                                    _mode = hb.custom_mode;
-                                                    found = true;
-                                                    break;
-                                                }
-
-                                            if (!found)
-                                                log.Warn("Mode not found bm:" + hb.base_mode + " cm:" + hb.custom_mode);
-                                        }
-
-                                        _mode = hb.custom_mode;
-                                    }
+                                    UpdateMode(hb.custom_mode);
 
                                 try
                                 {
