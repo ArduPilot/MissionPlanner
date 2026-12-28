@@ -28,6 +28,15 @@ namespace MissionPlanner
             public float hdop { get; set; }
             public int sats { get; set; }
             public int fix_type { get; set; }
+
+            private const int FixTimeoutMs = 5000;
+            private readonly Stopwatch _age = Stopwatch.StartNew();
+
+            internal int LatitudeE7 => (int)(Lat * 1.0e7);
+            internal int LongitudeE7 => (int)(Lng * 1.0e7);
+
+            internal bool HasFreshFix => fix_type > 0 && _age.ElapsedMilliseconds < FixTimeoutMs &&
+                Math.Abs(Lat) <= 90 && Math.Abs(Lng) <= 180 && (LatitudeE7 != 0 || LongitudeE7 != 0);
         }
 
         static TcpListener listener;
@@ -35,9 +44,8 @@ namespace MissionPlanner
         //static internal PointLatLngAlt lastgotolocation = new PointLatLngAlt(0, 0, 0, "Goto last");
         //static internal PointLatLngAlt gotolocation = new PointLatLngAlt(0, 0, 0, "Goto");
 
-        private PointNMEA _thisData { get; set; } = new PointNMEA();
+        private volatile PointNMEA _thisData = new PointNMEA();
 
-        public Stopwatch last_gps_msg = new Stopwatch();
         private bool portsAreLoaded = false;
         static NMEA_GPS_Connection Instance;
 
@@ -123,7 +131,7 @@ namespace MissionPlanner
         {
             // TODO quick autoconnect after 2 minutes
 
-            if (portsAreLoaded == false || CMB_serialport.SelectedIndex > 0) return;
+            if (!portsAreLoaded || CMB_serialport.SelectedIndex >= 0) return;
             init_com_port_list();
             
             
@@ -166,7 +174,12 @@ namespace MissionPlanner
 
         private void CB_auto_connect_CheckedChanged(object sender, EventArgs e)
         {
-            if (CB_auto_connect.Checked == true && CMB_serialport.SelectedIndex > 0) doGPSConnect();
+            // doGPSConnect toggles the connection when the port is already open.
+            if (CB_auto_connect.Checked && CMB_serialport.SelectedIndex >= 0 &&
+                comPort?.IsOpen != true && listener == null)
+            {
+                doGPSConnect();
+            }
 
             Settings.Instance["moving_gps_auto"] = CB_auto_connect.Checked.ToString();
 
@@ -188,6 +201,7 @@ namespace MissionPlanner
             }
             else
             {
+                _thisData = new PointNMEA();
                 LBL_gpsStatus.Text = "Connecting to " + CMB_serialport.Text;
                 try
                 {
@@ -265,7 +279,6 @@ namespace MissionPlanner
                 Settings.Instance["moving_gps_baud"] = CMB_baudrate.Text;
                 Settings.Instance["moving_gps_auto"] = CB_auto_connect.Checked.ToString();
 
-                last_gps_msg.Start();
                 BUT_connect.Text = Strings.Stop;
             }
         }
@@ -315,42 +328,41 @@ namespace MissionPlanner
 
                             if (items[6] == "0")
                             {
+                                _thisData = new PointNMEA();
                                 LBL_gpsStatus.Text = "Connected, No Fix";
                                 continue;
                             }
 
-                            _thisData.Lat = double.Parse(items[2], CultureInfo.InvariantCulture) / 100.0;
-
-                            _thisData.Lat = (int)_thisData.Lat + ((_thisData.Lat - (int)_thisData.Lat) / 0.60);
+                            // Publish only complete fixes to the sender and UI.
+                            var point = new PointNMEA();
+                            point.Lat = double.Parse(items[2], CultureInfo.InvariantCulture) / 100.0;
+                            point.Lat = (int)point.Lat + ((point.Lat - (int)point.Lat) / 0.60);
 
                             if (items[3] == "S")
-                                _thisData.Lat *= -1;
+                                point.Lat *= -1;
 
-                            _thisData.Lng = double.Parse(items[4], CultureInfo.InvariantCulture) / 100.0;
-
-                            _thisData.Lng = (int)_thisData.Lng + ((_thisData.Lng - (int)_thisData.Lng) / 0.60);
+                            point.Lng = double.Parse(items[4], CultureInfo.InvariantCulture) / 100.0;
+                            point.Lng = (int)point.Lng + ((point.Lng - (int)point.Lng) / 0.60);
 
                             if (items[5] == "W")
-                                _thisData.Lng *= -1;
+                                point.Lng *= -1;
 
-                            _thisData.Alt = double.Parse(items[9], CultureInfo.InvariantCulture);
+                            point.Alt = double.Parse(items[9], CultureInfo.InvariantCulture);
 
                             if (!String.IsNullOrEmpty(items[11]))
                             {
-                                _thisData.Alt_WGS84 = _thisData.Alt + double.Parse(items[11], CultureInfo.InvariantCulture);
+                                point.Alt_WGS84 = point.Alt + double.Parse(items[11], CultureInfo.InvariantCulture);
                             }
                             else
                             {
-                                _thisData.Alt_WGS84 = -1.0;
+                                point.Alt_WGS84 = -1.0;
                             }
 
+                            point.fix_type = int.Parse(items[6], CultureInfo.InvariantCulture);
+                            point.sats = int.Parse(items[7], CultureInfo.InvariantCulture);
+                            point.hdop = float.Parse(items[8], CultureInfo.InvariantCulture);
 
-                            _thisData.fix_type = (int.Parse(items[6]));
-
-                            _thisData.sats = (int.Parse(items[7]));
-                            _thisData.hdop = (float.Parse(items[8], CultureInfo.InvariantCulture));
-
-                            last_gps_msg.Restart();
+                            _thisData = point;
                             udpate_gps_text();
                             updateNMEAViewer(true, line);
                         } else
