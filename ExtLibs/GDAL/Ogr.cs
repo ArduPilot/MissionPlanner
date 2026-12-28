@@ -24,6 +24,7 @@ namespace GDAL
             if (!File.Exists(inputFile))
                 return null;
 
+            VcRuntime.PreferSystem();
             GdalConfiguration.ConfigureOgr();
             GdalConfiguration.ConfigureGdal();
 
