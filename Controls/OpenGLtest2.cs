@@ -120,9 +120,16 @@ namespace MissionPlanner.Controls
             mouseDownPos = getMousePos(x, y);
             if (mouseDownPos == null)
                 return;
-            MainV2.comPort.setGuidedModeWP(
-                new Locationwp().Set(mouseDownPos.Lat, mouseDownPos.Lng, MainV2.comPort.MAV.GuidedMode.z,
-                    (ushort) MAVLink.MAV_CMD.WAYPOINT), false);
+            try
+            {
+                MainV2.comPort.setGuidedModeWP(
+                    new Locationwp().Set(mouseDownPos.Lat, mouseDownPos.Lng, MainV2.comPort.MAV.GuidedMode.z,
+                        (ushort) MAVLink.MAV_CMD.WAYPOINT), false);
+            }
+            catch
+            {
+                // the vehicle refused the target
+            }
         }
 
         private void OnMouseMove(object sender, MouseEventArgs e)
