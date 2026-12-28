@@ -125,6 +125,12 @@ namespace MissionPlanner.Utilities
         public override int Read(byte[] buffer, int offset, int count)
         {
             _lastread = DateTime.Now;
+            // a read can ask for more than is left (ZipArchive on .NET does): getAllData would then look for
+            // chunks past the end, which never come
+            if (Position >= Length)
+                return 0;
+            count = (int)Math.Min(count, Length - Position);
+
             var start = Position;
             var end = start + count;
 
