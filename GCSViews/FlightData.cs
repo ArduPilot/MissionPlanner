@@ -4561,7 +4561,9 @@ namespace MissionPlanner.GCSViews
                     StringBuilder message = new StringBuilder();
                     MainV2.comPort.MAV.cs.messages.ForEach(x =>
                     {
-                        message.Insert(0, x.Item1 + " : " + x.Item2 + "\r\n");
+                        // cs.messages holds the raw firmware text, the tab shows the
+                        // translated display form
+                        message.Insert(0, x.Item1 + " : " + StatusTextTranslator.Translate(x.Item2) + "\r\n");
                     });
                     txt_messagebox.Text = message.ToString();
 

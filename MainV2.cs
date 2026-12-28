@@ -759,6 +759,10 @@ namespace MissionPlanner
                     speechEngine = new Speech();
                 MAVLinkInterface.Speech = speechEngine;
                 CurrentState.Speech = speechEngine;
+                // only speak a translated statustext when an installed TTS voice can
+                // speak chinese, an english only voice would stay silent or spell noise
+                var desktopspeech = speechEngine as Speech;
+                MAVLinkInterface.SpeakTranslations = desktopspeech != null && desktopspeech.HasChineseVoice;
             }
             catch
             {

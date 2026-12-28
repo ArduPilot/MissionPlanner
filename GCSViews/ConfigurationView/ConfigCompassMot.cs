@@ -165,7 +165,8 @@ namespace MissionPlanner.GCSViews.ConfigurationView
         {
             var message = new StringBuilder();
 
-            MainV2.comPort.MAV.cs.messages.ForEach(x => { message.AppendLine(x.message); });
+            // cs.messages holds the raw firmware text, the status box shows the display form
+            MainV2.comPort.MAV.cs.messages.ForEach(x => { message.AppendLine(MissionPlanner.Utilities.StatusTextTranslator.Translate(x.message)); });
 
             txt_status.Text = message.ToString();
             txt_status.SelectionStart = txt_status.Text.Length;

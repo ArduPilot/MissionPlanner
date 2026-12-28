@@ -1272,7 +1272,10 @@ namespace MissionPlanner
         /// </summary>
         public string messageHigh
         {
-            get { if (DateTime.Now > _messageHighTime.AddSeconds(10)) return ""; return _messagehigh.TrimUnPrintable(); }
+            // strip control chars only - a zh-Hans translation (or an already localized
+            // Strings.* text) has to reach the HUD/speech, TrimUnPrintable would cut it
+            // down to its ascii remainder
+            get { if (DateTime.Now > _messageHighTime.AddSeconds(10)) return ""; return _messagehigh.TrimControlChars(); }
             set
             {
                 if (value == null || value == "")
@@ -3035,8 +3038,9 @@ namespace MissionPlanner
 
                             if (!sensors_health.prearm && sensors_enabled.prearm && sensors_present.prearm)
                             {
-                                messageHigh = messages.LastOrDefault(a => a.message.ToLower().Contains("prearm")).message
-                                    ?.ToString();
+                                // display form, cs.messages holds the raw firmware text
+                                messageHigh = StatusTextTranslator.Translate(messages.LastOrDefault(a => a.message.ToLower().Contains("prearm")).message
+                                    ?.ToString());
                             }
                             else if (!sensors_health.gps && sensors_enabled.gps && sensors_present.gps)
                             {

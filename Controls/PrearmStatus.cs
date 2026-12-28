@@ -69,7 +69,8 @@ namespace MissionPlanner.Controls
                 searchTime = lastRequestTime;
 
             // Fill text box with all unique messages since searchTime that start with "PreArm:"
-            var prearmMessages = MainV2.comPort.MAV.cs.messages.Where(m => m.time > searchTime && m.message.ToLower().StartsWith("prearm:")).Select(m => m.message).Distinct();
+            // filter on the raw text in cs.messages, display the translated form
+            var prearmMessages = MainV2.comPort.MAV.cs.messages.Where(m => m.time > searchTime && m.message.ToLower().StartsWith("prearm:")).Select(m => MissionPlanner.Utilities.StatusTextTranslator.Translate(m.message)).Distinct();
             // If there are no messages, inform the user
             if (!prearmMessages.Any())
                 prearmMessages = new[] { "Prearm checks failing", "Waiting for error messages..." };
