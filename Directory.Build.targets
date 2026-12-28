@@ -1,0 +1,11 @@
+<Project>
+  <!-- Opt-in .NET 10 desktop build, see Directory.Build.props. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <!-- WFO1000: public control properties without designer serialization attributes (266 in the
+         existing controls). It only concerns what the WinForms designer writes to *.Designer.cs,
+         not the build output, and the default it asks to state explicitly is what they use now.
+         Here and not in Directory.Build.props: this file comes after the project, and some
+         projects set NoWarn without $(NoWarn). -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFrameworks>net472;netstandard2.0</TargetFrameworks>
+    <!-- -p:TargetNet10=true adds the .NET 10 desktop target (opt-in, see Directory.Build.props) -->
+    <TargetFrameworks Condition="'$(TargetNet10)' == 'true'">$(TargetFrameworks);net10.0-windows</TargetFrameworks>
     <OutputTypeEx>library</OutputTypeEx>
     <AssemblyName>MissionPlanner.Maps</AssemblyName>
     <RootNamespace>MissionPlanner.Maps</RootNamespace>
@@ -28,7 +30,7 @@
       <Aliases>Interface</Aliases>
     </ProjectReference>
     <ProjectReference Include="..\MissionPlanner.Drawing\MissionPlanner.Drawing.csproj" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
-    <ProjectReference Include="..\MissionPlanner.Drawing\MissionPlanner.Drawing.csproj" Condition="'$(TargetFramework)' == 'net472'">
+    <ProjectReference Include="..\MissionPlanner.Drawing\MissionPlanner.Drawing.csproj" Condition="'$(TargetFramework)' != 'netstandard2.0'">
       <Aliases>ignore</Aliases>
     </ProjectReference>
 
