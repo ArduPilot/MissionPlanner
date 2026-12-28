@@ -41,7 +41,7 @@ namespace MissionPlanner
                         itemp.Heading = MAV.cs.yaw;
                         itemp.Cog = MAV.cs.groundcourse;
                         itemp.Target = MAV.cs.target_bearing;
-                        itemp.Nav_bearing = MAV.cs.nav_bearing;
+                        itemp.Nav_bearing = MAV.cs.targetcourseorheading;
                         itemp.Radius = (float)CurrentState.fromDistDisplayUnit(MAV.cs.radius);
                         itemp.IsActive = MAV == MainV2.comPort?.MAV;
                         return null;
@@ -52,7 +52,7 @@ namespace MissionPlanner
                         itemq.Position = portlocation;
                         itemq.Heading = MAV.cs.yaw;
                         itemq.Cog = MAV.cs.groundcourse;
-                        itemq.Target = MAV.cs.nav_bearing;
+                        itemq.Target = MAV.cs.targetheading;
                         itemq.Sysid = MAV.sysid;
                         itemq.IsActive = MAV == MainV2.comPort?.MAV;
                         return null;
@@ -64,7 +64,7 @@ namespace MissionPlanner
                         itemr.Heading = MAV.cs.yaw;
                         itemr.Cog = MAV.cs.groundcourse;
                         itemr.Target = MAV.cs.target_bearing;
-                        itemr.Nav_bearing = MAV.cs.nav_bearing;
+                        itemr.Nav_bearing = MAV.cs.targetcourseorheading;
                         itemr.IsActive = MAV == MainV2.comPort?.MAV;
                         return null;
                     }
@@ -82,7 +82,7 @@ namespace MissionPlanner
                     portlocation,
                     MAV.cs.yaw,
                     MAV.cs.groundcourse,
-                    MAV.cs.nav_bearing,
+                    MAV.cs.targetcourseorheading,
                     MAV.cs.target_bearing,
                     (float)CurrentState.fromDistDisplayUnit(MAV.cs.radius))
                 {
@@ -100,7 +100,7 @@ namespace MissionPlanner
                     portlocation,
                     MAV.cs.yaw,
                     MAV.cs.groundcourse,
-                    MAV.cs.nav_bearing,
+                    MAV.cs.targetcourseorheading,
                     MAV.cs.target_bearing)
                 {
                     IsActive = MAV == MainV2.comPort?.MAV,
@@ -117,7 +117,7 @@ namespace MissionPlanner
                     portlocation,
                     MAV.cs.yaw,
                     MAV.cs.groundcourse,
-                    MAV.cs.nav_bearing,
+                    MAV.cs.targetcourseorheading,
                     MAV.cs.target_bearing)
                 {
                     IsActive = MAV == MainV2.comPort?.MAV,
@@ -134,7 +134,7 @@ namespace MissionPlanner
                     portlocation,
                     MAV.cs.yaw,
                     MAV.cs.groundcourse,
-                    MAV.cs.nav_bearing,
+                    MAV.cs.targetcourseorheading,
                     MAV.cs.target_bearing)
                 {
                     IsActive = MAV == MainV2.comPort?.MAV,
@@ -151,7 +151,7 @@ namespace MissionPlanner
                     portlocation,
                     MAV.cs.yaw,
                     MAV.cs.groundcourse,
-                    MAV.cs.nav_bearing)
+                    MAV.cs.targetheading)
                 {
                     IsActive = MAV == MainV2.comPort?.MAV,
                     ToolTipText = ArduPilot.Common.speechConversion(MAV, "" + Settings.Instance["mapicondesc"]),
@@ -174,7 +174,7 @@ namespace MissionPlanner
                     portlocation,
                     MAV.cs.yaw,
                     MAV.cs.groundcourse,
-                    MAV.cs.nav_bearing,
+                    MAV.cs.targetheading,
                     MAV.sysid)
                 {
                     IsActive = MAV == MainV2.comPort?.MAV,
@@ -191,7 +191,7 @@ namespace MissionPlanner
                         portlocation,
                         MAV.cs.yaw,
                         MAV.cs.groundcourse,
-                        MAV.cs.nav_bearing,
+                        MAV.cs.targetheading,
                         MAV.sysid)
                     {
                         IsActive = MAV == MainV2.comPort?.MAV,
@@ -205,7 +205,7 @@ namespace MissionPlanner
                     portlocation,
                     MAV.cs.yaw,
                     MAV.cs.groundcourse,
-                    MAV.cs.nav_bearing,
+                    MAV.cs.targetheading,
                     MAV.sysid)
                 {
                     IsActive = MAV == MainV2.comPort?.MAV,

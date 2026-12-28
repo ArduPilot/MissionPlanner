@@ -1732,6 +1732,20 @@ local enumEntryName = {
         [1] = "HEADING_TYPE_HEADING",
         [2] = "HEADING_TYPE_DEFAULT",
     },
+    ["NAV_CONTROLLER_SETPOINT_FLAGS"] = {
+        [1] = "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID",
+        [2] = "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID",
+        [4] = "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID",
+        [8] = "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID",
+        [16] = "NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN",
+        [32] = "NAV_CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED",
+    },
+    ["NAV_CONTROLLER_SPEED_TYPE"] = {
+        [0] = "NAV_CONTROLLER_SPEED_TYPE_EQUIVALENT_AIRSPEED",
+        [1] = "NAV_CONTROLLER_SPEED_TYPE_TRUE_AIRSPEED",
+        [2] = "NAV_CONTROLLER_SPEED_TYPE_GROUNDSPEED",
+        [3] = "NAV_CONTROLLER_SPEED_TYPE_SPEED_THROUGH_WATER",
+    },
     ["ESTIMATOR_STATUS_FLAGS"] = {
         [1] = "ESTIMATOR_ATTITUDE",
         [2] = "ESTIMATOR_VELOCITY_HORIZ",
@@ -6519,6 +6533,19 @@ f.NAV_CONTROLLER_OUTPUT_wp_dist = ProtoField.new("wp_dist (uint16_t)", "mavlink_
 f.NAV_CONTROLLER_OUTPUT_alt_error = ProtoField.new("alt_error (float)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_alt_error", ftypes.FLOAT, nil)
 f.NAV_CONTROLLER_OUTPUT_aspd_error = ProtoField.new("aspd_error (float)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_aspd_error", ftypes.FLOAT, nil)
 f.NAV_CONTROLLER_OUTPUT_xtrack_error = ProtoField.new("xtrack_error (float)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_xtrack_error", ftypes.FLOAT, nil)
+f.NAV_CONTROLLER_OUTPUT_setpoint_flags = ProtoField.new("setpoint_flags (NAV_CONTROLLER_SETPOINT_FLAGS)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_setpoint_flags", ftypes.UINT8, nil)
+f.NAV_CONTROLLER_OUTPUT_setpoint_flags_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID = ProtoField.bool("mavlink_proto.NAV_CONTROLLER_OUTPUT_setpoint_flags.NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID", "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID", 6, nil, 1)
+f.NAV_CONTROLLER_OUTPUT_setpoint_flags_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID = ProtoField.bool("mavlink_proto.NAV_CONTROLLER_OUTPUT_setpoint_flags.NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID", "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID", 6, nil, 2)
+f.NAV_CONTROLLER_OUTPUT_setpoint_flags_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID = ProtoField.bool("mavlink_proto.NAV_CONTROLLER_OUTPUT_setpoint_flags.NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID", "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID", 6, nil, 4)
+f.NAV_CONTROLLER_OUTPUT_setpoint_flags_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID = ProtoField.bool("mavlink_proto.NAV_CONTROLLER_OUTPUT_setpoint_flags.NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID", "NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID", 6, nil, 8)
+f.NAV_CONTROLLER_OUTPUT_setpoint_flags_flagNAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN = ProtoField.bool("mavlink_proto.NAV_CONTROLLER_OUTPUT_setpoint_flags.NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN", "NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN", 6, nil, 16)
+f.NAV_CONTROLLER_OUTPUT_setpoint_flags_flagNAV_CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED = ProtoField.bool("mavlink_proto.NAV_CONTROLLER_OUTPUT_setpoint_flags.NAV_CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED", "NAV_CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED", 6, nil, 32)
+f.NAV_CONTROLLER_OUTPUT_speed_type = ProtoField.new("speed_type (NAV_CONTROLLER_SPEED_TYPE)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_speed_type", ftypes.UINT8, enumEntryName.NAV_CONTROLLER_SPEED_TYPE)
+f.NAV_CONTROLLER_OUTPUT_nav_heading = ProtoField.new("nav_heading (uint16_t)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_nav_heading", ftypes.UINT16, nil)
+f.NAV_CONTROLLER_OUTPUT_nav_alt = ProtoField.new("nav_alt (float)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_nav_alt", ftypes.FLOAT, nil)
+f.NAV_CONTROLLER_OUTPUT_nav_speed = ProtoField.new("nav_speed (float)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_nav_speed", ftypes.FLOAT, nil)
+f.NAV_CONTROLLER_OUTPUT_nav_course = ProtoField.new("nav_course (uint16_t)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_nav_course", ftypes.UINT16, nil)
+f.NAV_CONTROLLER_OUTPUT_speed_error = ProtoField.new("speed_error (float)", "mavlink_proto.NAV_CONTROLLER_OUTPUT_speed_error", ftypes.FLOAT, nil)
 
 f.GLOBAL_POSITION_INT_COV_time_usec = ProtoField.new("time_usec (uint64_t)", "mavlink_proto.GLOBAL_POSITION_INT_COV_time_usec", ftypes.UINT64, nil)
 f.GLOBAL_POSITION_INT_COV_estimator_type = ProtoField.new("estimator_type (MAV_ESTIMATOR_TYPE)", "mavlink_proto.GLOBAL_POSITION_INT_COV_estimator_type", ftypes.UINT8, enumEntryName.MAV_ESTIMATOR_TYPE)
@@ -13519,6 +13546,15 @@ end
 function dissect_flags_MAV_DO_REPOSITION_FLAGS(tree, name, tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_DO_REPOSITION_FLAGS_CHANGE_MODE"], tvbrange, value)
     tree:add_le(f[name .. "_flagMAV_DO_REPOSITION_FLAGS_RELATIVE_YAW"], tvbrange, value)
+end
+-- dissect flag field
+function dissect_flags_NAV_CONTROLLER_SETPOINT_FLAGS(tree, name, tvbrange, value)
+    tree:add_le(f[name .. "_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID"], tvbrange, value)
+    tree:add_le(f[name .. "_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID"], tvbrange, value)
+    tree:add_le(f[name .. "_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID"], tvbrange, value)
+    tree:add_le(f[name .. "_flagNAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID"], tvbrange, value)
+    tree:add_le(f[name .. "_flagNAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN"], tvbrange, value)
+    tree:add_le(f[name .. "_flagNAV_CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED"], tvbrange, value)
 end
 -- dissect flag field
 function dissect_flags_ESTIMATOR_STATUS_FLAGS(tree, name, tvbrange, value)
@@ -22278,9 +22314,9 @@ end
 -- dissect payload of message type NAV_CONTROLLER_OUTPUT
 function payload_fns.payload_62(buffer, tree, msgid, offset, limit, pinfo)
     local padded, field_offset, value, subtree, tvbrange
-    if (offset + 26 > limit) then
+    if (offset + 44 > limit) then
         padded = buffer(0, limit):bytes()
-        padded:set_size(offset + 26)
+        padded:set_size(offset + 44)
         padded = padded:tvb("Untruncated payload")
     else
         padded = buffer
@@ -22309,6 +22345,28 @@ function payload_fns.payload_62(buffer, tree, msgid, offset, limit, pinfo)
     tvbrange = padded(offset + 16, 4)
     value = tvbrange:le_float()
     subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_xtrack_error, tvbrange, value)
+    tvbrange = padded(offset + 26, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_setpoint_flags, tvbrange, value)
+    dissect_flags_NAV_CONTROLLER_SETPOINT_FLAGS(subtree, "NAV_CONTROLLER_OUTPUT_setpoint_flags", tvbrange, value)
+    tvbrange = padded(offset + 27, 1)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_speed_type, tvbrange, value)
+    tvbrange = padded(offset + 28, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_nav_heading, tvbrange, value)
+    tvbrange = padded(offset + 30, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_nav_alt, tvbrange, value)
+    tvbrange = padded(offset + 34, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_nav_speed, tvbrange, value)
+    tvbrange = padded(offset + 38, 2)
+    value = tvbrange:le_uint()
+    subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_nav_course, tvbrange, value)
+    tvbrange = padded(offset + 40, 4)
+    value = tvbrange:le_float()
+    subtree = tree:add_le(f.NAV_CONTROLLER_OUTPUT_speed_error, tvbrange, value)
 end
 -- dissect payload of message type GLOBAL_POSITION_INT_COV
 function payload_fns.payload_63(buffer, tree, msgid, offset, limit, pinfo)

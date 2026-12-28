@@ -15,7 +15,7 @@ namespace MissionPlanner.Controls
         bool drawnheading = false;
 
         int _heading = 0;
-        int _navbearing = 0;
+        float _navbearing = 0;
 
         [System.ComponentModel.Browsable(true)]
         public int Heading
@@ -24,11 +24,14 @@ namespace MissionPlanner.Controls
             set { if (_heading == value) return; _heading = value; this.Invalidate(); }
         }
 
+        /// <summary>
+        /// Heading bug, NaN for none
+        /// </summary>
         [System.ComponentModel.Browsable(true)]
-        public int NavHeading
+        public float NavHeading
         {
             get { return _navbearing; }
-            set { if (_navbearing == value) return; _navbearing = value; }
+            set { if (_navbearing.Equals(value)) return; _navbearing = value; this.Invalidate(); }
         }
 
         /// <summary>
@@ -163,6 +166,9 @@ namespace MissionPlanner.Controls
             e.Graphics.DrawLine(or, -10, 25, 10, 25);
 
             e.Graphics.DrawLine(new Pen(Color.White,2),0,-_radiusoutside,0,-_radiusinside);
+
+            if (float.IsNaN(NavHeading))
+                return;
 
             e.Graphics.RotateTransform(NavHeading - Heading);
 

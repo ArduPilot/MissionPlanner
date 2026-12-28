@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 public partial class MAVLink
 {
-    public const string MAVLINK_BUILD_DATE = "Thu Dec 03 2026";
+    public const string MAVLINK_BUILD_DATE = "Thu Dec 24 2026";
     public const string MAVLINK_WIRE_PROTOCOL_VERSION = "2.0";
     public const int MAVLINK_MAX_PAYLOAD_LEN = 255;
 
@@ -83,7 +83,7 @@ public partial class MAVLink
         new message_info(54, "SAFETY_SET_ALLOWED_AREA", 15, 27, 27, typeof( mavlink_safety_set_allowed_area_t )),
         new message_info(55, "SAFETY_ALLOWED_AREA", 3, 25, 25, typeof( mavlink_safety_allowed_area_t )),
         new message_info(61, "ATTITUDE_QUATERNION_COV", 167, 72, 72, typeof( mavlink_attitude_quaternion_cov_t )),
-        new message_info(62, "NAV_CONTROLLER_OUTPUT", 183, 26, 26, typeof( mavlink_nav_controller_output_t )),
+        new message_info(62, "NAV_CONTROLLER_OUTPUT", 183, 26, 44, typeof( mavlink_nav_controller_output_t )),
         new message_info(63, "GLOBAL_POSITION_INT_COV", 119, 181, 181, typeof( mavlink_global_position_int_cov_t )),
         new message_info(64, "LOCAL_POSITION_NED_COV", 191, 225, 225, typeof( mavlink_local_position_ned_cov_t )),
         new message_info(65, "RC_CHANNELS", 118, 42, 42, typeof( mavlink_rc_channels_t )),
@@ -4926,6 +4926,49 @@ public partial class MAVLink
         ///<summary> Default heading. | </summary>
         [Description("Default heading.")]
         DEFAULT=2, 
+        
+    };
+    
+    ///<summary> Flags in NAV_CONTROLLER_OUTPUT indicating which setpoints are valid and currently tracked by the navigation controller. </summary>
+    [Flags]
+	public enum NAV_CONTROLLER_SETPOINT_FLAGS: byte
+    {
+        ///<summary> The course setpoint in nav_course is valid and controlled. | </summary>
+        [Description("The course setpoint in nav_course is valid and controlled.")]
+        CONTROLLER_SETPOINT_FLAGS_COURSE_VALID=1, 
+        ///<summary> The heading setpoint in nav_heading is valid and controlled. | </summary>
+        [Description("The heading setpoint in nav_heading is valid and controlled.")]
+        CONTROLLER_SETPOINT_FLAGS_HEADING_VALID=2, 
+        ///<summary> The altitude setpoint in nav_alt is valid and controlled. | </summary>
+        [Description("The altitude setpoint in nav_alt is valid and controlled.")]
+        CONTROLLER_SETPOINT_FLAGS_ALT_VALID=4, 
+        ///<summary> The speed setpoint in nav_speed is valid and controlled. | </summary>
+        [Description("The speed setpoint in nav_speed is valid and controlled.")]
+        CONTROLLER_SETPOINT_FLAGS_SPEED_VALID=8, 
+        ///<summary> nav_alt is altitude above terrain, not MSL. Only meaningful if NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID is also set. | </summary>
+        [Description("nav_alt is altitude above terrain, not MSL. Only meaningful if NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID is also set.")]
+        CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN=16, 
+        ///<summary> Flags 1 to 4 of setpoint_flags are populated by the sender for valid/controlled fields. Must always be set by senders that support setpoint_flags, even if no setpoint is being tracked. If no flags are set, the sender may not support setpoint_flags, or the extension fields may have been removed (e.g. by a MAVLink 1 link). | </summary>
+        [Description("Flags 1 to 4 of setpoint_flags are populated by the sender for valid/controlled fields. Must always be set by senders that support setpoint_flags, even if no setpoint is being tracked. If no flags are set, the sender may not support setpoint_flags, or the extension fields may have been removed (e.g. by a MAVLink 1 link).")]
+        CONTROLLER_SETPOINT_FLAGS_1_THROUGH_4_SUPPORTED=32, 
+        
+    };
+    
+    ///<summary> Type of the speed setpoint in NAV_CONTROLLER_OUTPUT. </summary>
+    public enum NAV_CONTROLLER_SPEED_TYPE: byte
+    {
+        ///<summary> Equivalent airspeed (EAS). | </summary>
+        [Description("Equivalent airspeed (EAS).")]
+        CONTROLLER_SPEED_TYPE_EQUIVALENT_AIRSPEED=0, 
+        ///<summary> True airspeed (TAS). | </summary>
+        [Description("True airspeed (TAS).")]
+        CONTROLLER_SPEED_TYPE_TRUE_AIRSPEED=1, 
+        ///<summary> Horizontal speed over ground. | </summary>
+        [Description("Horizontal speed over ground.")]
+        CONTROLLER_SPEED_TYPE_GROUNDSPEED=2, 
+        ///<summary> Horizontal speed through water. | </summary>
+        [Description("Horizontal speed through water.")]
+        CONTROLLER_SPEED_TYPE_SPEED_THROUGH_WATER=3, 
         
     };
     
@@ -19417,13 +19460,13 @@ public partial class MAVLink
     };
 
     
-    /// extensions_start 0
-    [StructLayout(LayoutKind.Sequential,Pack=1,Size=26)]
+    /// extensions_start 8
+    [StructLayout(LayoutKind.Sequential,Pack=1,Size=44)]
     ///<summary> The state of the navigation and position controller. </summary>
     public struct mavlink_nav_controller_output_t
     {
         /// packet ordered constructor
-        public mavlink_nav_controller_output_t(float nav_roll,float nav_pitch,float alt_error,float aspd_error,float xtrack_error,short nav_bearing,short target_bearing,ushort wp_dist) 
+        public mavlink_nav_controller_output_t(float nav_roll,float nav_pitch,float alt_error,float aspd_error,float xtrack_error,short nav_bearing,short target_bearing,ushort wp_dist,/*NAV_CONTROLLER_SETPOINT_FLAGS*/byte setpoint_flags,/*NAV_CONTROLLER_SPEED_TYPE*/byte speed_type,ushort nav_heading,float nav_alt,float nav_speed,ushort nav_course,float speed_error) 
         {
             this.nav_roll = nav_roll;
             this.nav_pitch = nav_pitch;
@@ -19433,11 +19476,18 @@ public partial class MAVLink
             this.nav_bearing = nav_bearing;
             this.target_bearing = target_bearing;
             this.wp_dist = wp_dist;
+            this.setpoint_flags = setpoint_flags;
+            this.speed_type = speed_type;
+            this.nav_heading = nav_heading;
+            this.nav_alt = nav_alt;
+            this.nav_speed = nav_speed;
+            this.nav_course = nav_course;
+            this.speed_error = speed_error;
             
         }
         
         /// packet xml order
-        public static mavlink_nav_controller_output_t PopulateXMLOrder(float nav_roll,float nav_pitch,short nav_bearing,short target_bearing,ushort wp_dist,float alt_error,float aspd_error,float xtrack_error) 
+        public static mavlink_nav_controller_output_t PopulateXMLOrder(float nav_roll,float nav_pitch,short nav_bearing,short target_bearing,ushort wp_dist,float alt_error,float aspd_error,float xtrack_error,/*NAV_CONTROLLER_SETPOINT_FLAGS*/byte setpoint_flags,/*NAV_CONTROLLER_SPEED_TYPE*/byte speed_type,ushort nav_heading,float nav_alt,float nav_speed,ushort nav_course,float speed_error) 
         {
             var msg = new mavlink_nav_controller_output_t();
 
@@ -19449,6 +19499,13 @@ public partial class MAVLink
             msg.alt_error = alt_error;
             msg.aspd_error = aspd_error;
             msg.xtrack_error = xtrack_error;
+            msg.setpoint_flags = setpoint_flags;
+            msg.speed_type = speed_type;
+            msg.nav_heading = nav_heading;
+            msg.nav_alt = nav_alt;
+            msg.nav_speed = nav_speed;
+            msg.nav_course = nav_course;
+            msg.speed_error = speed_error;
             
             return msg;
         }
@@ -19466,15 +19523,15 @@ public partial class MAVLink
         //[FieldOffset(4)]
         public  float nav_pitch;
 
-        /// <summary>Current altitude error  [m] </summary>
+        /// <summary>Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).  [m] </summary>
         [Units("[m]")]
-        [Description("Current altitude error")]
+        [Description("Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint).")]
         //[FieldOffset(8)]
         public  float alt_error;
 
-        /// <summary>Current airspeed error  [m/s] </summary>
-        [Units("[m/s]")]
-        [Description("Current airspeed error")]
+        /// <summary>Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.   </summary>
+        [Units("")]
+        [Description("Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set, receivers should ignore this field and use speed_error.")]
         //[FieldOffset(12)]
         public  float aspd_error;
 
@@ -19484,9 +19541,9 @@ public partial class MAVLink
         //[FieldOffset(16)]
         public  float xtrack_error;
 
-        /// <summary>Current desired heading  [deg] </summary>
+        /// <summary>Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.  [deg] </summary>
         [Units("[deg]")]
-        [Description("Current desired heading")]
+        [Description("Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID or NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate.")]
         //[FieldOffset(20)]
         public  short nav_bearing;
 
@@ -19501,6 +19558,48 @@ public partial class MAVLink
         [Description("Distance to active waypoint")]
         //[FieldOffset(24)]
         public  ushort wp_dist;
+
+        /// <summary>Flags indicating which fields contain valid data and are being controlled in the indicated way. NAV_CONTROLLER_SETPOINT_FLAGS  </summary>
+        [Units("")]
+        [Description("Flags indicating which fields contain valid data and are being controlled in the indicated way.")]
+        //[FieldOffset(26)]
+        public  /*NAV_CONTROLLER_SETPOINT_FLAGS*/byte setpoint_flags;
+
+        /// <summary>Type of speed in nav_speed. NAV_CONTROLLER_SPEED_TYPE  </summary>
+        [Units("")]
+        [Description("Type of speed in nav_speed.")]
+        //[FieldOffset(27)]
+        public  /*NAV_CONTROLLER_SPEED_TYPE*/byte speed_type;
+
+        /// <summary>Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).  [cdeg] </summary>
+        [Units("[cdeg]")]
+        [Description("Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID in setpoint_flags if this contains valid data (if not, set field to 0).")]
+        //[FieldOffset(28)]
+        public  ushort nav_heading;
+
+        /// <summary>Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).  [m] </summary>
+        [Units("[m]")]
+        [Description("Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID in setpoint_flags if this contains valid data (if not, set field to 0).")]
+        //[FieldOffset(30)]
+        public  float nav_alt;
+
+        /// <summary>Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).  [m/s] </summary>
+        [Units("[m/s]")]
+        [Description("Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID in setpoint_flags if this contains valid data (if not, set field to 0).")]
+        //[FieldOffset(34)]
+        public  float nav_speed;
+
+        /// <summary>Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).  [cdeg] </summary>
+        [Units("[cdeg]")]
+        [Description("Current desired course over ground (direction of travel) in compass units (0=true north). Set NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID in setpoint_flags if this contains valid data (if not, set field to 0).")]
+        //[FieldOffset(38)]
+        public  ushort nav_course;
+
+        /// <summary>Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.  [m/s] </summary>
+        [Units("[m/s]")]
+        [Description("Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID is set (if not, set field to 0); NaN if the current speed is unknown.")]
+        //[FieldOffset(40)]
+        public  float speed_error;
     };
 
     

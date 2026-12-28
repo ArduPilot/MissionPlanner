@@ -201,7 +201,8 @@ union px4_custom_mode {
 
             input = input.Replace("{alt}", MAV.cs.alt.ToString("0"));
 
-            input = input.Replace("{wpa}", MAV.cs.targetalt.ToString("0"));
+            // no altitude target (NaN): nothing rather than "NaN"
+            input = input.Replace("{wpa}", float.IsNaN(MAV.cs.targetalt) ? "" : MAV.cs.targetalt.ToString("0"));
 
             input = input.Replace("{gsp}", MAV.cs.groundspeed.ToString("0"));
 

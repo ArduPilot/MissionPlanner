@@ -76,7 +76,7 @@ namespace Xamarin
                 if ((MAV.sysid >= 101) && (MAV.sysid <= 106)) { which = (int)(MAV.sysid - 101); }  //1=black, 2=blue, 3=green,4=yellow,5=orange,6=red
 
                 return (new GMapMarkerPlane(which, portlocation, MAV.cs.yaw,
-                    MAV.cs.groundcourse, MAV.cs.nav_bearing, MAV.cs.target_bearing,
+                    MAV.cs.groundcourse, MAV.cs.targetcourseorheading, MAV.cs.target_bearing,
                     MAV.cs.radius * CurrentState.multiplierdist)
                 {
                     ToolTipText = MAV.cs.alt.ToString("0") + CurrentState.AltUnit + " | " + (int)MAV.cs.airspeed +
@@ -87,7 +87,7 @@ namespace Xamarin
             else if (MAV.aptype == MAVLink.MAV_TYPE.GROUND_ROVER)
             {
                 return (new GMapMarkerRover(portlocation, MAV.cs.yaw,
-                    MAV.cs.groundcourse, MAV.cs.nav_bearing, MAV.cs.target_bearing)
+                    MAV.cs.groundcourse, MAV.cs.targetcourseorheading, MAV.cs.target_bearing)
                 {
                     ToolTipText = MAV.cs.alt.ToString("0") + "\n" + MAV.sysid.ToString("sysid: 0"),
                     ToolTipMode = MarkerTooltipMode.Always
@@ -96,17 +96,17 @@ namespace Xamarin
             else if (MAV.aptype == MAVLink.MAV_TYPE.SURFACE_BOAT)
             {
                 return (new GMapMarkerBoat(portlocation, MAV.cs.yaw,
-                    MAV.cs.groundcourse, MAV.cs.nav_bearing, MAV.cs.target_bearing));
+                    MAV.cs.groundcourse, MAV.cs.targetcourseorheading, MAV.cs.target_bearing));
             }
             else if (MAV.aptype == MAVLink.MAV_TYPE.SUBMARINE)
             {
                 return (new GMapMarkerSub(portlocation, MAV.cs.yaw,
-                    MAV.cs.groundcourse, MAV.cs.nav_bearing, MAV.cs.target_bearing));
+                    MAV.cs.groundcourse, MAV.cs.targetcourseorheading, MAV.cs.target_bearing));
             }
             else if (MAV.aptype == MAVLink.MAV_TYPE.HELICOPTER)
             {
                 return (new GMapMarkerHeli(portlocation, MAV.cs.yaw,
-                    MAV.cs.groundcourse, MAV.cs.nav_bearing));
+                    MAV.cs.groundcourse, MAV.cs.targetheading));
             }
             else if (MAV.cs.firmware == Firmwares.ArduTracker)
             {
@@ -120,7 +120,7 @@ namespace Xamarin
                     var w = MAV.param["AVD_W_DIST_XY"].Value;
                     var f = MAV.param["AVD_F_DIST_XY"].Value;
                     return (new GMapMarkerQuad(portlocation, MAV.cs.yaw,
-                        MAV.cs.groundcourse, MAV.cs.nav_bearing, MAV.sysid)
+                        MAV.cs.groundcourse, MAV.cs.targetheading, MAV.sysid)
                     {
                         danger = (int)f,
                         warn = (int)w
@@ -128,12 +128,12 @@ namespace Xamarin
                 }
 
                 return (new GMapMarkerQuad(portlocation, MAV.cs.yaw,
-                    MAV.cs.groundcourse, MAV.cs.nav_bearing, MAV.sysid));
+                    MAV.cs.groundcourse, MAV.cs.targetheading, MAV.sysid));
             }
             else if (MAV.aptype == MAVLink.MAV_TYPE.COAXIAL)
             {
                 return (new GMapMarkerSingle(portlocation, MAV.cs.yaw,
-                   MAV.cs.groundcourse, MAV.cs.nav_bearing, MAV.sysid));
+                   MAV.cs.groundcourse, MAV.cs.targetheading, MAV.sysid));
             }
             else
             {

@@ -57,8 +57,10 @@ namespace Xamarin.GCSViews
                     hud1.roll = MainV2.comPort.MAV.cs.roll;
                     hud1.status = MainV2.comPort.MAV.cs.armed;
                     hud1.targetalt = MainV2.comPort.MAV.cs.targetalt;
-                    hud1.targetheading = MainV2.comPort.MAV.cs.nav_bearing;
-                    hud1.targetspeed = MainV2.comPort.MAV.cs.targetairspeed;
+                    hud1.targetheading = MainV2.comPort.MAV.cs.targetheadingorcourse;
+                    hud1.targetspeed = MainV2.comPort.MAV.cs.targetspeed;
+                    hud1.targetspeedisgroundspeed = MainV2.comPort.MAV.cs.targetspeedisgroundspeed;
+                    hud1.targetspeedisairspeed = MainV2.comPort.MAV.cs.targetspeedisairspeed;
                     hud1.turnrate = MainV2.comPort.MAV.cs.turnrate;
                     hud1.verticalspeed = MainV2.comPort.MAV.cs.verticalspeed;
                     hud1.vibex = MainV2.comPort.MAV.cs.vibex;
