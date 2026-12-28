@@ -1021,8 +1021,10 @@ namespace MissionPlanner.GCSViews
 
         private void BUT_abort_script_Click(object sender, EventArgs e)
         {
-            scriptthread.Abort();
-            scriptrunning = false;
+            // the script thread clears scriptrunning when it has actually ended. script is already set: Run
+            // blocks the UI thread on scriptstarted until the script thread has created it
+            script?.Stop();
+            labelScriptStatus.Text = "Script Status: Stopping";
             BUT_abort_script.Visible = false;
         }
 

@@ -1,4 +1,5 @@
 ﻿using IronPython.Hosting;
+using IronPython.Runtime.Exceptions;
 using Microsoft.Scripting.Hosting;
 using MissionPlanner.GCSViews;
 using MissionPlanner.Utilities;
@@ -18,6 +19,8 @@ namespace MissionPlanner
         MAVLink.mavlink_rc_channels_override_t rc = new MAVLink.mavlink_rc_channels_override_t();
 
         public StringRedirectWriter OutputWriter { get; private set; }
+
+        readonly System.Threading.ManualResetEventSlim stopEvent = new System.Threading.ManualResetEventSlim(false);
 
         public Script(bool redirectOutput = false)
         {
@@ -103,22 +106,47 @@ namespace MissionPlanner
 
         public void Sleep(int ms)
         {
-            System.Threading.Thread.Sleep(ms);
+            stopEvent.Wait(ms);
+        }
+
+        // ends a running runScript at the next script line, or when it returns from a blocking call
+        public void Stop()
+        {
+            stopEvent.Set();
         }
 
         public void runScript(string filename)
         {
+            // IronPython calls the trace function before each line; an exception thrown there ends the script
+            TracebackDelegate trace = null;
+            trace = (frame, result, payload) =>
+            {
+                if (stopEvent.IsSet)
+                    throw new OperationCanceledException("Script stopped");
+                return trace;
+            };
+
             try
             {
                 Console.WriteLine("Run Script " + scope);
+                Python.SetTrace(engine, trace);
                 engine.CreateScriptSourceFromFile(filename).Execute(scope);
                 Console.WriteLine("Run Script Done");
+            }
+            catch (Exception) when (stopEvent.IsSet)
+            {
+                Console.WriteLine("Run Script Stopped");
+                OutputWriter?.Write("Script stopped" + Environment.NewLine);
             }
             catch (Exception e)
             {
                 if (OutputWriter != null)
                     OutputWriter.Write(engine.GetService<ExceptionOperations>().FormatException(e));
                 CustomMessageBox.Show("Error running script " + engine.GetService<ExceptionOperations>().FormatException(e));
+            }
+            finally
+            {
+                Python.SetTrace(engine, null);
             }
         }
 
@@ -157,7 +185,8 @@ namespace MissionPlanner
             int timein = 0;
             while (!MainV2.comPort.MAV.cs.messages.Any(a => a.message.Contains(message)))
             {
-                System.Threading.Thread.Sleep(5);
+                if (stopEvent.Wait(5))
+                    return false;
                 timein += 5;
                 if (timein > timeout)
                     return false;

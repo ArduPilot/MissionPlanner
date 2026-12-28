@@ -416,6 +416,15 @@ namespace IronPython.Runtime.Operations
 {
 }
 
+namespace IronPython.Runtime.Exceptions
+{
+    public class TraceBackFrame
+    {
+    }
+
+    public delegate TracebackDelegate TracebackDelegate(TraceBackFrame frame, string result, object payload);
+}
+
 namespace SharpAdbClient
 {[Flags]
     public enum UnixFileMode
@@ -501,6 +510,10 @@ namespace IronPython.Hosting
         public static ScriptEngine CreateEngine(Dictionary<string, object> options = null)
         {
             throw new NotImplementedException();
+        }
+
+        public static void SetTrace(ScriptEngine engine, IronPython.Runtime.Exceptions.TracebackDelegate traceFunc)
+        {
         }
     }
 }
