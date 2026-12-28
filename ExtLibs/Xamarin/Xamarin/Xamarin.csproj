@@ -60,6 +60,37 @@
     <Compile Include="..\..\Controls\MyUserControl.cs" Link="GCSViews\MyUserControl.cs" />
   </ItemGroup>
 
+  <!-- Shared with the desktop ExtLibs\Maps project; edit the files there. -->
+  <ItemGroup>
+    <Compile Include="..\..\Maps\Custom.cs" Link="Maps\Custom.cs" />
+    <Compile Include="..\..\Maps\Earthbuilder.cs" Link="Maps\Earthbuilder.cs" />
+    <Compile Include="..\..\Maps\Eniro_Topo.cs" Link="Maps\Eniro_Topo.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerAirport.cs" Link="Maps\GMapMarkerAirport.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerAISBoat.cs" Link="Maps\GMapMarkerAISBoat.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerAntennaTracker.cs" Link="Maps\GMapMarkerAntennaTracker.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerDistance.cs" Link="Maps\GMapMarkerDistance.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerOverlapCount.cs" Link="Maps\GMapMarkerOverlapCount.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerPhoto.cs" Link="Maps\GMapMarkerPhoto.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerPlus.cs" Link="Maps\GMapMarkerPlus.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerPOI.cs" Link="Maps\GMapMarkerPOI.cs" />
+    <Compile Include="..\..\Maps\GMapMarkerWP.cs" Link="Maps\GMapMarkerWP.cs" />
+    <Compile Include="..\..\Maps\Japan.cs" Link="Maps\Japan.cs" />
+    <Compile Include="..\..\Maps\Japan_1974.cs" Link="Maps\Japan_1974.cs" />
+    <Compile Include="..\..\Maps\Japan_1979.cs" Link="Maps\Japan_1979.cs" />
+    <Compile Include="..\..\Maps\Japan_1984.cs" Link="Maps\Japan_1984.cs" />
+    <Compile Include="..\..\Maps\Japan_1988.cs" Link="Maps\Japan_1988.cs" />
+    <Compile Include="..\..\Maps\Japan_Lake.cs" Link="Maps\Japan_Lake.cs" />
+    <Compile Include="..\..\Maps\Japan_Relief.cs" Link="Maps\Japan_Relief.cs" />
+    <Compile Include="..\..\Maps\Japan_Sea.cs" Link="Maps\Japan_Sea.cs" />
+    <Compile Include="..\..\Maps\Japan_Slopezone.cs" Link="Maps\Japan_Slopezone.cs" />
+    <Compile Include="..\..\Maps\MapboxNoFly.cs" Link="Maps\MapboxNoFly.cs" />
+    <Compile Include="..\..\Maps\MapboxUser.cs" Link="Maps\MapboxUser.cs" />
+    <Compile Include="..\..\Maps\MyImageCache.cs" Link="Maps\MyImageCache.cs" />
+    <Compile Include="..\..\Maps\SpriteLoader.cs" Link="Maps\SpriteLoader.cs" />
+    <Compile Include="..\..\Maps\Statkart_Topo2.cs" Link="Maps\Statkart_Topo2.cs" />
+    <Compile Include="..\..\Maps\WMSProvider.cs" Link="Maps\WMSProvider.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Acr.UserDialogs" Version="7.2.0.564" />
     <PackageReference Include="Microsoft.DotNet.Analyzers.Compatibility" Version="0.2.12-alpha">
