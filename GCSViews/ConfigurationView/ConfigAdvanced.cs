@@ -61,13 +61,32 @@ namespace MissionPlanner.GCSViews.ConfigurationView
             prd.DoWork += dialogue =>
             {
                 prd.UpdateProgressAndStatus(-1, "Downloading updated data");
-                ParameterMetaDataParser.GetParameterInformation(
-                    ConfigurationManager.AppSettings["ParameterLocationsBleeding"] + ";" +
-                    ConfigurationManager.AppSettings["ParameterLocations"] + ";"
-                    + "https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-3.6/ArduCopter/Parameters.cpp;" +
-                    "https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-3.5/ArduCopter/Parameters.cpp;" +
-                    "https://raw.githubusercontent.com/ArduPilot/ardupilot/plane3.9/ArduCopter/Parameters.cpp;" +
-                    "https://raw.githubusercontent.com/ArduPilot/ardupilot/plane3.8/ArduCopter/Parameters.cpp;");
+
+                // written next to the real file first: a forced cancel closes the dialog without stopping this
+                // thread, and a cancelled run must not leave ParameterMetaData.xml half written or replaced.
+                // A name per run: the cancelled one can still be writing when Param gen is started again
+                var dir = Settings.GetUserDataDirectory();
+                var newfile = "ParameterMetaData." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    ParameterMetaDataParser.GetParameterInformation(
+                        ConfigurationManager.AppSettings["ParameterLocationsBleeding"] + ";" +
+                        ConfigurationManager.AppSettings["ParameterLocations"] + ";"
+                        + "https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-3.6/ArduCopter/Parameters.cpp;" +
+                        "https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-3.5/ArduCopter/Parameters.cpp;" +
+                        "https://raw.githubusercontent.com/ArduPilot/ardupilot/plane3.9/ArduCopter/Parameters.cpp;" +
+                        "https://raw.githubusercontent.com/ArduPilot/ardupilot/plane3.8/ArduCopter/Parameters.cpp;",
+                        newfile);
+
+                    if (dialogue.doWorkArgs.CancelRequested)
+                        return;
+
+                    File.Copy(dir + newfile, dir + "ParameterMetaData.xml", true);
+                }
+                finally
+                {
+                    File.Delete(dir + newfile);
+                }
 
                 ParameterMetaDataRepositoryAPMpdef.GetMetaData(true);
 
