@@ -21,7 +21,7 @@ namespace MissionPlanner
         private  float rate_hz  = 0.1f;
         private float system_updaterate_hz  = 1.0f;
 
-        private long _gps_timeout_ms = 5000;
+        internal Func<NMEA_GPS_Connection.PointNMEA> GetOperatorFix { get; set; }
 
         public MAVLink.MAV_ODID_ID_TYPE UAS_ID_type { get; set; } = 0;
         public string UAS_ID { get; set; } = "";
@@ -35,15 +35,8 @@ namespace MissionPlanner
         public MAVLink.MAV_ODID_CATEGORY_EU category_eu { get; set; } = 0;
         public MAVLink.MAV_ODID_CLASS_EU class_eu { get; set; } = 0;
         public MAVLink.MAV_ODID_CLASSIFICATION_TYPE classification_type { get; set; } = 0;
-        public MAVLink.MAV_ODID_OPERATOR_LOCATION_TYPE operator_location_type { get; set; } = 0;
         public MAVLink.MAV_ODID_OPERATOR_ID_TYPE operator_id_type { get; set; } = 0;
         public string operator_id { get; set; } = "";
-
-        public double operator_latitude { get; set; } = 0;
-        public double operator_longitude { get; set; } = 0;
-        public float operator_altitude_geo { get; set; } = 0;
-
-        public long since_last_msg_ms { get; set; }
 
         int count;
         private DateTime last_ext_send_s = DateTime.MinValue;
@@ -121,16 +114,14 @@ namespace MissionPlanner
         public bool Send_Update()
         {
             var now = DateTime.Now;
-            
-            // system update doesn't send if gps times out
-
-            if ((since_last_msg_ms < _gps_timeout_ms) && (now - last_update_send_s).TotalSeconds > (1.0 / system_updaterate_hz))
-            {
-                last_update_send_s = now;
-                send_system_update();
-                return true;
-            }
+            var fix = GetOperatorFix?.Invoke();
+            if (fix == null || !fix.HasFreshFix ||
+                (now - last_update_send_s).TotalSeconds <= (1.0 / system_updaterate_hz))
                 return false;
+
+            last_update_send_s = now;
+            send_system_update(fix);
+            return true;
         }
 
         public void send_basic_id()
@@ -148,34 +139,35 @@ namespace MissionPlanner
 
         public void send_id_system()
         {
-            // To meet compliance, sends 0's for lat/lng/alt if timeout
+            // Keep reporting an unknown location in SYSTEM until a fresh GGA fix arrives.
+            var fix = GetOperatorFix?.Invoke();
+            bool valid = fix != null && fix.HasFreshFix;
 
             var id_system = MAVLink.mavlink_open_drone_id_system_t.PopulateXMLOrder((byte)target_system,
                 target_component,
                 id_or_mac(),
-                (byte)operator_location_type,
+                (byte)MAVLink.MAV_ODID_OPERATOR_LOCATION_TYPE.LIVE_GNSS,
                 (byte)classification_type,
-                (since_last_msg_ms < _gps_timeout_ms) ? (int) (operator_latitude * 1.0e7): 0,
-                (since_last_msg_ms < _gps_timeout_ms) ? (int) (operator_longitude * 1.0e7): 0,
+                valid ? fix.LatitudeE7 : 0,
+                valid ? fix.LongitudeE7 : 0,
                 area_count,
                 area_radius,
                 area_ceiling,
                 area_floor,
                 (byte)category_eu,
                 (byte)class_eu,
-                (since_last_msg_ms < _gps_timeout_ms) ? operator_altitude_geo:0.0f,
+                valid ? (float)fix.Alt_WGS84 : 0.0f,
                 timestamp_2019());
             _mav.sendPacket(id_system, target_system, target_component);
         }
 
-        public void send_system_update()
+        private void send_system_update(NMEA_GPS_Connection.PointNMEA fix)
         {
-            
             var id_system = MAVLink.mavlink_open_drone_id_system_update_t.PopulateXMLOrder((byte)target_system,
                 target_component,
-                (int)(operator_latitude * 1.0e7),
-                (int)(operator_longitude * 1.0e7),
-                operator_altitude_geo,
+                fix.LatitudeE7,
+                fix.LongitudeE7,
+                (float)fix.Alt_WGS84,
                 timestamp_2019());
             _mav.sendPacket(id_system, target_system, target_component);
         }

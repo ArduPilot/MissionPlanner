@@ -55,6 +55,7 @@ namespace MissionPlanner.Controls
             
 
             InitializeComponent();
+            myDID.GetOperatorFix = nmea_GPS_1.getPointNMEA;
 
             CMB_op_id_type.DisplayMember = "Value";
             CMB_op_id_type.ValueMember = "Key";
@@ -304,50 +305,17 @@ namespace MissionPlanner.Controls
 
         private void checkGCSGPS()
         {
-            try 
-            {
-                // Check NMEA GPS information
-		NMEA_GPS_Connection.PointNMEA _gps_data = nmea_GPS_1.getPointNMEA();
+            var fix = nmea_GPS_1.getPointNMEA();
+            _gcs_gps = fix.HasFreshFix;
+            LED_gps_valid.Color = _gcs_gps ? (gpsHasSBAS ? Color.Green : Color.Yellow) : Color.Orange;
 
-		gotolocation.Lat = _gps_data.Lat;
-		gotolocation.Lng = _gps_data.Lng;
-		gotolocation.Alt = _gps_data.Alt;
+            gotolocation.Lat = fix.Lat;
+            gotolocation.Lng = fix.Lng;
+            gotolocation.Alt = fix.Alt;
 
-		if (_host != null)
-		    _host.comPort.MAV.cs.Base = gotolocation;
-
-		myDID.operator_latitude = _gps_data.Lat;
-		myDID.operator_longitude = _gps_data.Lng;
-		myDID.operator_altitude_geo = (float)_gps_data.Alt_WGS84;
-		myDID.operator_location_type = MAVLink.MAV_ODID_OPERATOR_LOCATION_TYPE.LIVE_GNSS;
-
-		myDID.since_last_msg_ms = nmea_GPS_1.last_gps_msg.ElapsedMilliseconds;
-	    } catch
-            {
-                Console.WriteLine("Error Setting NMEA GPS Data");
-            }
-
-            // Check GCS GPS
-            if (nmea_GPS_1.last_gps_msg.ElapsedMilliseconds > 5000)
-            {
-                //TODO Fix
-                _gcs_gps = false;
-            }
-            else if (gotolocation.Lat == 0.0 || gotolocation.Lng == 0.0)
-            {
-                LED_gps_valid.Color = Color.Orange;
-                _gcs_gps = false;
-            }
-            else if (gpsHasSBAS == false)
-            {
-                LED_gps_valid.Color = Color.Yellow;
-                _gcs_gps = true;  // NOTE: This may need to be changed in the future to enforce SBAS only solutions
-            }
-            else
-            {
-                LED_gps_valid.Color = Color.Green;
-                _gcs_gps = true;
-            }
+            var mav = _host?.comPort?.MAV;
+            if (mav != null)
+                mav.cs.Base = gotolocation;
         }
 
         private void LBL_version_DoubleClick(object sender, EventArgs e)
