@@ -76,7 +76,8 @@ namespace FenceDist
                     if (currenthash != listhash)
                     {
                         list = MAV.fencepoints
-                            .Where(a => a.Value.command != (ushort) MAVLink.MAV_CMD.FENCE_RETURN_POINT)
+                            .Where(a => a.Value.command != (ushort) MAVLink.MAV_CMD.FENCE_RETURN_POINT &&
+                                        a.Value.command != (ushort) MAVLink.MAV_CMD.SET_FENCE_ACTION)
                             .ChunkByField((a, b, count) =>
                             {
                                 // these fields types stand alone

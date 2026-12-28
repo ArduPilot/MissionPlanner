@@ -32,6 +32,8 @@ namespace MissionPlanner.ArduPilot
             overlay.Clear();
 
             GMapPolygon fencepoly = null;
+            // breach actions from a SET_FENCE_ACTION item, shown on the fence area after it
+            string fenceaction = null;
 
             double maxlat = -180;
             double maxlong = -180;
@@ -291,14 +293,24 @@ namespace MissionPlanner.ArduPilot
                     */
                     route.AddRange(list);
                 }
+                else if (command == (ushort)MAVLink.MAV_CMD.SET_FENCE_ACTION) // breach actions of the next fence area
+                {
+                    pointlist.Add(null);
+                    fenceaction = "Breach action: " + FenceAction.Describe(item);
+                }
                 else if (command == (ushort)MAVLink.MAV_CMD.FENCE_POLYGON_VERTEX_INCLUSION) // fence
                 {
-                    if(fencepoly == null)
+                    string tooltip = null;
+                    if (fencepoly == null)
+                    {
                         fencepoly = new GMapPolygon(new List<PointLatLng>(), a.ToString());
+                        tooltip = fenceaction;
+                        fenceaction = null;
+                    }
                     pointlist.Add(new PointLatLngAlt(item.lat, item.lng, 0, (a + 1).ToString()));
                     fencepoly.Points.Add(new PointLatLngAlt(item.lat, item.lng, 0, (a + 1).ToString()));
                     addpolygonmarker((a + 1).ToString(), item.lng, item.lat,
-                        null, Color.Blue, 0, MAVLink.MAV_MISSION_TYPE.FENCE);
+                        null, Color.Blue, 0, MAVLink.MAV_MISSION_TYPE.FENCE, null, tooltip);
                     if (fencepoly.Points.Count == item.p1)
                     {
                         fencepoly.Fill = Brushes.Transparent;
@@ -309,11 +321,16 @@ namespace MissionPlanner.ArduPilot
                 }
                 else if (command == (ushort)MAVLink.MAV_CMD.FENCE_POLYGON_VERTEX_EXCLUSION) // fence
                 {
+                    string tooltip = null;
                     if (fencepoly == null)
+                    {
                         fencepoly = new GMapPolygon(new List<PointLatLng>(), a.ToString());
+                        tooltip = fenceaction;
+                        fenceaction = null;
+                    }
                     pointlist.Add(new PointLatLngAlt(item.lat, item.lng, 0, (a + 1).ToString()));
                     fencepoly.Points.Add(new PointLatLngAlt(item.lat, item.lng, 0, (a + 1).ToString()));
-                    addpolygonmarker((a + 1).ToString(), item.lng, item.lat,null, Color.Red, 0, MAVLink.MAV_MISSION_TYPE.FENCE);
+                    addpolygonmarker((a + 1).ToString(), item.lng, item.lat,null, Color.Red, 0, MAVLink.MAV_MISSION_TYPE.FENCE, null, tooltip);
                     if (fencepoly.Points.Count == item.p1)
                     {
                         fencepoly.Fill = new SolidBrush(Color.FromArgb(30, 255, 0, 0));
@@ -326,18 +343,23 @@ namespace MissionPlanner.ArduPilot
                 {
                     pointlist.Add(new PointLatLngAlt(item.lat, item.lng, 0, (a + 1).ToString()));
                     addpolygonmarker((a + 1).ToString(), item.lng, item.lat,
-                        null, Color.Red, item.p1, MAVLink.MAV_MISSION_TYPE.FENCE, Color.FromArgb(30, 255, 0, 0));
+                        null, Color.Red, item.p1, MAVLink.MAV_MISSION_TYPE.FENCE, Color.FromArgb(30, 255, 0, 0),
+                        fenceaction);
+                    fenceaction = null;
                 }
                 else if (command == (ushort)MAVLink.MAV_CMD.FENCE_CIRCLE_INCLUSION) // fence
                 {
                     pointlist.Add(new PointLatLngAlt(item.lat, item.lng, 0, (a + 1).ToString()));
                     addpolygonmarker((a + 1).ToString(), item.lng, item.lat,
-                        null, Color.Blue, item.p1, MAVLink.MAV_MISSION_TYPE.FENCE);
+                        null, Color.Blue, item.p1, MAVLink.MAV_MISSION_TYPE.FENCE, null, fenceaction);
+                    fenceaction = null;
                 }
                 else if (command == (ushort)MAVLink.MAV_CMD.FENCE_HOME_CIRCLE_INCLUSION) // fence
                 {
                     // centred on home rather than the item's lat/lng, so there is no marker to drag
+                    // (or to show breach actions on)
                     pointlist.Add(null);
+                    fenceaction = null;
                     var centre = fencehome ?? home;
                     if (centre != null && (centre.Lat != 0 || centre.Lng != 0) && item.p1 > 0)
                     {
@@ -352,6 +374,7 @@ namespace MissionPlanner.ArduPilot
                 }
                 else if (command == (ushort)MAVLink.MAV_CMD.FENCE_RETURN_POINT) // fence
                 {
+                    fenceaction = null;
                     pointlist.Add(new PointLatLngAlt(item.lat, item.lng, 0, (a + 1).ToString()));
                     addpolygonmarker((a + 1).ToString(), item.lng, item.lat,
                         null, Color.Orange, 0, MAVLink.MAV_MISSION_TYPE.FENCE);
@@ -400,7 +423,7 @@ namespace MissionPlanner.ArduPilot
         /// <param name="lat"></param>
         /// <param name="alt"></param>
         /// <param name="color"></param>
-        private void addpolygonmarker(string tag, double lng, double lat, double? alt, Color? color, double wpradius, MAVLink.MAV_MISSION_TYPE type = MAVLink.MAV_MISSION_TYPE.MISSION, Color? fillcolor = null)
+        private void addpolygonmarker(string tag, double lng, double lat, double? alt, Color? color, double wpradius, MAVLink.MAV_MISSION_TYPE type = MAVLink.MAV_MISSION_TYPE.MISSION, Color? fillcolor = null, string tooltip = null)
         {
             try
             {
@@ -419,6 +442,11 @@ namespace MissionPlanner.ArduPilot
                 else if (type == MAVLink.MAV_MISSION_TYPE.FENCE)
                 {
                     m = new GMarkerGoogle(point, GMarkerGoogleType.blue_dot);
+                    if (tooltip != null)
+                    {
+                        m.ToolTipMode = MarkerTooltipMode.OnMouseOver;
+                        m.ToolTipText = tooltip;
+                    }
                     m.Tag = tag;
                 }
                 else if (type == MAVLink.MAV_MISSION_TYPE.RALLY)
