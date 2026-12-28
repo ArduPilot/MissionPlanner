@@ -146,7 +146,7 @@ namespace MissionPlanner.Controls
                 stringFormat.LineAlignment = StringAlignment.Center;
 
                 string display = this.Text;
-                int amppos = display.IndexOf('&');
+                int amppos = UseMnemonic ? display.IndexOf('&') : -1;
                 if (amppos != -1)
                     display = display.Remove(amppos, 1);
 

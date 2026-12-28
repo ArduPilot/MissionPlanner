@@ -21,13 +21,24 @@ namespace MissionPlanner.GCSViews.ConfigurationView
     {
         private List<CultureInfo> _languages;
         private bool startup;
-        static temp temp;
+        private temp advancedTools;
 
         public ConfigPlanner()
         {
             startup = true;
 
             InitializeComponent();
+#if !LIB
+            temp.AdvancedToolsOpened += TrackAdvancedTools;
+            Disposed += (sender, args) =>
+            {
+                temp.AdvancedToolsOpened -= TrackAdvancedTools;
+                if (advancedTools != null)
+                    advancedTools.FormClosed -= AdvancedToolsClosed;
+            };
+            if (temp.OpenAdvancedTools is temp window)
+                TrackAdvancedTools(window);
+#endif
             CMB_Layout.Items.Add(DisplayNames.Basic);
             CMB_Layout.Items.Add(DisplayNames.Advanced);
             CMB_Layout.Items.Add(DisplayNames.Custom);
@@ -993,22 +1004,37 @@ namespace MissionPlanner.GCSViews.ConfigurationView
         {
             if (chk_temp.Checked)
             {
-                temp = new temp();
-                temp.FormClosing += chk_temp_FormClosing;
-                temp.Show();
+#if LIB
+                advancedTools = new temp();
+                advancedTools.Show();
+                advancedTools.FormClosed += AdvancedToolsClosed;
+#else
+                if (advancedTools == null)
+                    temp.ShowAdvancedTools();
+#endif
             }
             else
             {
-                if (temp != null)
-                {
-                    temp.Close();
-                }
+                advancedTools?.Close();
             }
         }
 
-        private void chk_temp_FormClosing(object sender, EventArgs e)
+#if !LIB
+        private void TrackAdvancedTools(temp window)
         {
-            chk_temp.Checked = false;
+            advancedTools = window;
+            window.FormClosed += AdvancedToolsClosed;
+            chk_temp.Checked = true;
+        }
+#endif
+
+        private void AdvancedToolsClosed(object sender, FormClosedEventArgs e)
+        {
+            var window = (Form)sender;
+            window.FormClosed -= AdvancedToolsClosed;
+            advancedTools = null;
+            if (!IsDisposed)
+                chk_temp.Checked = false;
         }
 
         private void chk_norcreceiver_CheckedChanged(object sender, EventArgs e)
