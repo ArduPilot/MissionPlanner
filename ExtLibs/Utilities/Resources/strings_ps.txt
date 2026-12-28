@@ -1,0 +1,483 @@
+﻿roll.Field=(fieldName) (رول)
+Roll (deg)=رول (deg)
+
+pitch.Field=(fieldName) (پیچ)
+Pitch (deg)=پیچ (deg)
+
+yaw.Field=(fieldName) (یاو)
+Yaw (deg)=یاو (deg)
+
+groundcourse.Field=(fieldName) (د ځمکې لوري زاویه)
+GroundCourse (deg)=د ځمکې لوري زاویه (deg)
+
+groundcourse2.Field=(fieldName) (د ځمکې لوري زاویه #2)
+GroundCourse2 (deg)=د ځمکې لوري زاویه #2 (deg)
+
+lat.Field=(fieldName) (عرض البلد)
+Latitude (dd)=عرض البلد (dd)
+
+lng.Field=(fieldName) (طول البلد)
+Longitude (dd)=طول البلد (dd)
+
+alt.Field=(fieldName) (لوړوالی)
+Altitude (dist)=لوړوالی (dist)
+
+altoffsethome.Field=(fieldName) (د کور نقطې لوړوالي توپیر)
+Alt Home Offset (dist)=د کور نقطې لوړوالي توپیر (dist)
+
+gpsstatus.Field=(fieldName) (د GPS حالت)
+Gps Status=د GPS حالت
+
+gpshdop.Field=(fieldName) (GPS HDOP)
+Gps HDOP=د GPS افقي دقت (HDOP)
+
+satcount.Field=(fieldName) (د سپوږمکیو شمېر)
+Sat Count=د سپوږمکیو شمېر
+
+airspeed1_temp.Field=(fieldName) (د هوا تودوخه #1)
+Airspeed1 Temperature=د هوا تودوخه #1
+
+airspeed2_temp.Field=(fieldName) (د هوا تودوخه #2)
+Airspeed2 Temperature=د هوا تودوخه #2
+
+airspeed.Field=(fieldName) (د هوا سرعت)
+AirSpeed (speed)=د هوا سرعت (speed)
+
+targetairspeed.Field=(fieldName) (ټاکل شوی د هوا سرعت)
+Airspeed Target (speed)=ټاکل شوی د هوا سرعت (speed)
+
+asratio.Field=(fieldName) (د هوا سرعت ضریب)
+Airspeed Ratio=د هوا سرعت ضریب
+
+groundspeed.Field=(fieldName) (د ځمکې سرعت)
+GroundSpeed (speed)=د ځمکې سرعت (speed)
+
+ax.Field=(fieldName) (شتاب X)
+Accel X=شتاب X
+
+ax2.Field=(fieldName) (شتاب #2 X)
+Accel2 X=شتاب #2 X
+
+ax3.Field=(fieldName) (شتاب #3 X)
+Accel3 X=شتاب #3 X
+
+ay.Field=(fieldName) (شتاب Y)
+Accel Y=شتاب Y
+
+ay2.Field=(fieldName) (شتاب #2 Y)
+Accel2 Y=شتاب #2 Y
+
+ay3.Field=(fieldName) (شتاب #3 Y)
+Accel3 Y=شتاب #3 Y
+
+az.Field=(fieldName) (شتاب Z)
+Accel Z=شتاب Z
+
+az2.Field=(fieldName) (شتاب #2 Z)
+Accel2 Z=شتاب #2 Z
+
+az3.Field=(fieldName) (شتاب #3 Z)
+Accel3 Z=شتاب #3 Z
+
+gx.Field=(fieldName) (جایروسکوپ X)
+Gyro X=جایروسکوپ X
+
+gx2.Field=(fieldName) (جایروسکوپ #2 X)
+Gyro2 X=جایروسکوپ #2 X
+
+gx3.Field=(fieldName) (جایروسکوپ #3 X)
+Gyro3 X=جایروسکوپ #3 X
+
+gy.Field=(fieldName) (جایروسکوپ Y)
+Gyro Y=جایروسکوپ Y
+
+gy2.Field=(fieldName) (جایروسکوپ #2 Y)
+Gyro2 Y=جایروسکوپ #2 Y
+
+gy3.Field=(fieldName) (جایروسکوپ #3 Y)
+Gyro3 Y=جایروسکوپ #3 Y
+
+gz.Field=(fieldName) (جایروسکوپ Z)
+Gyro Z=جایروسکوپ Z
+
+gz2.Field=(fieldName) (جایروسکوپ #2 Z)
+Gyro2 Z=جایروسکوپ #2 Z
+
+gz3.Field=(fieldName) (جایروسکوپ #3 Z)
+Gyro3 Z=جایروسکوپ #3 Z
+
+mx.Field=(fieldName) (کمپاس X)
+Mag X=کمپاس X
+
+mx2.Field=(fieldName) (کمپاس #2 X)
+Mag2 X=کمپاس #2 X
+
+mx3.Field=(fieldName) (کمپاس #3 X)
+Mag3 X=کمپاس #3 X
+
+my.Field=(fieldName) (کمپاس Y)
+Mag Y=کمپاس Y
+
+my2.Field=(fieldName) (کمپاس #2 Y)
+Mag2 Y=کمپاس #2 Y
+
+my3.Field=(fieldName) (کمپاس #3 Y)
+Mag3 Y=کمپاس #3 Y
+
+mz.Field=(fieldName) (کمپاس Z)
+Mag Z=کمپاس Z
+
+mz2.Field=(fieldName) (کمپاس #2 Z)
+Mag2 Z=کمپاس #2 Z
+
+mz3.Field=(fieldName) (کمپاس #3 Z)
+Mag3 Z=کمپاس #3 Z
+
+magfield.Field=(fieldName) (مقناطیسي ساحه)
+Mag Field=مقناطیسي ساحه
+
+magfield2.Field=(fieldName) (مقناطیسي ساحه #2)
+Mag2 Field=مقناطیسي ساحه #2
+
+magfield3.Field=(fieldName) (مقناطیسي ساحه #3)
+Mag3 Field=مقناطیسي ساحه #3
+
+accelsq.Field=(fieldName) (د شتاب ځواک)
+Accel Strength=د شتاب ځواک
+
+gyrosq.Field=(fieldName) (د جایروسکوپ ځواک)
+Gyro Strength=د جایروسکوپ ځواک
+
+gyrosq2.Field=(fieldName) (د جایروسکوپ ځواک #2)
+Gyro2 Strength=د جایروسکوپ ځواک #2
+
+gyrosq3.Field=(fieldName) (د جایروسکوپ ځواک #3)
+Gyro3 Strength=د جایروسکوپ ځواک #3
+
+accelsq2.Field=(fieldName) (د شتاب ځواک #2)
+Accel2 Strength=د شتاب ځواک #2
+
+accelsq3.Field=(fieldName) (د شتاب ځواک #3)
+Accel3 Strength=د شتاب ځواک #3
+
+failsafe.Field=(fieldName) (بېړنی خوندیتوب)
+Failsafe=بېړنی خوندیتوب (FailSafe)
+
+rxrssi.Field=(fieldName) (د RX سیګنال ځواک)
+RX Rssi=د RX سیګنال ځواک (rssi)
+
+verticalspeed.Field=(fieldName) (عمودي سرعت)
+Vertical Speed (speed)=عمودي سرعت (speed)
+
+wind_dir.Field=(fieldName) (د باد لوری)
+Wind Direction (Deg)=د باد لوری (Deg)
+
+wind_vel.Field=(fieldName) (د باد سرعت)
+Wind Velocity (speed)=د باد سرعت (speed)
+
+vx.Field=(fieldName) (سرعت X)
+Velocity X (ms)=سرعت X (ms)
+
+vy.Field=(fieldName) (سرعت Y)
+Velocity Y (ms)=سرعت Y (ms)
+
+vz.Field=(fieldName) (سرعت Z)
+Velocity Z (ms)=سرعت Z (ms)
+
+nav_roll.Field=(fieldName) (ټاکل شوی رول)
+Roll Target (deg)=ټاکل شوی رول (deg)
+
+nav_pitch.Field=(fieldName) (ټاکل شوی پیچ)
+Pitch Target (deg)=ټاکل شوی پیچ (deg)
+
+nav_bearing.Field=(fieldName) (ټاکل شوی لوری)
+
+target_bearing.Field=(fieldName) (ټاکل شوی لوری)
+Bearing Target (deg)=ټاکل شوی لوری (deg)
+
+wp_dist.Field=(fieldName) (تر نقطې فاصله)
+Dist to WP (dist)=تر نقطې فاصله (dist)
+
+alt_error.Field=(fieldName) (د لوړوالي تېروتنه)
+Altitude Error (dist)=د لوړوالي تېروتنه (dist)
+
+ber_error.Field=(fieldName) (د لوري تېروتنه)
+Bearing Error (deg)=د لوري تېروتنه (deg)
+
+aspd_error.Field=(fieldName) (د هوا سرعت تېروتنه)
+Airspeed Error (speed)=د هوا سرعت تېروتنه (speed)
+
+xtrack_error.Field=(fieldName) (د Xtrack تېروتنه)
+Xtrack Error (m)=د Xtrack تېروتنه (m)
+
+mode.Field=(fieldName) (حالت)
+Mode=حالت
+
+climbrate.Field=(fieldName) (د پورته کېدو سرعت)
+ClimbRate (speed)=د پورته کېدو سرعت (speed)
+
+tot.Field=(fieldName) (پر هدف وخت)
+Time over Target (sec)=پر هدف وخت (sec)
+
+toh.Field=(fieldName) (پر کور وخت)
+Time over Home (sec)=پر کور وخت (sec)
+
+distTraveled.Field=(fieldName) (وهل شوې فاصله)
+Dist Traveled (dist)=وهل شوې فاصله (dist)
+
+timeInAir.Field=(fieldName) (په هوا کې وخت (sec))
+Time in Air (sec)=په هوا کې وخت (sec)
+
+turnrate.Field=(fieldName) (د تاوېدو سرعت)
+Turn Rate (speed)=د تاوېدو سرعت (speed)
+
+radius.Field=(fieldName) (د تاوېدو شعاع)
+Turn Radius (dist)=د تاوېدو شعاع (dist)
+
+battery_voltage.Field=(fieldName) (د بیټرۍ ولټاژ)
+Bat Voltage (V)=د بیټرۍ ولټاژ (V)
+
+battery_voltage2.Field=(fieldName) (د بیټرۍ ولټاژ #2)
+
+battery_voltage3.Field=(fieldName) (د بیټرۍ ولټاژ #3)
+
+battery_voltage4.Field=(fieldName) (د بیټرۍ ولټاژ #4)
+
+battery_voltage5.Field=(fieldName) (د بیټرۍ ولټاژ #5)
+
+battery_voltage6.Field=(fieldName) (د بیټرۍ ولټاژ #6)
+
+battery_voltage7.Field=(fieldName) (د بیټرۍ ولټاژ #7)
+
+battery_voltage8.Field=(fieldName) (د بیټرۍ ولټاژ #8)
+
+battery_voltage9.Field=(fieldName) (د بیټرۍ ولټاژ #9)
+
+battery_remaining.Field=(fieldName) (پاتې بیټرۍ (%))
+Bat Remaining (%)=پاتې بیټرۍ (%)
+
+battery_remaining2.Field=(fieldName) (پاتې بیټرۍ #2 (%))
+
+battery_remaining3.Field=(fieldName) (پاتې بیټرۍ #3 (%))
+
+battery_remaining4.Field=(fieldName) (پاتې بیټرۍ #4 (%))
+
+battery_remaining5.Field=(fieldName) (پاتې بیټرۍ #5 (%))
+
+battery_remaining6.Field=(fieldName) (پاتې بیټرۍ #6 (%))
+
+battery_remaining7.Field=(fieldName) (پاتې بیټرۍ #7 (%))
+
+battery_remaining8.Field=(fieldName) (پاتې بیټرۍ #8 (%))
+
+battery_remaining9.Field=(fieldName) (پاتې بیټرۍ #9 (%))
+
+current.Field=(fieldName) (د بیټرۍ جریان)
+Bat Current (Amps)=د بیټرۍ جریان (Amps)
+
+current2.Field=(fieldName) (د بیټرۍ جریان #2)
+
+current3.Field=(fieldName) (د بیټرۍ جریان #3)
+
+current4.Field=(fieldName) (د بیټرۍ جریان #4)
+
+current5.Field=(fieldName) (د بیټرۍ جریان #5)
+
+current6.Field=(fieldName) (د بیټرۍ جریان #6)
+
+current7.Field=(fieldName) (د بیټرۍ جریان #7)
+
+current8.Field=(fieldName) (د بیټرۍ جریان #8)
+
+current9.Field=(fieldName) (د بیټرۍ جریان #9)
+
+watts.Field=(fieldName) (د بیټرۍ ځواک)
+Bat Watts=د بیټرۍ ځواک (Watts)
+
+battery_usedmah.Field=(fieldName) (کارول شوې بیټرۍ)
+Bat used EST (mah)=کارول شوې بیټرۍ (اټکل) (mah)
+
+Bat2 Voltage (V)=د بیټرۍ ولټاژ #2 (V)
+
+Bat2 Current (Amps)=د بیټرۍ جریان #2 (Amps)
+
+Bat3 Current (Amps)=د بیټرۍ جریان #3 (Amps)
+
+Bat4 Current (Amps)=د بیټرۍ جریان #4 (Amps)
+
+Bat5 Current (Amps)=د بیټرۍ جریان #5 (Amps)
+
+Bat6 Current (Amps)=د بیټرۍ جریان #6 (Amps)
+
+Bat7 Current (Amps)=د بیټرۍ جریان #7 (Amps)
+
+Bat8 Current (Amps)=د بیټرۍ جریان #8 (Amps)
+
+Bat9 Current (Amps)=د بیټرۍ جریان #9 (Amps)
+
+ELToMAV.Field=(fieldName) (تر ډرون پورې لوړوالی)
+Elevation to Mav (deg)=تر ډرون پورې لوړوالی (deg)
+
+AZToMAV.Field=(fieldName) (تر ډرون پورې لوری)
+Bearing to Mav (deg)=تر ډرون پورې لوری (deg)
+
+sonarrange.Field=(fieldName) (د سونار واټن)
+Sonar Range (alt)=د سونار واټن (alt)
+
+sonarvoltage.Field=(fieldName) (د سونار ولټاژ)
+Sonar Voltage (Volt)=د سونار ولټاژ (Volt)
+
+3DR Radio rssi=د 3DR راډیو سیګنال (rssi)
+
+3DR Radio remote rssi=د 3DR ریموټ سیګنال
+
+3DR Radio noise=د 3DR راډیو شور
+
+3DR Radio remote noise=د 3DR ریموټ شور
+
+3DR Radio snr=د 3DR راډیو SNR
+
+3DR Radio remote snr=د 3DR ریموټ SNR
+
+3DR Radio est dist (m)=د 3DR راډیو اټکلي واټن (m)
+
+hwvoltage.Field=(fieldName) (د هارډویر ولټاژ)
+HW Voltage=د هارډویر ولټاژ
+
+boardvoltage.Field=(fieldName) (د بورډ ولټاژ)
+Board Voltage=د بورډ ولټاژ
+
+servovoltage.Field=(fieldName) (د سروو ولټاژ)
+Servo Rail Voltage=د سروو ولټاژ
+
+voltageflag.Field=(fieldName) (د ولټاژ حالت)
+Voltage Flags=د ولټاژ حالت
+
+altasl.Field=(fieldName) (لوړوالی)
+Altitude (alt)=لوړوالی (alt)
+
+Altitude2 (dist)=لوړوالی #2 (dist)
+
+AOA.Field=(fieldName) (د برید زاویه)
+AOA (deg)=د برید زاویه (deg)
+
+battery_kmleft.Field=(fieldName) (پاتې بیټرۍ (km))
+Bat km left EST (km)=پاتې بیټرۍ (په km)
+
+battery_mahperkm.Field=(fieldName) (د بیټرۍ موثریت)
+Bat efficiency (mah/km)=د بیټرۍ موثریت (mah/km)
+
+crit_AOA.Field=(fieldName) (بحراني د برید زاویه)
+Crit AOA (deg)=بحراني د برید زاویه (deg)
+
+DistFromMovingBase.Field=(fieldName) (له خوځنده اډې فاصله)
+Dist to Moving Base (dist)=له خوځنده اډې فاصله (dist)
+
+DistToHome.Field=(fieldName) (تر کوره فاصله)
+Dist to Home (dist)=تر کوره فاصله (dist)
+
+localsnrdb.Field=(fieldName) (د Sik راډیو SNR)
+Sik Radio snr=د Sik راډیو SNR
+
+rssi.Field=(fieldName) (د Sik راډیو سیګنال)
+Sik Radio rssi=د Sik راډیو سیګنال (rssi)
+
+remrssi.Field=(fieldName) (د Sik ریموټ سیګنال)
+Sik Radio remote rssi=د Sik ریموټ سیګنال (rssi)
+
+remnoise.Field=(fieldName) (د Sik ریموټ شور)
+Sik Radio remote noise=د Sik ریموټ شور
+
+remotesnrdb.Field=(fieldName) (د Sik ریموټ SNR)
+Sik Radio remote snr=د Sik ریموټ SNR
+
+DistRSSIRemain.Field=(fieldName) (د Sik راډیو اټکلي واټن)
+Sik Radio est dist (m)=د Sik راډیو اټکلي واټن (m)
+
+glide_ratio.Field=(fieldName) (د ښویېدو ضریب)
+Glide Ratio=د ښویېدو ضریب
+
+horizondist.Field=(fieldName) (تر افق فاصله)
+Horizon Dist (dist)=تر افق فاصله (dist)
+
+gpsvel_acc.Field=(fieldName) (د GPS سرعت دقت)
+Velocity Accuracy=د GPS سرعت دقت
+
+gpsyaw2.Field=(fieldName) (د GPS یاو #2)
+
+gpsyaw.Field=(fieldName) (د GPS یاو)
+GPS Yaw (deg)=د GPS یاو (deg)
+
+GroundCourse2 (deg)=د ځمکې لوري زاویه #2 (deg)
+
+noise.Field=(fieldName) (د Sik راډیو شور)
+Sik Radio noise=د Sik راډیو شور
+
+imu1_temp.Field=(fieldName) (د IMU1 تودوخه)
+IMU1 Temperature=د IMU1 تودوخه
+
+imu2_temp.Field=(fieldName) (د IMU2 تودوخه)
+IMU2 Temperature=د IMU2 تودوخه
+
+imu3_temp.Field=(fieldName) (د IMU3 تودوخه)
+IMU3 Temperature=د IMU3 تودوخه
+
+efi_baro.Field=(fieldName) (انجکټور: د هوا فشار)
+EFI Baro Pressure (kPa)=انجکټور: د هوا فشار (kPa)
+
+efi_headtemp.Field=(fieldName) (انجکټور: د سر تودوخه)
+EFI Head Temp (C)=انجکټور: د سر تودوخه (C)
+
+efi_load.Field=(fieldName) (انجکټور: د انجن بار)
+EFI Load (%)=انجکټور: د انجن بار (%)
+
+efi_health.Field=(fieldName) (انجکټور: روغتیا)
+EFI Health=انجکټور: روغتیا
+
+efi_exhasttemp.Field=(fieldName) (انجکټور: د لوګي تودوخه)
+EFI Exhast Temp (C)=انجکټور: د لوګي تودوخه (C)
+
+efi_intaketemp.Field=(fieldName) (انجکټور: د ننوتو تودوخه)
+EFI Intake Temp (C)=انجکټور: د ننوتو تودوخه (C)
+
+efi_rpm.Field=(fieldName) (انجکټور: د دورې شمېر)
+EFI rpm=انجکټور: د دورې شمېر
+
+efi_fuelflow.Field=(fieldName) (انجکټور: د تیلو جریان)
+EFI Fuel Flow (g/min)=انجکټور: د تیلو جریان (g/min)
+
+efi_fuelconsumed.Field=(fieldName) (انجکټور: کارول شوي تیل)
+EFI Fuel Consumed (g)=انجکټور: کارول شوي تیل (g)
+
+efi_fuelpressure.Field=(fieldName) (انجکټور: د تیلو فشار)
+EFI Fuel Pressure (kPa)=انجکټور: د تیلو فشار (kPa)
+
+lng2.Field=(fieldName) (طول البلد #2)
+Longitude2 (dd)=طول البلد #2 (dd)
+
+gpsh_acc.Field=(fieldName) (د GPS افقي دقت)
+H Acc (m)=د GPS افقي دقت (m)
+
+gpsv_acc.Field=(fieldName) (د GPS عمودي دقت)
+V Acc (m)=د GPS عمودي دقت (m)
+
+SSA.Field=(fieldName) (د اړخ ښویېدو زاویه)
+SSA (deg)=د اړخ ښویېدو زاویه (deg)
+
+opt_m_x.Field=(fieldName) (اپټیکل فلو (له جایرو سره) X)
+flow_comp_m_x=اپټیکل فلو له جایرو جبران سره X
+
+opt_m_y.Field=(fieldName) (اپټیکل فلو (له جایرو سره) Y)
+flow_comp_m_y=اپټیکل فلو له جایرو جبران سره Y
+
+opt_x.Field=(fieldName) (اپټیکل فلو X)
+flow_x=اپټیکل فلو X
+
+opt_y.Field=(fieldName) (اپټیکل فلو Y)
+flow_y=اپټیکل فلو Y
+
+opt_qua.Field=(fieldName) (د اپټیکل فلو کیفیت)
+flow quality=د اپټیکل فلو کیفیت
+
+wpno.Field=(fieldName) (اوسنۍ نقطه)
+WP No=اوسنۍ نقطه

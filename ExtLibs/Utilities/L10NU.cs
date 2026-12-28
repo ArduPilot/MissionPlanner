@@ -27,6 +27,10 @@ namespace MissionPlanner.Utilities
                 case "uk-UA":
                     lines = Regex.Split(Resources.strings_uk, "\r\n|\r|\n");
                     break;
+                case "ps":
+                case "ps-AF":
+                    lines = Regex.Split(Resources.strings_ps, "\r\n|\r|\n");
+                    break;
             }
             if (lines != null)
             {
