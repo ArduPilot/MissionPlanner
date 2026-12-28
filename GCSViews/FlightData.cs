@@ -6239,26 +6239,31 @@ namespace MissionPlanner.GCSViews
             {
                 g.Clear(Color.Transparent);
 
-                int x = 10;
-                int y = 10;
+                // The layout below is in 96 DPI pixels; scale it with the font under Mono HiDPI
+                // (MonoDpi.Scale is 1 on Windows).
+                float s = MonoDpi.Scale;
+                int S(int v) => (int)Math.Round(v * s);
+
+                int x = S(10);
+                int y = S(10);
 
                 var cs = bindingSourceStatusTab.Current as CurrentState;
 
                 foreach (var field in statusTabProperties)
                 {
-                    g.DrawString(field.Name, this.Font, br, new RectangleF(x, y, 120, 15));
+                    g.DrawString(field.Name, this.Font, br, new RectangleF(x, y, S(120), S(15)));
 
                     if (cs != null)
                         g.DrawString(field.GetValue(cs)?.ToString(), this.Font,
-                            br, new RectangleF(x + 120, y, 50, 15));
+                            br, new RectangleF(x + S(120), y, S(50), S(15)));
 
                     x += 0;
-                    y += 15;
+                    y += S(15);
 
-                    if (y > tabStatus.Height - 30)
+                    if (y > tabStatus.Height - S(30))
                     {
-                        x += 190;
-                        y = 10;
+                        x += S(190);
+                        y = S(10);
                     }
                 }
 
@@ -6268,7 +6273,7 @@ namespace MissionPlanner.GCSViews
                                                                  | BindingFlags.Instance | BindingFlags.NonPublic, null,
                         tabStatus, new object[] { true });
 
-                    tabStatus.AutoScrollMinSize = new Size(x + 164, 0);
+                    tabStatus.AutoScrollMinSize = new Size(x + S(164), 0);
                 }
                 e.Graphics.TranslateTransform(tabStatus.AutoScrollPosition.X,
                     tabStatus.AutoScrollPosition.Y);

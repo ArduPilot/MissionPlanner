@@ -77,11 +77,12 @@ namespace MissionPlanner.GCSViews.ConfigurationView
 
                 if (!String.IsNullOrEmpty(Settings.Instance["rawparam_" + col.Name + "_width"]))
                 {
-                    col.Width = (int)Math.Max(5, Settings.Instance.GetInt32("rawparam_" + col.Name + "_width"));
+                    // Saved in 96 DPI units; MonoDpi.Scale is 1 except under Mono HiDPI.
+                    col.Width = (int)Math.Max(5, Settings.Instance.GetInt32("rawparam_" + col.Name + "_width") * MonoDpi.Scale);
                     log.InfoFormat("{0} to {1}", col.Name, col.Width);
                 }
             }
-            splitContainer1.SplitterDistance = Settings.Instance.GetInt32("rawparam_splitterdistance", 180);
+            splitContainer1.SplitterDistance = (int)(Settings.Instance.GetInt32("rawparam_splitterdistance", 180) * MonoDpi.Scale);
             splitContainer1.Panel1Collapsed = Settings.Instance.GetBoolean("rawparam_panel1collapsed", false);
             but_collapse.Text = splitContainer1.Panel1Collapsed ? ">" : "<";
 
@@ -106,10 +107,10 @@ namespace MissionPlanner.GCSViews.ConfigurationView
                 // Don't need to save the width of a column that can't be resized
                 if (col.Resizable == DataGridViewTriState.False) continue;
 
-                Settings.Instance["rawparam_" + col.Name + "_width"] = col.Width.ToString("0", CultureInfo.InvariantCulture);
+                Settings.Instance["rawparam_" + col.Name + "_width"] = (col.Width / MonoDpi.Scale).ToString("0", CultureInfo.InvariantCulture);
             }
 
-            Settings.Instance["rawparam_splitterdistance"] = splitContainer1.SplitterDistance.ToString();
+            Settings.Instance["rawparam_splitterdistance"] = ((int)Math.Round(splitContainer1.SplitterDistance / MonoDpi.Scale)).ToString();
             Settings.Instance["rawparam_panel1collapsed"] = splitContainer1.Panel1Collapsed.ToString();
         }
 
@@ -586,7 +587,7 @@ namespace MissionPlanner.GCSViews.ConfigurationView
                     if (value == null || value == "")
                         return;
 
-                    var row = new DataGridViewRow() { Height = 36 };
+                    var row = new DataGridViewRow() { Height = (int)Math.Round(36 * MonoDpi.Scale) };
                     lock (rowlist)
                         rowlist.Add(row);
                     row.CreateCells(Params);
