@@ -105,7 +105,12 @@ namespace tlogThumbnailHandler
             }
             catch { }
 
-            Dispose();
+            // an exception out of a finalizer takes the shell host down
+            try
+            {
+                Dispose();
+            }
+            catch { }
         }
 
         public long GetLocation(out StringBuilder pszPathBuffer, int cch, ref int pdwPriority, ref SIZE prgSize, int dwRecClrDepth, ref int pdwFlags)
@@ -138,7 +143,8 @@ namespace tlogThumbnailHandler
                 if (!File.Exists(jpgfile))
                     LogMap.ProcessFile(m_filename);
 
-                Bitmap bmp = new Bitmap(m_size.Width, m_size.Height);
+                // GetHbitmap hands the shell its own copy
+                using (Bitmap bmp = new Bitmap(m_size.Width, m_size.Height))
                 using (Graphics g = Graphics.FromImage(bmp))
                 {
                     g.Clear(Color.White);
@@ -261,6 +267,7 @@ namespace tlogThumbnailHandler
         }
 
         private string tmpfile = "";
+        private string createdfile = "";
 
         public long Initialize(IStream stream, int grfMode)
         {
@@ -270,7 +277,10 @@ namespace tlogThumbnailHandler
 
             stream = null;
 
-            tmpfile = Path.GetTempFileName();
+            // GetTempFileName creates the file it names; it is kept until Dispose, as only while it exists
+            // is the name (and so the renamed copy below) reserved against other handlers
+            createdfile = Path.GetTempFileName();
+            tmpfile = createdfile;
 
             if (data.Length > 20)
             {
@@ -324,8 +334,23 @@ namespace tlogThumbnailHandler
 
         public void Dispose()
         {
-            if (File.Exists(tmpfile))
-                File.Delete(tmpfile);
+            // called from the finalizer as well: nothing in here may throw
+            if (!string.IsNullOrEmpty(tmpfile))
+            {
+                // the copy of the log, the map image generated next to it, and the file reserving the name
+                foreach (var file in new[] {tmpfile, tmpfile + ".jpg", createdfile})
+                {
+                    try
+                    {
+                        if (File.Exists(file))
+                            File.Delete(file);
+                    }
+                    catch { }
+                }
+
+                tmpfile = "";
+                createdfile = "";
+            }
 
             try
             {
