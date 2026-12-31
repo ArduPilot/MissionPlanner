@@ -50,10 +50,7 @@
 	  <NoWarn>1701;1702;NU1605</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="log4net">
-      <HintPath>..\..\packages\log4net.3.6.0\lib\net462\log4net.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <PackageReference Include="log4net" Version="3.6.0" ExcludeAssets="runtime" />
     <Reference Include="System">
       <Private>false</Private>
     </Reference>

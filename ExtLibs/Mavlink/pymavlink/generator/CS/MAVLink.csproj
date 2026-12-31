@@ -24,9 +24,5 @@
     <None Remove="mavlink\**" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="log4net" Version="3.6.0" />
-  </ItemGroup>
-
 
 </Project>
