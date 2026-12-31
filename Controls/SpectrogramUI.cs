@@ -4,17 +4,13 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Advanced;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.PixelFormats;
 using ZedGraph;
-using Image = System.Drawing.Image;
 
 namespace MissionPlanner.Controls
 {
@@ -149,31 +145,26 @@ namespace MissionPlanner.Controls
         }
     }
 
-    public static class ImageSharpExtensions
+    public static class SpectrogramImageExtensions
     {
-        public static System.Drawing.Bitmap ToBitmap<TPixel>(this SixLabors.ImageSharp.Image<TPixel> image) where TPixel : unmanaged, IPixel<TPixel>
+        public static Bitmap ToBitmap(this SpectrogramImage image)
         {
-            using (var memoryStream = new MemoryStream())
+            var bitmap = new Bitmap(image.Width, image.Height, PixelFormat.Format32bppArgb);
+            // The desktop and Skia-backed drawing implementations have different
+            // native pixel layouts. Use the shared color API, not raw byte copies.
+            try
             {
-                var imageEncoder = image.GetConfiguration().ImageFormatsManager.FindEncoder(PngFormat.Instance);
-                image.Save(memoryStream, imageEncoder);
-
-                memoryStream.Seek(0, SeekOrigin.Begin);
-
-                return new System.Drawing.Bitmap(memoryStream);
+                for (int y = 0; y < image.Height; y++)
+                    for (int x = 0; x < image.Width; x++)
+                        bitmap.SetPixel(x, y, Color.FromArgb(image[x, y]));
             }
-        }
-
-        public static Image<TPixel> ToImageSharpImage<TPixel>(this System.Drawing.Bitmap bitmap) where TPixel : unmanaged, IPixel<TPixel>
-        {
-            using (var memoryStream = new MemoryStream())
+            catch
             {
-                bitmap.Save(memoryStream, System.Drawing.Imaging.ImageFormat.Png);
-
-                memoryStream.Seek(0, SeekOrigin.Begin);
-
-                return Image<TPixel>.Load<TPixel>(memoryStream);
+                bitmap.Dispose();
+                throw;
             }
+
+            return bitmap;
         }
     }
 }
