@@ -200,7 +200,7 @@
     <PackageReference Include="JetBrains.Profiler.SelfApi">
       <Version>2.0.2</Version>
     </PackageReference>
-    <PackageReference Include="log4net" version="2.0.13" targetFramework="net462" />
+    <PackageReference Include="log4net" version="3.6.0" targetFramework="net462" />
     <PackageReference Include="Meziantou.Analyzer">
       <Version>1.0.663</Version>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -235,7 +235,7 @@
       <Version>3.119.4</Version>
     </PackageReference>
     <PackageReference Include="SkiaSharp.Views.Desktop.Common" Version="3.119.4" />
-    <PackageReference Include="SSH.NET" version="2020.0.2" targetFramework="net40" />
+    <PackageReference Include="SSH.NET" version="2026.0.0" targetFramework="net40" />
     <PackageReference Include="System.CodeDom">
       <Version>8.0.0</Version>
     </PackageReference>
